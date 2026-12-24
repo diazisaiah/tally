@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tally</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tally">
+<meta name="theme-color" content="#f3f4ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d0a" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  /* This page only holds the app. Its background matches the app, so any edge the frame
+     does not reach (status bar, home bar) looks like part of it. */
+  :root { --bg: #f3f4ee; --ink: #12150f; --mute: #5d6456; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0b0d0a; --ink: #f1f4ea; --mute: #9aa291; } }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; overflow: hidden; }
+  iframe { position: fixed; left: 0; right: 0; bottom: 0; top: env(safe-area-inset-top, 0px); width: 100%; height: calc(100% - env(safe-area-inset-top, 0px)); border: 0; background: var(--bg); }
+  main { min-height: 100%; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
+  main img { width: 84px; height: 84px; border-radius: 22px; }
+  h1 { margin: 0; font-size: 26px; } p { margin: 0; color: var(--mute); max-width: 30ch; }
+</style>
+</head>
+<body>
+<main id="msg" hidden><img src="icon-192.png" alt=""><h1>Tally</h1><p>Open the link your coach sent you to see your program.</p></main>
+<script>
+  // The app itself runs on Google Apps Script. This page gives it an icon, a name and the full screen.
+  var APP = 'https://script.google.com/macros/s/AKfycbzyL3kOsRixYEYGDWjBAAkf6NTn6A1vqDbkY3XgM2payBO9nZihvZhoeIqBG_ti-rEBAQ/exec';
+  var ok = function (k) { return /^[A-Za-z0-9]{20,64}$/.test(k || '') ? k : ''; };
+  var key = ok(new URLSearchParams(location.search).get('k')) || ok(new URLSearchParams(location.hash.slice(1)).get('k'));
+  // The private link is remembered on this device, so the home-screen icon still opens the right program.
+  try { if (key) localStorage.setItem('tally-k', key); else key = ok(localStorage.getItem('tally-k')); } catch (e) {}
+  if (!key) document.getElementById('msg').hidden = false;
+  else {
+    // Room for the phone's home bar, measured here because the app's own frame cannot see it.
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)';
+    document.body.appendChild(probe);
+    var sb = Math.round(parseFloat(getComputedStyle(probe).paddingBottom) || 0);
+    probe.remove();
+    var f = document.createElement('iframe');
+    f.title = 'Tally';
+    f.allow = 'camera; clipboard-write';
+    f.src = APP + '?k=' + key + '&sb=' + sb;
+    document.body.appendChild(f);
+  }
+</script>
+</body>
+</html>
