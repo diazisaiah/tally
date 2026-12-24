@@ -27,12 +27,20 @@
 </style>
 </head>
 <body>
-<main id="msg" hidden><img src="icon-192.png" alt=""><h1>Tally</h1><p>Open the link your coach sent you to see your program.</p></main>
+<main id="msg" hidden><img src="icon-192.png" alt=""><h1>Tally</h1><p id="say">Open the link your coach sent you to see your program.</p></main>
 <script>
   // The app itself runs on Google Apps Script. This page gives it an icon, a name and the full screen.
   var APP = 'https://script.google.com/macros/s/AKfycbzyL3kOsRixYEYGDWjBAAkf6NTn6A1vqDbkY3XgM2payBO9nZihvZhoeIqBG_ti-rEBAQ/exec';
   var ok = function (k) { return /^[A-Za-z0-9]{20,64}$/.test(k || '') ? k : ''; };
-  var key = ok(new URLSearchParams(location.search).get('k')) || ok(new URLSearchParams(location.hash.slice(1)).get('k'));
+  var asked = new URLSearchParams(location.search);
+  var key = ok(asked.get('k')) || ok(new URLSearchParams(location.hash.slice(1)).get('k'));
+  // "Sign out on this device" in the app lands here: forget the link this device remembered.
+  if (asked.has('signout')) {
+    key = '';
+    try { localStorage.removeItem('tally-k'); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    document.getElementById('say').textContent = 'You are signed out on this device. Open your link again to get back in.';
+  }
   // The private link is remembered on this device, so the home-screen icon still opens the right program.
   try { if (key) localStorage.setItem('tally-k', key); else key = ok(localStorage.getItem('tally-k')); } catch (e) {}
   if (!key) document.getElementById('msg').hidden = false;
