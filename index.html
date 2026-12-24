@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tally</title>
+<meta name="description" content="Your workouts, macros and progress, with a direct line to your coach.">
+<!-- The card phones show when this link is sent in a text. No og:url on purpose: some apps would share it in place of the private link. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tally">
+<meta property="og:title" content="Your training app is ready">
+<meta property="og:description" content="Your workouts, macros and progress, with a direct line to your coach.">
+<meta property="og:image" content="https://diazisaiah.github.io/tally/card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Tally logo. Workouts, macros and your coach.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,37 +26,83 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
 <style>
-  /* This page only holds the app. Its background matches the app, so any edge the frame
-     does not reach (status bar, home bar) looks like part of it. */
-  :root { --bg: #F2F1F8; --ink: #16152B; --mute: #5F5D7C; color-scheme: light dark; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #07070F; --ink: #F3F2FB; --mute: #A3A1C0; } }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; overflow: hidden; }
+  /* This page holds the app and, for a new client, a short welcome. Its background matches the app,
+     so any edge the frame does not reach (status bar, home bar) looks like part of it. */
+  :root { --bg: #F2F1F8; --ink: #16152B; --mute: #5F5D7C; --card: #FFFFFFB8; --line: #16152B1A; --o1: #9D8DFF55; --o2: #5AD8FF55; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #07070F; --ink: #F3F2FB; --mute: #A3A1C0; --card: #FFFFFF0D; --line: #FFFFFF1F; --o1: #9D8DFF4D; --o2: #5AD8FF33; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.45 Outfit, system-ui, sans-serif; overflow: hidden; }
   iframe { position: fixed; left: 0; right: 0; bottom: 0; top: env(safe-area-inset-top, 0px); width: 100%; height: calc(100% - env(safe-area-inset-top, 0px)); border: 0; background: var(--bg); }
-  main { min-height: 100%; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
-  main img { width: 84px; height: 84px; border-radius: 22px; }
-  h1 { margin: 0; font-size: 26px; } p { margin: 0; color: var(--mute); max-width: 30ch; }
+  [hidden] { display: none !important; }
+  #msg { min-height: 100%; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
+  .logo { width: 84px; height: 84px; border-radius: 22px; }
+  h1 { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; } h2 { margin: 0; font-size: 19px; font-weight: 600; } p { margin: 0; color: var(--mute); } #msg p { max-width: 30ch; }
+
+  #hello { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: radial-gradient(70vmax 60vmax at 0% 0%, var(--o1), transparent 70%), radial-gradient(70vmax 60vmax at 100% 100%, var(--o2), transparent 70%), var(--bg); }
+  .page { max-width: 460px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top, 0px)) 18px calc(28px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 16px; }
+  .top { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 8px 0 4px; } .top .logo { box-shadow: 0 18px 44px -14px #8FA8FF; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 20px; display: grid; gap: 14px; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 13px; counter-reset: n; }
+  li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; counter-increment: n; }
+  li::before { content: counter(n); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 600; background: linear-gradient(135deg, #9D8DFF, #5AD8FF); color: #0B0B18; }
+  li span { padding-top: 3px; } li svg { width: 20px; height: 20px; vertical-align: -4px; margin: 0 2px; } b { font-weight: 600; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .go { width: 100%; min-height: 54px; border: 0; border-radius: 99px; font-weight: 600; background: linear-gradient(100deg, #9D8DFF, #5AD8FF); color: #0B0B18; }
+  .plain { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 99px; background: none; font-weight: 500; }
+  .link { border: 0; background: none; padding: 8px; color: var(--mute); text-decoration: underline; font-size: 15px; justify-self: center; }
+  .note { font-size: 14.5px; } .peek { text-align: center; font-size: 14.5px; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 16px; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 </style>
 </head>
 <body>
-<main id="msg" hidden><img src="icon-192.png" alt=""><h1>Tally</h1><p id="say">Open the link your coach sent you to see your program.</p></main>
+<main id="msg" hidden><img class="logo" src="icon-192.png" alt=""><h1>Tally</h1><p id="say">Open the link your coach sent you to see your program.</p></main>
+
+<main id="hello" hidden><div class="page">
+  <p class="peek" id="peek" hidden>Preview only. This is what your client sees when they open their link.</p>
+  <div class="top"><img class="logo" src="icon-192.png" alt=""><h1>Your training app is ready</h1><p>Your workouts, macros and progress, with a direct line to your coach.</p></div>
+  <section class="box" id="home">
+    <h2 id="homeTitle">First, add it to your home screen</h2>
+    <button class="go" id="add" hidden>Add to home screen</button>
+    <ol id="steps"></ol>
+    <p class="note" id="homeNote"></p>
+    <button class="link" id="swap" type="button"></button>
+  </section>
+  <section class="box"><h2>Then, inside the app</h2><ol id="next"></ol></section>
+  <button class="plain" id="go" type="button">Continue in the browser instead</button>
+  <p class="note" style="text-align:center">This link is private to you. Please don't share it.</p>
+</div></main>
+
 <script>
   // The app itself runs on Google Apps Script. This page gives it an icon, a name and the full screen.
   var APP = 'https://script.google.com/macros/s/AKfycbzyL3kOsRixYEYGDWjBAAkf6NTn6A1vqDbkY3XgM2payBO9nZihvZhoeIqBG_ti-rEBAQ/exec';
+  var $ = function (id) { return document.getElementById(id); };
   var ok = function (k) { return /^[A-Za-z0-9]{20,64}$/.test(k || '') ? k : ''; };
   var asked = new URLSearchParams(location.search);
   var key = ok(asked.get('k')) || ok(new URLSearchParams(location.hash.slice(1)).get('k'));
+  // An invite link also says which first steps to show: p create a PIN, u enter a PIN, n nutrition
+  // questions, t training questions, w a program is waiting. It holds nothing about the client.
+  var hi = (asked.get('hi') || '').replace(/[^a-z]/g, ''), peek = asked.has('peek');
+  var installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   // "Sign out on this device" in the app lands here: forget the link this device remembered.
   if (asked.has('signout')) {
     key = '';
-    try { localStorage.removeItem('tally-k'); } catch (e) {}
+    try { localStorage.removeItem('tally-k'); localStorage.removeItem('tally-hi'); } catch (e) {}
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    document.getElementById('say').textContent = 'You are signed out on this device. Open your link again to get back in.';
+    $('say').textContent = 'You are signed out on this device. Open your link again to get back in.';
   }
+  var seen = ''; try { seen = localStorage.getItem('tally-hi') || ''; } catch (e) {}
   // The private link is remembered on this device, so the home-screen icon still opens the right program.
-  try { if (key) localStorage.setItem('tally-k', key); else key = ok(localStorage.getItem('tally-k')); } catch (e) {}
-  if (!key) document.getElementById('msg').hidden = false;
-  else {
+  if (!peek) try { if (key) localStorage.setItem('tally-k', key); else key = ok(localStorage.getItem('tally-k')); } catch (e) {}
+
+  if (peek) welcome();
+  else if (!key) $('msg').hidden = false;
+  else if (hi && !installed && seen !== key.slice(0, 10)) welcome();
+  else launch();
+
+  function launch() {
     // Room for the phone's home bar, measured here because the app's own frame cannot see it.
     var probe = document.createElement('div');
     probe.style.cssText = 'position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)';
@@ -56,6 +114,42 @@
     f.allow = 'camera; clipboard-write';
     f.src = APP + '?k=' + key + '&sb=' + sb;
     document.body.appendChild(f);
+  }
+
+  function welcome() {
+    var ua = navigator.userAgent, os = /android/i.test(ua) ? 'android' : /iphone|ipad|ipod/i.test(ua) || (/mac/i.test(ua) && navigator.maxTouchPoints > 1) ? 'iphone' : '';
+    var share = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+    var how = {
+      iphone: ['Tap <b>Share</b> ' + share + ' in Safari. If you don\'t see it, tap the <b>•••</b> button first.', 'Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.', 'Open <b>Tally</b> from your home screen.'],
+      android: ['Tap the <b>⋮</b> menu at the top right of Chrome.', 'Tap <b>Add to Home screen</b>, then <b>Install</b> or <b>Add</b>.', 'Open <b>Tally</b> from your home screen.']
+    };
+    var fill = function (el, list) { el.innerHTML = list.map(function (x) { return '<li><span>' + x + '</span></li>'; }).join(''); };
+    var show = function (which) {
+      fill($('steps'), how[which]);
+      $('homeNote').textContent = which === 'iphone' ? 'Not in Safari? Open the link there first.' : 'Not in Chrome? Open the link there first.';
+      $('swap').textContent = which === 'iphone' ? 'I have an Android' : 'I have an iPhone';
+      $('swap').onclick = function () { $('add').hidden = true; show(which === 'iphone' ? 'android' : 'iphone'); };
+    };
+    show(os || 'iphone');
+    if (!os && !peek) { $('homeTitle').textContent = 'Open this link on your phone'; $('homeNote').textContent = 'It works best there. These are the steps on the phone.'; $('go').textContent = 'Continue on this computer'; }
+    var has = function (c) { return hi.indexOf(c) >= 0; }, next = [];
+    if (has('p')) next.push('<b>Create a PIN</b> of 4 to 8 digits. It keeps your page private.');
+    if (has('u')) next.push('<b>Enter your PIN.</b>');
+    if (has('n')) next.push('<b>Set up your nutrition targets.</b> A few questions, about two minutes.');
+    if (has('t')) next.push('<b>Tell your coach about your training.</b> Your program is built from your answers.');
+    next.push(has('w') ? '<b>Start your first workout.</b> Your program is waiting on the Today screen.' : has('t') ? '<b>Watch for your program.</b> It shows up on the Today screen when it\'s ready.' : '<b>Watch for your program.</b> Your coach is adding it to the Today screen.');
+    fill($('next'), next);
+    // Android can offer the install itself, which saves the menu steps.
+    addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); if (os !== 'android' || peek) return;
+      $('add').hidden = false; $('add').onclick = function () { e.prompt(); };
+    });
+    $('peek').hidden = !peek; $('go').hidden = peek;
+    $('go').onclick = function () {
+      try { localStorage.setItem('tally-hi', key.slice(0, 10)); history.replaceState(null, '', location.pathname + '?k=' + key); } catch (e) {}
+      $("hello").hidden = true; launch();
+    };
+    $('hello').hidden = false;
   }
 </script>
 </body>
