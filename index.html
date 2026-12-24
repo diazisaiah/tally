@@ -34,7 +34,11 @@
   @media (prefers-color-scheme: dark) { :root { --bg: #07070F; --ink: #F3F2FB; --mute: #A3A1C0; --card: #FFFFFF0D; --line: #FFFFFF1F; --o1: #9D8DFF4D; --o2: #5AD8FF33; --t1: #B9AEFF; --t2: #7FE0FF; } }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.45 Outfit, system-ui, sans-serif; overflow: hidden; }
-  iframe { position: fixed; left: 0; right: 0; bottom: 0; top: env(safe-area-inset-top, 0px); width: 100%; height: calc(100% - env(safe-area-inset-top, 0px)); border: 0; background: var(--bg); }
+  iframe { position: fixed; left: 0; right: 0; bottom: 0; top: env(safe-area-inset-top, 0px); width: 100%; height: calc(100% - env(safe-area-inset-top, 0px)); border: 0; background: var(--bg); transition: opacity .25s; }
+  iframe.loading { opacity: 0; }
+  /* Shown until the app has something to show. The app starts with the same picture, so it reads as one. */
+  #wait { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: 62vh; height: 62dvh; display: grid; place-content: center; justify-items: center; gap: 16px; color: var(--mute); font-weight: 500; } #wait svg { width: 64px; height: 64px; }
+  @media (prefers-reduced-motion: no-preference) { #wait path { stroke-dasharray: 1; animation: draw 1.9s ease-in-out infinite; } @keyframes draw { 0% { stroke-dashoffset: 1; } 55%, 85% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } } }
   [hidden] { display: none !important; }
   #msg { min-height: 100%; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
   .logo { width: 84px; height: 84px; border-radius: 22px; }
@@ -60,6 +64,8 @@
 </head>
 <body>
 <main id="msg" hidden><img class="logo" src="icon-192.png" alt=""><h1>Tally</h1><p id="say">Open the link your coach sent you to see your program.</p></main>
+
+<div id="wait" role="status" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9D8DFF"/><stop offset="1" stop-color="#5AD8FF"/></linearGradient></defs><rect width="32" height="32" rx="10" fill="url(#g)"/><path d="M9.5 9.5v13" pathLength="1" style="animation-delay:0.00s" fill="none" stroke="#0B0B18" stroke-width="2.3" stroke-linecap="round"/><path d="M14 9.5v13" pathLength="1" style="animation-delay:0.13s" fill="none" stroke="#0B0B18" stroke-width="2.3" stroke-linecap="round"/><path d="M18.5 9.5v13" pathLength="1" style="animation-delay:0.26s" fill="none" stroke="#0B0B18" stroke-width="2.3" stroke-linecap="round"/><path d="M23 9.5v13" pathLength="1" style="animation-delay:0.39s" fill="none" stroke="#0B0B18" stroke-width="2.3" stroke-linecap="round"/><path d="M6.5 20.5l19-9" pathLength="1" style="animation-delay:0.52s" fill="none" stroke="#0B0B18" stroke-width="2.3" stroke-linecap="round"/></svg><p>Getting things ready</p></div>
 
 <main id="hello" hidden><div class="page">
   <p class="peek" id="peek" hidden>Preview only. This is what your client sees when they open their link.</p>
@@ -114,7 +120,35 @@
     f.title = 'Tally';
     f.allow = 'camera; clipboard-write';
     f.src = APP + '?k=' + key + '&sb=' + sb;
+    $('wait').hidden = false; f.className = 'loading';
+    var shown = false, show = function () { if (shown) return; shown = true; f.className = ''; setTimeout(function () { $('wait').hidden = true; }, 300); };
+    f.onload = function () { setTimeout(show, 2500); }; setTimeout(show, 12000); // in case the app never says it is ready
     document.body.appendChild(f);
+    steady(f, show);
+  }
+
+  // iPhones scroll this page to make room for the keyboard and do not always scroll it back. The app then looks
+  // right but taps land beside the buttons. So once typing stops, the page is put back and the frame is laid out again.
+  function steady(f, show) {
+    var typing = false, vv = window.visualViewport, timers = [];
+    var shifted = function () { return window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || (vv && vv.scale === 1 && vv.offsetTop > 0); };
+    var settle = function (force) {
+      if (typing || !(force || shifted())) return;
+      window.scrollTo(0, 1); window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+      f.style.height = 'calc(100% - env(safe-area-inset-top, 0px) - 1px)';
+      requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.height = ''; }); });
+    };
+    var soon = function (force) { timers.forEach(clearTimeout); timers = [60, 350, 800].map(function (ms) { return setTimeout(function () { settle(force); }, ms); }); };
+    addEventListener('message', function (e) {
+      if (!/^https:\/\/[a-z0-9-]+(-script|\.script)\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(e.origin)) return;
+      if (e.data === 'tally:ready') show();
+      if (e.data === 'tally:typing') { typing = true; timers.forEach(clearTimeout); }
+      if (e.data === 'tally:typed') { typing = false; soon(true); }
+    });
+    if (vv) { vv.addEventListener('resize', function () { soon(false); }); vv.addEventListener('scroll', function () { soon(false); }); }
+    addEventListener('scroll', function () { soon(false); });
+    addEventListener('pageshow', function () { soon(true); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { typing = false; soon(true); } });
   }
 
   function welcome() {
