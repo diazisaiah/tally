@@ -303,10 +303,10 @@ summary::after { content: ""; width: 9px; height: 9px; margin: 0 6px 4px 0; bord
 /* The marker behind the current tab slides to the new one */
 nav.tabs .pill { position: absolute; top: 6px; left: 6px; height: 54px; width: calc((100% - 28px) / 5); border-radius: 14px; background: linear-gradient(140deg, color-mix(in srgb, var(--i1) 30%, transparent), color-mix(in srgb, var(--i2) 20%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--i1) 40%, transparent); pointer-events: none; }
 :root nav.tabs button { position: relative; } :root nav.tabs button[aria-current=true] { background: none; box-shadow: none; }
-.sub { position: relative; } .sub button { position: relative; z-index: 1; } .sub .glide { position: absolute; top: 4px; bottom: 4px; border-radius: 10px; background: var(--card); box-shadow: var(--shadow); } :root .sub.gliding button[aria-current=true] { background: none; box-shadow: none; }
+.sub { position: relative; } .sub button { position: relative; z-index: 1; } .sub.two button { flex: 1; } .sub .glide { position: absolute; top: 4px; bottom: 4px; border-radius: 10px; background: var(--card); box-shadow: var(--shadow); } :root .sub.gliding button[aria-current=true] { background: none; box-shadow: none; }
 
 /* Exercise cards, kept plain: picture, cue, sets, then small tools */
-.ex [hidden] { display: none !important; }
+.ex [hidden], .list > [hidden], .flagnote[hidden] { display: none !important; }
 :root .ex .demo { height: 148px; padding: 8px; margin-top: 12px; } :root .ex .demo::after { content: none; }
 .excue { margin-top: 10px; font-size: 15px; color: var(--mute); white-space: pre-wrap; overflow-wrap: anywhere; }
 :root .ex .sets { margin-top: 12px; gap: 7px 8px; } :root .ex :is(.sets input, .check) { height: 48px; min-height: 0; } :root .ex .sets input { font-size: 21px; } .ex .sets > b.num { font-size: 16px !important; color: var(--mute); text-align: center; }
@@ -515,6 +515,25 @@ body.reviewing #app { padding-bottom: calc(120px + var(--sb)); } body.reviewing 
 @media (hover: hover) { .choice:hover { color: var(--ink); } .choice:hover .ball { transform: scale(1.06); } }
 
 
+/* New bests, progress and swaps */
+.newbest { display: flex; align-items: center; gap: 11px; margin-top: 12px; padding: 11px 13px; border-radius: 13px; background: color-mix(in srgb, var(--i1) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--i1) 38%, transparent); font-size: 14.5px; line-height: 1.35; } .newbest svg { flex: none; color: var(--mark); } .newbest b { font-weight: 600; } .newbest span span { display: block; color: var(--mute); }
+.quiet { flex-wrap: wrap; gap: 0 20px; } .swapped { margin-top: 10px; font-size: 14px; color: var(--mute); } .swapped button { min-height: 44px; padding: 0 6px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.spark { flex: none; width: 62px; height: 26px; overflow: visible; } .spark polyline { fill: none; stroke: var(--mark); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .spark circle { fill: var(--mark); }
+.list .thumb { width: 48px; height: 48px; flex: none; } .list .nopic { display: grid; place-items: center; background: var(--well); color: var(--mute); border-radius: 10px; } .bestrow > svg { flex: none; color: var(--mark); }
+.plus { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* The dashboard: who needs you first, then the week, then everyone */
+.dash { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); } .dcol { display: contents; } .dash section { min-width: 0; } .d-week { order: 1; } .d-all { order: 2; } .d-late { order: 3; } .d-saved { order: 4; } .d-old { order: 5; }
+@media (min-width: 900px) { .dash { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 32px; align-items: start; } .dcol { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); } }
+.who { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px var(--ui); letter-spacing: .02em; position: relative; }
+.who.alert::after { content: ""; position: absolute; top: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background: #ff5b4d; box-shadow: 0 0 0 2px var(--solid); }
+.need .grow b, .crow .grow b { font-weight: 600; } .need .why { display: block; font-weight: 500; color: var(--warn); font-size: 14.5px; } .need .said { display: block; font-size: 14px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crow .prog { flex: none; width: 74px; text-align: right; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; } .crow .prog b { color: var(--ink); font-size: 15px; font-weight: 600; } .crow .meter { display: block; margin-top: 5px; height: 5px; }
+.dweek .three { gap: 8px; } .dweek .num, .wsum .num { font-size: 32px !important; line-height: 1.05; white-space: nowrap; } .dweek .num small, .wsum .num small { font-size: .5em; color: var(--mute); } .dweek .three span, .wsum .three span { font-size: 13.5px; line-height: 1.25; display: block; }
+.wk { display: grid; gap: 12px; } .wk .chips { gap: 6px; } .wk .bestline { display: flex; gap: 9px; font-size: 14.5px; } .wk .bestline svg { flex: none; width: 18px; height: 18px; color: var(--mark); margin-top: 1px; }
+.wgrid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; }
+.savedday { display: grid; gap: 2px; padding: 9px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .savedday:first-of-type { border-top: 0; }
+
 /* Older phones (before iOS 16.2 and Chrome 111) cannot mix colors. They get a plain version of the same look. */
 @supports not (color: color-mix(in srgb, red, blue)) {
   :root, :root[data-look] { --mark: var(--ink); --glow: transparent; } :root[data-dark], :root[data-look][data-dark] { --mark: var(--l1); }
@@ -588,6 +607,7 @@ const ICONS = {
   home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', train: '<path d="M7 7v10M4 9v6M17 7v10M20 9v6M7 12h10"/>',
   food: '<path d="M7 3v7a2 2 0 002 0V3M8 11v10M16 3c-2 2-3 5-3 9h3zM16 12v9"/>', body: '<path d="M4 19V5M4 15l5-5 4 3 7-7"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>', scan: '<path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M8 9v6M12 9v6M16 9v6"/>',
+  cup: '<path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4.5c0 3 1.2 4.5 3.7 4.8M16 6h3.5c0 3-1.2 4.5-3.7 4.8M12 14v4M8.5 20h7M10 18h4"/>', turn: '<path d="M4 8h13M13.5 4.5L17 8l-3.5 3.5M20 16H7M10.500 12.500L7 16l3.500 3.500"/>', plus: '<path d="M12 5v14M5 12h14"/>', file: '<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', down: '<path d="M6 9.5l6 6 6-6"/>', clock: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>', note: '<path d="M5 19l1-4L16 5l3 3L9 18z"/>', back: '<path d="M15 5l-7 7 7 7"/>', sync: '<path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/>',
   chat: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.4M12 17h.01"/>',
   move: '<path d="M3 12.5h4l2.6-6.5 4.2 12 2.6-5.5H21"/>',
@@ -606,7 +626,7 @@ const number = v => { const n = parseFloat(String(v).replace(',', '.')); return 
 
 let S = { tab: 'home', open: null, day: today(), measure: 'weight', sub: 'overview' }; // screen state
 let settings = {}, client = null, data = null, clients = [], leads = [], detail = null, overrides = {}, msgs = [], profile = {}, coach = {};
-let pending = {}, saving = null, timer = 0;
+let pending = {}, saving = null, timer = 0, savedList = [];
 
 /* ---------- Demo pictures ----------
    Drawings by Everkinetic (github.com/everkinetic/data), CC BY-SA 4.0. Shown unchanged. */
@@ -1117,9 +1137,11 @@ function take(r) {
   if (r.app) app = r.app;
   if (src.settings) { settings = src.settings; theme(); }
   if (src.demos) overrides = src.demos;
+  if (Array.isArray(src.saved)) savedList = src.saved;
   if (r.role === 'client') { client = r.client; data = r.data; msgs = r.messages || []; profile = r.profile || {}; if (profile.prefs) { prefs = { ...prefs, ...profile.prefs }; try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) {} } look(true); applyPending(); }
   if (src.role === 'admin') { clients = src.clients; leads = src.referrals || []; coach = { hasPin: src.hasPin, mail: src.mail, notify: src.notify || '', sheet: src.sheetUrl || '' }; }
   if (r.clientId) detail = r;
+  if (src.role === 'admin' && !freshen.done) { freshen.done = true; setTimeout(freshen, 60); }
 }
 /* Colors: [name, the value that is saved, fill from, fill to, and for a deep color its light tint from, to].
    The first five keep the values saved before the Aurora redesign, so nobody's choice is lost.
@@ -1189,6 +1211,68 @@ function lastTime(gs, g, name) {
   for (let i = gs.indexOf(g) - 1; i >= 0; i--) { const x = gs[i].items.find(x => x.log && x.exercise.toLowerCase() === name.toLowerCase()); if (x) return x; }
   return null;
 }
+/* ---------- Personal bests ----------
+   The same rule as isBest_ and bests_ in Code.gs: change both together. A set is a new best when nothing before it had
+   at least that weight for at least those reps, and it is either the heaviest yet or, by estimated one-rep max, at
+   least as strong. The first time an exercise is done is only a starting point. It is worked out from the log each
+   time and never saved, so fixing a wrong number also fixes the best. */
+const TIMED = /\d\s*(s|sec|secs|seconds|m|min|mins)\b/i;
+const noBest = x => TIMED.test(x.reps) || /\bassist/i.test(x.exercise); // on assisted machines more weight means more help
+const realSets = log => parseLog(log).filter(s => s && s.r > 0);
+const max1 = s => s.w * (1 + Math.min(s.r, 12) / 30);
+const bestOf = sets => sets.reduce((m, s) => !m || max1(s) > max1(m) || (max1(s) === max1(m) && (s.w > m.w || (s.w === m.w && s.r > m.r))) ? s : m, null);
+const isBest = (s, old) => old.length > 0 && !old.some(o => o.w >= s.w && o.r >= s.r) && (old.every(o => s.w > o.w) || old.every(o => max1(s) >= max1(o)));
+const setText = s => s.w ? `${fmt(s.w)} ${settings.units} × ${fmt(s.r)}` : plural(s.r, 'rep');
+/** Every exercise in finished workouts, with each time it was done, oldest first. */
+function lifts(rows) {
+  const by = new Map();
+  groups(rows).map((g, i) => [g, i]).filter(p => p[0].done).sort((a, b) => a[0].done < b[0].done ? -1 : a[0].done > b[0].done ? 1 : a[1] - b[1]).forEach(([g]) => {
+    const now = new Map();
+    g.items.forEach(x => { const s = realSets(x.log); if (!s.length) return; const k = x.exercise.toLowerCase(), o = now.get(k) || { name: x.exercise, sets: [], off: false }; o.sets.push(...s); o.off = o.off || noBest(x); now.set(k, o); });
+    now.forEach((o, k) => {
+      const l = by.get(k) || { name: o.name, off: false, all: [], times: [] };
+      l.times.push({ date: g.done, week: g.week, day: g.day, sets: o.sets, was: bestOf(l.all), best: o.off ? null : bestOf(o.sets.filter(s => isBest(s, l.all))) });
+      if (!o.off) l.all = l.all.concat(o.sets); else l.off = l.off || !l.all.length;
+      l.name = o.name; by.set(k, l);
+    });
+  });
+  return [...by.values()];
+}
+/** The sets done before this one, for the same exercise: other workouts first, then earlier lines of this workout. */
+function setsBefore(gs, g, x) {
+  const k = x.exercise.toLowerCase(), same = y => y.exercise.toLowerCase() === k && !noBest(y), at = gs.findIndex(o => o.key === g.key);
+  const other = gs.filter((o, i) => i !== at && (!g.done || (o.done && (o.done < g.done || (o.done === g.done && i < at))))).flatMap(o => o.items.filter(same)).flatMap(y => realSets(y.log));
+  return other.length ? other.concat(g.items.filter(y => y !== x && same(y) && g.items.indexOf(y) < g.items.indexOf(x)).flatMap(y => realSets(y.log))) : [];
+}
+const bestNow = x => { if (noBest(x) || !x.old || !x.old.length) return null; return bestOf((x.draft || parseLog(x.log)).filter(s => s && s.r !== '' && s.r > 0).map(s => ({ w: +s.w || 0, r: +s.r })).filter(s => isBest(s, x.old))); };
+const bestLine = x => { const s = bestNow(x), o = s && bestOf(x.old); return s ? `${icon('cup')}<span><b>New best: ${esc(setText(s))}</b><span>Your old best was ${esc(setText(o))}.</span></span>` : ''; };
+/** Points for a chart: one per day. Weights use the estimated one-rep max, bodyweight work uses reps. */
+function liftPoints(l) {
+  const heavy = l.times.some(t => t.sets.some(s => s.w > 0)), by = new Map();
+  l.times.forEach(t => { const v = heavy ? Math.round(Math.max(...t.sets.map(max1))) : Math.max(...t.sets.map(s => s.r)); by.set(t.date, Math.max(v, by.get(t.date) || 0)); });
+  const k = heavy ? 'est' : 'reps'; return { k, pts: [...by].map(([date, v]) => ({ date, [k]: v })) };
+}
+function spark(l) {
+  const { k, pts } = liftPoints(l); if (l.off || pts.length < 2) return '';
+  const v = pts.slice(-10).map(p => p[k]), lo = Math.min(...v), hi = Math.max(...v), xy = v.map((n, i) => [2 + i / (v.length - 1) * 58, hi === lo ? 13 : 23 - (n - lo) / (hi - lo) * 20]), e = xy[xy.length - 1];
+  return `<svg class="spark" viewBox="0 0 62 26" aria-hidden="true"><polyline points="${xy.map(p => p.map(n => n.toFixed(1)).join()).join(' ')}"/><circle cx="${e[0]}" cy="${e[1].toFixed(1)}" r="3"/></svg>`;
+}
+/** The strength half of Progress, for the client and for the coach. */
+function strengthView(rows, mine) {
+  const all = lifts(rows).sort((a, b) => a.times[a.times.length - 1].date < b.times[b.times.length - 1].date ? 1 : -1);
+  if (!all.length) return `<p class="card empty">${mine ? 'Finish a workout with your weights and reps filled in, and each exercise shows up here with its progress.' : 'Nothing yet. Exercises show up here once a workout is finished.'}</p>`;
+  const fresh = all.flatMap(l => l.times.filter(t => t.best && daysAgo(t.date) < 14).map(t => ({ l, t }))).sort((a, b) => a.t.date < b.t.date ? 1 : -1), seenOnce = new Set(), top = fresh.filter(o => !seenOnce.has(o.l) && seenOnce.add(o.l));
+  const pic = n => { const d = demoFor(n); return d ? `<span class="art thumb">${art(d, 1)}</span>` : `<span class="thumb nopic">${icon('train')}</span>`; };
+  return `<section class="stack"><div class="sec"><h2>New bests</h2><span class="small mute">Last 2 weeks</span></div>${top.length ? `<div class="list">${top.slice(0, 5).map(o => `<button class="bestrow" data-a="lift" data-v="${esc(o.l.name)}">${icon('cup')}<span class="grow"><b>${esc(o.l.name)}</b><br><span class="small mute">${esc(setText(o.t.best))}, up from ${esc(setText(o.t.was))}</span></span><span class="small mute">${nice(o.t.date)}</span></button>`).join('')}</div>` : `<p class="mute">${mine ? 'None in the last 2 weeks. Beat your best weight or reps on any exercise and it shows up here.' : 'None in the last 2 weeks.'}</p>`}</section>
+    <section class="stack"><h2>Every exercise</h2><div class="list">${all.map(l => { const b = l.off ? null : bestOf(l.all); return `<button data-a="lift" data-v="${esc(l.name)}">${pic(l.name)}<span class="grow"><b>${esc(l.name)}</b><br><span class="small mute">${b ? 'Best ' + esc(setText(b)) + ', ' : ''}done ${l.times.length === 1 ? 'once' : l.times.length + ' times'}</span></span>${spark(l)}</button>`; }).join('')}</div></section>`;
+}
+function liftPop(name, rows) {
+  const l = lifts(rows).find(l => l.name.toLowerCase() === name.toLowerCase()); if (!l) return toast('Nothing finished yet for this exercise.');
+  const { k, pts } = liftPoints(l), b = l.off ? null : bestOf(l.all), bAt = b && l.times.find(t => t.sets.some(s => s.w === b.w && s.r === b.r));
+  modal(esc(l.name), `<div class="stack">${b ? `<div><span class="num" style="font-size:34px">${esc(setText(b))}</span><p class="small mute">Best set, ${nice(bAt.date)}</p></div>` : ''}
+    ${!l.off && pts.length > 1 ? `<div><b>${k === 'est' ? 'Estimated one-rep max' : 'Most reps in a set'}</b>${chart(pts, k)}${k === 'est' ? '<p class="small mute">Worked out from weight and reps together, so a heavy set of 5 and a lighter set of 12 can be compared. It is an estimate, not something to test.</p>' : ''}</div>` : !l.off ? '<p class="mute">The chart starts after the second time you do it.</p>'.replace('you do it', client ? 'you do it' : 'it is done') : ''}
+    <div class="scroll"><table><thead><tr><th>Date</th><th>Sets</th></tr></thead><tbody>${[...l.times].reverse().map(t => `<tr><td>${nice(t.date)}</td><td class="w">${esc(t.sets.map(s => s.w ? `${fmt(s.w)}×${fmt(s.r)}` : fmt(s.r)).join(', '))}${t.best ? ' <span class="tag">New best</span>' : ''}</td></tr>`).join('')}</tbody></table></div></div>`);
+}
 const id = x => [x.row, x.week, x.day, x.exercise].join('|');
 const store = () => 'tally2-pending-' + (client ? client.id : '');
 function applyPending() {
@@ -1231,8 +1315,10 @@ const HELP = {
   client: () => `<h3>Put it on your home screen</h3><p>It then opens like an app, in one tap.</p><p><button class="btn slim" data-a="install">Show me how</button></p>
     <h3>Log a workout</h3><ul><li>Tap Start workout, then type your weight and reps for each set.</li><li>The gray numbers are a suggestion from last time. Tap the check to use them as they are. If you only type your reps, the gray weight is saved with them. A set you typed is saved already, and its check is lit. To clear a set, delete its reps.</li><li>Tap an exercise picture to see how it's done.</li><li>Everything saves by itself. Look for Saved at the top.</li><li>Did an extra set? Tap Add set. Remove set takes away the last one you added.</li><li>The rest timer starts when you log a set. Add or take off 15 seconds, or close it. It beeps while the app is open on your screen. You can turn it off in Settings.</li><li>Each exercise folds down to one line. Tap its name to open or close it, or tap Next at the bottom to move on.</li><li>Exercises marked Superset are done back to back: one set of each, then rest.</li><li>Tap Finish workout at the bottom when you're done.</li></ul>
     <h3>Effort (RPE)</h3><p>After each exercise, tap how hard your hardest set felt.</p><ul><li><b>10</b>: you couldn't have done another rep</li><li><b>9</b>: one more rep left</li><li><b>8</b>: two more reps left</li><li><b>7</b>: three more reps left</li><li><b>5 or 6</b>: easy, like a warm-up</li></ul>
-    <h3>Macros</h3><p>Search foods finds common foods and packaged products, and works out the macros for the amount you had. Scan a barcode takes a photo of the barcode on a package and looks it up. Packaged products come from a free public database, so check them against the label.</p><p>Or add what you eat with its protein, carbs and fat. Calories fill in by themselves. The bars show how close you are to your daily goal.</p><p>You can also add a photo of your meal. Your coach sees it. A photo by itself is fine if you don't know the numbers.</p>
-    <h3>Measurements</h3><p>Once a week, enter whatever you measured. You don't have to fill in every box.</p>
+    <h3>New bests and progress</h3><p>When you beat your best weight or reps on an exercise, the app tells you as you log it. The Progress tab lists every exercise you have done, with your best set and a chart. The first time you do an exercise sets your starting point.</p>
+    <h3>Swapping an exercise</h3><p>Machine taken, or something hurts? Tap <b>Swap</b> under the exercise, say why, and pick one that does the same job. You can swap it for this workout or from now on, and swap back until you log a set. Your coach sees what you changed and why.</p>
+    <h3>Macros</h3><p>Eat it again lists what you log most. One tap adds it to the day you are looking at.</p><p>Search foods finds common foods and packaged products, and works out the macros for the amount you had. Scan a barcode takes a photo of the barcode on a package and looks it up. Packaged products come from a free public database, so check them against the label.</p><p>Or add what you eat with its protein, carbs and fat. Calories fill in by themselves. The bars show how close you are to your daily goal.</p><p>You can also add a photo of your meal. Your coach sees it. A photo by itself is fine if you don't know the numbers.</p>
+    <h3>Measurements</h3><p>Open the Progress tab and choose Body. Once a week, enter whatever you measured. You don't have to fill in every box.</p>
     <h3>Ask your coach</h3><p>Tap the speech bubble on the Today screen to send a question. Replies show up there, with a dot on the bubble when there's a new one. Messages marked Auto are sent by the app, for example when your program is ready or you missed a day. If you saved an email in Settings, you get them by email too. For anything urgent, contact your coach directly.</p>
     <h3>Form checks</h3><p>Not sure you are doing an exercise right? Tap <b>Form help</b> under it for quick form cues. If you are still unsure, send a short video from there. Your coach sees it as a flip-through of frames and replies under Ask your coach.</p>
     <h3>Finishing a workout</h3><p>If some sets are not logged when you tap Finish, you are shown what is missing first. You are also asked before starting a second workout on the same day. Your next workout carries on from the last one you finished, and any you passed over are marked Skipped.</p>
@@ -1241,7 +1327,11 @@ const HELP = {
     <h3>Your PIN</h3><p>You choose a PIN the first time you open your link. You're asked for it again on a new phone or browser. If you forget it, your coach can reset it.</p>
     <h3>Nutrition targets and check-ins</h3><p>Answer a few questions once and your daily calories and macros are set. Every two weeks you get a short check-in: your weight, your waist if you measure it, and one question. Your targets are then reviewed, and you're told what changed and why.</p><p>It works best if you weigh in at least 3 mornings a week and log your food most days.</p>
     <h3>No signal?</h3><p>Keep logging. Your sets stay on your phone and save once you're back online.</p>`,
-  admin: () => `<h3>Clients</h3><ul><li>Add client makes their page and a private link. Send the link from their Overview tab.</li><li>If a link gets shared by mistake, make a new one. To pause someone, choose Edit and set them to Archived.</li></ul>
+  admin: () => `<h3>Your dashboard</h3><ul><li><b>Needs you</b> lists clients with something waiting, the most pressing first. Tap one and it opens where you need to be.</li><li><b>This week</b> counts workouts since Monday. The number beside each client is what they did out of what is planned.</li><li><b>Weekly summary</b> sorts everyone into great job, slipping and in between, for last week or this week. Say great job and Check in write a message for you to change and send. Nothing goes out by itself.</li></ul>
+    <h3>Saved programs</h3><p>On a client's Program tab, Save this program keeps it to use again, without anything the client logged. Use a saved program gives it to someone else. You can also start from Saved programs on the dashboard.</p>
+    <h3>Swaps clients make</h3><p>Clients can swap an exercise themselves when a machine is taken or something hurts. You get a message with the reason, and an email right away when it hurts. Swaps are listed on their Program tab, where you can put the exercise back.</p>
+    <h3>Progress</h3><p>The Progress tab shows a client's new bests, every exercise with a chart, and their measurements.</p>
+    <h3>Clients</h3><ul><li>Add client makes their page and a private link. Send the link from their Overview tab.</li><li>If a link gets shared by mistake, make a new one. To pause someone, choose Edit and set them to Archived.</li></ul>
     <h3>Programs</h3><ul><li>Build with AI: describe the program, copy the prompt into your AI, then paste its answer back.</li><li>Add exercise and Edit change one line at a time. Copy week repeats a week at the end.</li><li>Clients see what they did last time beside each set.</li></ul>
     <h3>Demo pictures</h3><p>Common exercise names get a drawing automatically. To choose one yourself, click Edit on the exercise and use Demo picture.</p>
     <h3>Supersets</h3><p>Edit an exercise and pick a superset letter. Exercises in the same workout with the same letter are shown together and done back to back. The builder uses them too. Choose how many under Build with AI.</p>
@@ -1432,8 +1522,8 @@ function todoList() {
   const last = data.body[data.body.length - 1];
   // Automatic macro reviews need 3 weigh-ins a week, so clients on a plan are asked for 3, not 1.
   const weighed = data.body.filter(b => b.weight > 0 && daysAgo(b.date) >= 0 && daysAgo(b.date) < 7), onScale = weighed.some(b => b.date === t);
-  if (profile.plan && (weighed.length < 3 || onScale)) out.push({ label: `Weigh in (${Math.min(weighed.length, 3)} of 3 this week)`, done: onScale, a: 'tab', v: 'body' });
-  else if (!last || last.date === t || daysAgo(last.date) >= 7) out.push({ label: 'Weekly measurements', done: !!last && last.date === t, a: 'tab', v: 'body' });
+  if (profile.plan && (weighed.length < 3 || onScale)) out.push({ label: `Weigh in (${Math.min(weighed.length, 3)} of 3 this week)`, done: onScale, a: 'measure' });
+  else if (!last || last.date === t || daysAgo(last.date) >= 7) out.push({ label: 'Weekly measurements', done: !!last && last.date === t, a: 'measure' });
   data.todos.filter(x => !x.done || x.done === t).sort((a, b) => (a.due || '9').localeCompare(b.due || '9')).forEach(x => out.push({ label: x.task, done: !!x.done, due: x.due, a: 'todo', v: x.id }));
   return out;
 }
@@ -1463,6 +1553,15 @@ function heroArt(g) { const x = g.items.find(x => demoFor(x.exercise)); return x
 
 /** The page a client shares. It shows what the app is and takes a name and a way to reach them. It opens nothing of the client's. */
 const inviteLink = () => HOST && profile.ref ? HOST + 'join/?r=' + profile.ref : '';
+
+/** Foods logged before, the ones eaten most often first, so one tap logs them again. */
+function againList() {
+  const by = new Map();
+  data.meals.forEach((m, i) => { if (!m.meal || !(m.calories > 0)) return; const k = [m.meal.trim().toLowerCase(), m.protein, m.carbs, m.fat, m.calories].join('|'), o = by.get(k) || { ...m, n: 0 }; o.n++; o.at = m.date + String(i).padStart(6, '0'); by.set(k, o); });
+  const all = [...by.values()].sort((a, b) => Math.min(b.n, 5) - Math.min(a.n, 5) || (a.at < b.at ? 1 : -1)).slice(0, 14); S.again = all; if (!all.length) return '';
+  const row = (m, i) => `<button data-a="again" data-v="${i}" aria-label="Add ${esc(m.meal)}, ${fmt(m.calories)} calories"><span class="grow"><b>${esc(m.meal)}</b><br><span class="small mute">${fmt(m.calories)} cal: ${fmt(m.protein)} protein, ${fmt(m.carbs)} carbs, ${fmt(m.fat)} fat</span></span><span class="plus">${icon('plus')}</span></button>`;
+  return `<section class="stack"><div class="sec"><h2>Eat it again</h2><span class="small mute">One tap adds it</span></div><div class="list">${all.slice(0, 4).map(row).join('')}</div>${all.length > 4 ? `<details class="fold"><summary>More (${all.length - 4})</summary><div class="list">${all.slice(4).map((m, i) => row(m, i + 4)).join('')}</div></details>` : ''}</section>`;
+}
 
 const VIEWS = {
   home() {
@@ -1497,7 +1596,7 @@ const VIEWS = {
     const t = macroSum(S.day), list = data.meals.filter(m => m.date === S.day);
     return header('<h1>Macros</h1>', refresh) + `<div class="stack big"><label>Day<input type="date" data-c="day" value="${S.day}" max="${today()}"></label>
       <div class="card">${macroBars(t, data.goals)}</div>${planNote()}
-      <form class="card fields" data-f="meal"><h2 class="full">Add food</h2><div class="full"><div class="row wrap pick" style="display:flex"><button type="button" class="btn" style="gap:8px" data-a="foodSearch">${icon('search')}Search foods</button>${scanPick('Scan a barcode')}</div><p class="small mute" style="margin-top:6px">Or type it in yourself below.</p></div><label class="full">What was it? (optional)<input name="meal" maxlength="80" placeholder="Breakfast"></label>
+      ${againList()}<form class="card fields" data-f="meal"><h2 class="full">Add food</h2><div class="full"><div class="row wrap pick" style="display:flex"><button type="button" class="btn" style="gap:8px" data-a="foodSearch">${icon('search')}Search foods</button>${scanPick('Scan a barcode')}</div><p class="small mute" style="margin-top:6px">Or type it in yourself below.</p></div><label class="full">What was it? (optional)<input name="meal" maxlength="80" placeholder="Breakfast"></label>
         ${['protein', 'carbs', 'fat'].map(k => `<label>${cap(k)} (g)<input name="${k}" inputmode="decimal"></label>`).join('')}
         <label>Calories<input name="calories" inputmode="decimal" placeholder="Auto"></label>
         <div class="full pick"><label class="btn" style="gap:8px"><input type="file" accept="image/*" data-shot>${icon('cam')}${S.shot ? 'Change photo' : 'Add a photo'}</label>${S.shot ? `<img class="shot" src="data:image/jpeg;base64,${S.shot}" alt="Your photo"><button type="button" class="icon" data-a="dropShot" aria-label="Remove photo">${icon('x')}</button>` : '<span class="small mute grow">Optional. A photo alone is fine.</span>'}</div>
@@ -1523,14 +1622,16 @@ const VIEWS = {
   },
   body() {
     const now = data.body.find(b => b.date === today()) || {}, last = data.body.filter(b => b.date !== today()).pop() || {};
-    return header('<h1>Measurements</h1>', refresh) + `<div class="stack big">${bodyProgress(data.body)}
+    const strong = S.prog !== 'body', seg = `<div class="sub two">${[['strength', 'Strength'], ['body', 'Body']].map(o => `<button data-a="prog" data-v="${o[0]}" aria-current="${strong === (o[0] === 'strength')}">${o[1]}</button>`).join('')}</div>`;
+    if (strong) return header('<h1>Progress</h1>', refresh) + `<div class="stack big">${seg}${strengthView(data.workouts, true)}</div>`;
+    return header('<h1>Progress</h1>', refresh) + `<div class="stack big">${seg}${bodyProgress(data.body)}
       <form class="card fields" data-f="body"><div class="full"><h2>Today</h2><p class="small mute">Fill in whatever you measured. Gray numbers are from last time.</p></div>
       ${MEASURES.map(([k, l]) => `<label>${l}${unit(k)}<input name="${k}" inputmode="decimal" value="${now[k] ?? ''}" placeholder="${last[k] ?? ''}"></label>`).join('')}
       <label class="full">Note<textarea name="note" maxlength="500">${esc(now.note)}</textarea></label><button class="btn main full">Save measurements</button></form></div>`;
   }
 };
 const MEASURES = [['weight', 'Weight'], ['fat', 'Body fat'], ['chest', 'Chest'], ['waist', 'Waist'], ['hips', 'Hips'], ['arm', 'Arm'], ['thigh', 'Thigh'], ['muscle', 'Muscle']];
-const unitOf = k => k === 'weight' ? settings.units : k === 'fat' || k === 'muscle' ? '%' : settings.units === 'kg' ? 'cm' : 'in';
+const unitOf = k => k === 'reps' ? 'reps' : k === 'weight' || k === 'est' ? settings.units : k === 'fat' || k === 'muscle' ? '%' : settings.units === 'kg' ? 'cm' : 'in';
 const unit = k => ` (${unitOf(k)})`;
 
 /** Sets done and sets in all, for one workout. */
@@ -1551,23 +1652,29 @@ function workout(gs, g) {
     ${other ? `<div class="note small row between wrap"><span class="grow">This is not your next workout. Next in your program is <b>${esc(other.day)}</b>, week ${other.week}.</span><button class="btn slim" data-a="openWorkout" data-v="${esc(other.key)}">Open it</button></div>` : ''}
     <div><p class="eyebrow">Week ${g.week}</p><h1 style="margin-top:4px">${esc(g.day)}</h1><p class="small mute" style="margin:12px 0 7px;font-weight:600"><span id="setcount">${setsOf(g.key).join(' of ')} sets done</span></p><div class="meter"><i id="setbar" style="width:${pct(...setsOf(g.key))}%"></i></div></div>
     ${list.map((b, bi) => { const card = (x, at) => {
-      const i = data.workouts.indexOf(x), prev = lastTime(gs, g, x.exercise), timed = /\d\s*(s|sec|secs|seconds|m|min|mins)\b/i.test(x.reps);
+      const i = data.workouts.indexOf(x), prev = lastTime(gs, g, x.exercise), timed = TIMED.test(x.reps);
       if (!x.draft) { const l = parseLog(x.log); x.draft = Array.from({ length: Math.max(x.sets, l.length) }, (_, n) => l[n] || { w: '', r: '' }); }
-      x.prev = prev ? parseLog(prev.log) : []; x.timed = timed;
+      x.prev = prev ? parseLog(prev.log) : []; x.timed = timed; x.old = setsBefore(gs, g, x);
+      const line = bestLine(x), sw = swapHere(x);
       const pair = b.items.length > 1, then = pair && b.items[at + 1];
       const open = folds.has(x.row), n = doneIn(x), after = at === b.items.length - 1 && list[bi + 1];
       return `<section class="card ex ${open ? 'open' : ''} ${n >= x.sets ? 'full' : ''}" data-x="${i}"><h2 class="exh"><button class="exhead" data-a="fold" aria-expanded="${open}"><span class="idx"><b>${++num}</b>${icon('check')}</span><span class="grow"><span class="exname">${esc(x.exercise)}</span><span class="exsum">${x.sets}${x.reps ? ` × ${esc(x.reps)}` : ' sets'}, <span class="excount">${n} of ${x.draft.length} done</span><span class="foldvol">${volText(x) && ', ' + volText(x)}</span></span></span>${icon('down')}</button></h2>
-        <div class="exbody" ${open ? '' : 'inert'}><div>${demoButton(x.exercise, 'demo')}${x.note ? `<p class="excue">${esc(x.note)}</p>` : ''}
+        <div class="exbody" ${open ? '' : 'inert'}><div>${demoButton(x.exercise, 'demo')}${sw ? `<p class="swapped">Swapped from ${esc(sw.from)}.${n || g.done ? '' : ` <button data-a="unswapMine" data-v="${esc(sw.id)}">Swap back</button>`}</p>` : ''}${x.note ? `<p class="excue">${esc(x.note)}</p>` : ''}
         <div class="sets"><span></span><span class="h">Weight (${settings.units})</span><span class="h">${timed ? 'Time' : 'Reps'}</span><span class="h">Done</span>${x.draft.map((s, n) => setRow(x, s, n)).join('')}</div>
         <div class="tools"><button class="btn slim" data-a="addSet">Add set</button><button class="btn slim dropset" data-a="dropSet" ${x.draft.length > x.sets ? '' : 'hidden'}>Remove set</button>${then ? `<span class="then">Then straight to ${esc(then.exercise)}</span>` : `<button class="btn slim" data-a="rest" data-v="${restSecs(x.rest) || 90}" aria-label="Start the rest timer">${icon('clock')}${x.rest ? 'Rest ' + esc(x.rest) : 'Rest timer'}</button>`}</div>
+        <p class="newbest" role="status" ${line ? '' : 'hidden'}>${line}</p>
         <p class="exvol"><span class="volnow">${volLine(x)}</span>${prev ? `<span>Last time ${esc(volume(prev.log) && !timed ? `${fmt(volume(prev.log))} ${settings.units}` : showLog(prev.log))}${prev.rpe ? `, RPE ${prev.rpe}` : ''}</span>` : ''}</p>
         <div class="rpe" role="group" aria-label="Effort, RPE" ${n || x.rpe ? '' : 'hidden'}><span>How hard was your hardest set? (RPE)</span><div>${[5, 6, 7, 8, 9, 10].map(n => `<button data-a="rpe" data-v="${n}" aria-pressed="${x.rpe === n}">${n}</button>`).join('')}</div></div>
         <label class="exnote" style="margin-top:12px" ${x.clientNote ? '' : 'hidden'}>Note to your coach<input data-note maxlength="500" value="${esc(x.clientNote)}" placeholder="How did it feel?"></label>
-        <div class="quiet"><button data-a="formCheck">${icon('help')}Form help</button><button data-a="note" ${x.clientNote ? 'hidden' : ''}>${icon('note')}Add a note</button></div>${after ? `<button class="btn wide nextex ${n >= x.sets ? 'main' : ''}" data-a="nextEx" style="margin-top:14px">Next: ${esc(after.items.map(y => y.exercise).join(' + '))}</button>` : ''}</div></div></section>`; };
+        <div class="quiet"><button data-a="formCheck">${icon('help')}Form help</button><button data-a="note" ${x.clientNote ? 'hidden' : ''}>${icon('note')}Add a note</button>${g.done ? '' : `<button class="swapbtn" data-a="swapMine" ${n ? 'hidden' : ''}>${icon('turn')}Swap</button>`}${prev ? `<button data-a="lift" data-v="${esc(x.exercise)}">${icon('body')}Progress</button>` : ''}</div>${after ? `<button class="btn wide nextex ${n >= x.sets ? 'main' : ''}" data-a="nextEx" style="margin-top:14px">Next: ${esc(after.items.map(y => y.exercise).join(' + '))}</button>` : ''}</div></div></section>`; };
       return b.items.length > 1 ? `<div class="super"><p class="superhead"><b class="tag">Superset</b> Do one set of each, back to back, then rest.</p>${b.items.map(card).join('')}</div>` : card(b.items[0], 0);
     }).join('')}
     ${g.done ? `<p class="mute">Finished ${nice(g.done)}. You can still fix your numbers.</p><button class="btn wide" data-a="finish" data-undo="1">Mark as not finished</button>` : '<button class="btn main wide" data-a="finish">Finish workout</button>'}</div>`;
 }
+function cheer(won) { modal(won.length > 1 ? 'New personal bests' : 'New personal best', `<div class="stack"><div class="list">${won.map(w => `<div class="bestrow">${icon('cup')}<span class="grow"><b>${esc(w[0])}</b><br>${esc(setText(w[1]))}<br><span class="small mute">Your old best was ${esc(setText(w[2]))}</span></span></div>`).join('')}</div><p class="mute">Workout finished. That is real progress.</p><button class="btn main wide" data-a="close">Done</button></div>`); }
+/* Swaps the client made */
+const WHY = [['busy', 'Machine is taken'], ['hurts', 'It hurts'], ['none', 'My gym does not have it'], ['other', 'Something else']];
+const swapHere = x => { for (const s of [...(profile.swaps || [])].reverse()) { const r = s.to.toLowerCase() === x.exercise.toLowerCase() && s.rows.find(r => r[0] === x.week && r[1] === x.day); if (r) return { id: s.id, from: r[2] }; } return null; };
 function hint(x, n) {
   const before = x.draft.slice(0, n).filter(s => s.r !== '').pop(), p = x.prev[n] || x.prev.filter(Boolean).pop();
   // Follow last time's weights set by set, unless today's weight has changed.
@@ -1591,6 +1698,7 @@ function redrawSets(card, x) {
   const did = doneIn(x), full = did >= x.sets, nextBtn = card.querySelector('.nextex');
   card.querySelector('.excount').textContent = `${did} of ${x.draft.length} done`; if (full && !card.classList.contains('full')) pop(card.querySelector('.idx')); card.classList.toggle('full', full); if (nextBtn) nextBtn.classList.toggle('main', full);
   card.querySelector('.volnow').innerHTML = volLine(x); card.querySelector('.foldvol').textContent = volText(x) && ', ' + volText(x); card.querySelector('.dropset').hidden = x.draft.length <= x.sets;
+  const cup = card.querySelector('.newbest'), line = bestLine(x), swp = card.querySelector('.swapbtn'); if (swp) swp.hidden = did > 0; if (cup.innerHTML !== line) { const first = cup.hidden && line; cup.innerHTML = line; cup.hidden = !line; if (first) pop(cup.querySelector('svg')); }
   const rpe = card.querySelector('.rpe'); if (did && rpe.hidden) { rpe.hidden = false; if (!calm()) build([rpe], 0, 10); }
   const n = setsOf(S.open); $('#setcount').textContent = n.join(' of ') + ' sets done'; $('#setbar').style.width = pct(...n) + '%';
 }
@@ -1631,50 +1739,105 @@ function logged(g) {
   const odd = did < all || (m !== undefined && m < 5 && did >= 6);
   return ` <span class="tag ${odd ? 'warn' : ''}">${did} of ${all} sets${m === undefined ? '' : ', logged in ' + Math.max(1, m) + ' min'}</span>`;
 }
-function flag(c) {
-  const s = c.summary || { total: 0, done: 0 };
-  if (c.unread) return plural(c.unread, 'new message');
-  if (c.pinLocked) return 'PIN locked, needs a reset';
-  if (c.request === 'ready') return 'Program draft ready';
-  if (c.profile && c.profile.flags && c.profile.flags.length) return 'Macros need you';
-  if (c.profile && c.profile.plan && c.profile.next && daysAgo(c.profile.next) >= 7) return 'Check-in overdue';
-  if (!s.total) return 'Needs a program';
-  if (s.last && s.last.planned && s.last.logged < s.last.planned / 2) return `Logged ${s.last.logged} of ${s.last.planned} sets last workout`;
-  if (s.last && s.last.mins !== '' && s.last.mins !== undefined && s.last.mins < 5 && s.last.logged >= 6) return `Logged last workout in ${Math.max(1, s.last.mins)} min`;
-  if (s.done === s.total) return 'Program finished';
-  if (!c.lastActive) return daysAgo(c.started) >= 3 ? 'Has not started' : '';
-  return daysAgo(c.lastActive) >= 7 ? `Quiet for ${daysAgo(c.lastActive)} days` : '';
+/** Everything about a client that needs the coach, the most pressing first: [what, more, the tab to open]. */
+function needs(c) {
+  const s = c.summary || { total: 0, done: 0 }, p = c.profile || {}, out = [], hurt = c.unread && [...(p.swaps || [])].reverse().find(w => w.why === 'hurts' && daysAgo(w.on) < 7);
+  if (hurt) out.push([`Swapped ${hurt.from} because it hurts`, hurt.note || `Now doing ${hurt.to}`, 'messages']); // until the messages are read
+  if (c.unread && !(hurt && c.unread === 1)) out.push([plural(c.unread, 'new message'), hurt ? '' : c.said || '', 'messages']);
+  if (c.pinLocked) out.push(['PIN locked, needs a reset', '', 'overview']);
+  if (c.request === 'ready') out.push(['Program draft ready', '', 'review']);
+  if (p.flags && p.flags.length) out.push(['Macros need you', '', 'macros']);
+  if (!s.total) out.push(['Needs a program', '', 'program']);
+  else if (s.done === s.total || s.left === 0) out.push(['Program finished', '', 'program']);
+  else if (s.per && s.left <= s.per) out.push([`${plural(s.left, 'workout')} left in the program`, '', 'program']);
+  if (p.plan && p.next && daysAgo(p.next) >= 7) out.push(['Check-in overdue', '', 'macros']);
+  if (!c.lastActive) { if (daysAgo(c.started) >= 3) out.push(['Has not started', '', 'messages']); } else if (daysAgo(c.lastActive) >= 7) out.push([`Quiet for ${daysAgo(c.lastActive)} days`, '', 'messages']);
+  if (s.last && daysAgo(s.last.date) < 14) {
+    if (s.last.planned && s.last.logged < s.last.planned / 2) out.push([`Logged ${s.last.logged} of ${s.last.planned} sets last workout`, '', 'program']);
+    else if (s.last.mins !== '' && s.last.mins !== undefined && s.last.mins < 5 && s.last.logged >= 6) out.push([`Logged last workout in ${Math.max(1, s.last.mins)} min`, '', 'program']);
+  }
+  return out;
 }
-const actsWeek = c => ((c.summary && c.summary.acts) || []).filter(d => daysAgo(d) >= 0 && daysAgo(d) < 7).length;
-const thisWeek = c => ((c.summary && c.summary.dates) || []).filter(d => daysAgo(d) < 7).length;
+const RANK = ['message', 'hurts', 'PIN', 'draft', 'Macros', 'Needs a program', 'finished', 'left in', 'Check-in', 'started', 'Quiet', 'Logged'];
+const rankOf = n => { const i = RANK.findIndex(w => n[0].includes(w)); return i < 0 ? 99 : n[0].includes('hurts') ? -1 : i; };
+/* ---------- The week, client by client ---------- */
+const initials = n => esc(String(n).trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase());
+const addDay = (d, n) => { const x = asDate(d); x.setDate(x.getDate() + n); return iso(x); };
+function weekRange(which) { const t = today(), mon = addDay(t, -((asDate(t).getDay() + 6) % 7)); return which === 'last' ? { from: addDay(mon, -7), to: addDay(mon, -1), last: true, left: 0 } : { from: mon, to: addDay(mon, 6), last: false, left: daysAgo(mon) > 6 ? 0 : 7 - daysAgo(mon) }; }
+function weekOf(c, w) {
+  const s = c.summary || {}, inn = d => d >= w.from && d <= w.to, did = (s.dates || []).filter(inn).length, per = s.per || 0, ws = s.weights || [], now = ws.filter(x => inn(x[0])), before = ws.filter(x => x[0] < w.from), z = now[now.length - 1], a = before[before.length - 1] || (now.length > 1 ? now[0] : null);
+  const o = { did, per, bests: (s.bests || []).filter(x => inn(x[0])), move: z && a ? Math.round((z[1] - a[1]) * 10) / 10 : null, weighed: !!z, food: (s.food || []).filter(inn).length, acts: (s.acts || []).filter(inn).length };
+  // How many of the days left could still hold a workout: today is used up once they have trained.
+  const room = w.left - ((s.dates || []).includes(today()) ? 1 : 0);
+  o.group = c.started > w.to && !did ? 'after' : !s.total ? 'none' : per && did >= per ? 'great' : c.started >= w.from && c.started <= w.to ? 'new' : s.left === 0 && !did ? 'none' : !w.last ? (per - did > room ? 'slip' : 'close') : did < per / 2 || !did ? 'slip' : 'close';
+  return o;
+}
+const GROUPS = w => [['great', 'Great job', 'Did every workout planned'], ['slip', 'Slipping', w.last ? 'Did less than half' : 'Not enough days left to do them all'], ['close', w.last ? 'Almost there' : 'On track', w.last ? 'Missed a workout or two' : 'Can still do every workout'], ['new', 'Just started', 'Their first week'], ['none', 'Needs a program', 'Nothing to train right now']];
+const bestSay = b => `${b[1]}, ${setText({ w: b[2], r: b[3] })}`;
+function nudgeText(c, k) {
+  const w = weekRange(S.week), o = weekOf(c, w), when = w.last ? 'last week' : 'this week', b = o.bests[o.bests.length - 1];
+  if (k === 'great') return `Great work ${when}, ${firstName(c)}! You did ${o.per === 1 ? 'your workout' : o.per === 2 ? 'both of your workouts' : `all ${o.per} of your workouts`}${b ? ` and hit a new best on ${b[1]} (${setText({ w: b[2], r: b[3] })})` : ''}. Keep it going.`;
+  return `Hi ${firstName(c)}, checking in. ${o.did ? `I saw ${o.did} of ${o.per} workouts ${when}.` : `I did not see any workouts ${when}.`} How are you doing? If something is getting in the way, tell me and we can change the plan to fit.`;
+}
+const sentKey = c => c.id + weekRange(S.week).from;
+function weekCard(c, w) {
+  const o = weekOf(c, w), k = o.group === 'great' ? 'great' : 'check', sent = (S.sent || {})[sentKey(c)];
+  const bits = [o.per ? (o.did > o.per ? `${plural(o.did, 'workout')}, ${o.per} planned` : `${o.did} of ${plural(o.per, 'workout')}`) : '', o.move !== null ? (o.move ? `${o.move > 0 ? 'Up' : 'Down'} ${fmt(Math.abs(o.move))} ${settings.units}` : 'Weight the same') : o.weighed ? 'Weighed in' : '', `Food logged ${o.food ? plural(o.food, 'day') : 'never'}`.replace('logged never', 'not logged'), o.acts ? actCount(o.acts) : ''].filter(Boolean);
+  return `<section class="card wk"><div class="row"><span class="who">${initials(c.name)}</span><h3 class="grow">${esc(c.name)}</h3></div><div class="chips">${bits.map(b => `<span>${esc(b)}</span>`).join('')}</div>
+    ${o.bests.length ? `<div>${o.bests.slice(-3).reverse().map(b => `<p class="bestline">${icon('cup')}<span>New best: ${esc(bestSay(b))}</span></p>`).join('')}${o.bests.length > 3 ? `<p class="small mute">and ${o.bests.length - 3} more</p>` : ''}</div>` : ''}
+    <div class="row wrap">${o.group === 'none' ? '' : `<button class="btn slim ${sent ? '' : 'main'}" data-a="nudge" data-v="${c.id}" data-k="${k}" ${sent ? 'disabled' : ''}>${sent ? 'Sent' : k === 'great' ? 'Say great job' : 'Check in'}</button>`}<button class="btn slim" data-a="goClient" data-v="${c.id}" data-k="${o.group === 'none' ? 'program' : 'overview'}">Open</button></div></section>`;
+}
+function weekTotals(live, w) { const all = live.map(c => weekOf(c, w)).filter(o => o.group !== 'after'), plan = all.filter(o => o.per && o.group !== 'none'); return { of: all.length, trained: all.filter(o => o.did).length, did: plan.reduce((t, o) => t + o.did, 0), per: plan.reduce((t, o) => t + o.per, 0), bests: all.reduce((t, o) => t + o.bests.length, 0) }; }
+const weekStats = (live, w) => { const t = weekTotals(live, w); return `<div class="three stat"><div><div class="num">${t.trained}<small> of ${t.of}</small></div><span class="mute">trained</span></div><div><div class="num">${t.did}<small> of ${t.per}</small></div><span class="mute">workouts done</span></div><div><div class="num">${t.bests}</div><span class="mute">new ${t.bests === 1 ? 'best' : 'bests'}</span></div></div>`; };
+function weekView() {
+  const live = clients.filter(c => c.status === 'Active').sort((a, b) => a.name.localeCompare(b.name)), w = weekRange(S.week);
+  return header(`<button class="icon" data-a="weekBack" aria-label="Back to the dashboard">${icon('back')}</button>`, refresh) + `<div class="stack big"><div><h1>Weekly summary</h1><p class="mute" style="margin-top:6px">${asDate(w.from).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} to ${asDate(w.to).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</p></div>
+    <div class="sub two">${[['last', 'Last week'], ['this', 'This week']].map(o => `<button data-a="week" data-v="${o[0]}" aria-current="${(o[0] === 'last') === w.last}">${o[1]}</button>`).join('')}</div>
+    ${live.length ? `<section class="card wsum">${weekStats(live, w)}</section>` + GROUPS(w).map(([k, t, sub]) => { const l = live.filter(c => weekOf(c, w).group === k); return l.length ? `<section class="stack"><div class="sec"><h2>${t}</h2><span class="small mute">${sub}</span></div><div class="wgrid">${l.map(c => weekCard(c, w)).join('')}</div></section>` : ''; }).join('') : '<p class="card empty">Add a client first.</p>'}</div>`;
+}
+/** What clients did lately, newest first. */
+function latest(live) {
+  const out = [];
+  live.forEach(c => {
+    const s = c.summary || {}, l = s.last, add = (date, text) => { if (date && daysAgo(date) >= 0 && daysAgo(date) < 14) out.push({ c, date, text }); };
+    if (l) { const n = (s.bests || []).filter(b => b[0] === l.date).length; add(l.date, `Finished ${l.day}${n ? ` with ${n === 1 ? 'a new best' : n + ' new bests'}` : ''}`); }
+    const w = s.weights || [], z = w[w.length - 1], a = w[w.length - 2]; if (z) add(z[0], `Weighed in at ${fmt(z[1])} ${settings.units}${a && a[1] !== z[1] ? `, ${z[1] > a[1] ? 'up' : 'down'} ${fmt(Math.abs(z[1] - a[1]))}` : ''}`);
+    const own = s.acts || []; if (own.length) add(own[own.length - 1], 'Added an activity of their own');
+  });
+  return out.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 6);
+}
 function adminHome() {
-  const live = clients.filter(c => c.status === 'Active'), old = clients.filter(c => c.status !== 'Active');
-  const list = [...live].sort((a, b) => !!flag(b) - !!flag(a) || a.name.localeCompare(b.name));
+  if (S.view === 'week') return weekView();
+  const live = clients.filter(c => c.status === 'Active'), old = clients.filter(c => c.status !== 'Active'), w = weekRange('this'), early = 7 - w.left < 2;
+  const list = live.map(c => ({ c, n: needs(c) })).filter(o => o.n.length).map(o => ({ c: o.c, n: o.n.sort((a, b) => rankOf(a) - rankOf(b)) })).sort((a, b) => rankOf(a.n[0]) - rankOf(b.n[0]) || a.c.name.localeCompare(b.c.name));
+  const show = S.allNeeds ? list : list.slice(0, 5), late = latest(live), count = list.length + leads.length;
   return header(brand(), refresh + helpButton + `<button class="icon" data-a="settings" aria-label="Settings">${icon('gear')}</button>`) + `<div class="stack big">
+    <div class="row between wrap"><div class="grow" style="flex-basis:210px"><p class="eyebrow">${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</p><h1 style="margin-top:4px">${!live.length && !count ? 'Welcome' : list.length ? `${plural(list.length, 'client')} ${list.length === 1 ? 'needs' : 'need'} you` : leads.length ? plural(leads.length, 'new referral') : 'All caught up'}</h1></div><button class="btn main" data-a="addClient">Add client</button></div>
     ${coach.hasPin ? '' : '<section class="card install"><span class="grow"><b>Set a dashboard PIN</b><p class="small mute">Without one, anyone who gets this link can open every client.</p></span><button class="btn slim main" data-a="settings">Set a PIN</button></section>'}
     ${bellCard()}
-    ${leads.length ? `<section class="stack"><div class="sec"><h2>New referrals</h2><span class="small mute">${plural(leads.length, 'person').replace('persons', 'people')}</span></div><div class="grid">${leads.map(l => `<div class="card stack"><div style="overflow-wrap:anywhere"><b>${esc(l.name)}</b><br><a href="${l.contact.includes('@') ? 'mailto:' + esc(l.contact) : 'tel:' + esc(l.contact.replace(/[^\d+]/g, ''))}" target="_top" style="color:inherit">${esc(l.contact)}</a>${l.goal ? `<p>${esc(l.goal)}</p>` : ''}<p class="small mute">${l.by ? 'Invited by ' + esc(l.by) + ', ' : ''}${nice(l.date)}</p></div><div class="row wrap"><button class="btn slim main" data-a="addLead" data-v="${esc(l.id)}">Add as client</button><button class="btn slim" data-a="dropLead" data-v="${esc(l.id)}">Dismiss</button></div></div>`).join('')}</div></section>` : ''}
-    <div class="row between wrap"><h1>Your clients</h1><button class="btn main" data-a="addClient">Add client</button></div>
-    ${live.length ? `<div class="three stat"><div><div class="num">${live.length}</div><span class="mute">Active</span></div><div><div class="num">${live.filter(thisWeek).length}</div><span class="mute">Trained in the last 7 days</span></div><div><div class="num">${live.filter(flag).length}</div><span class="mute">Need your attention</span></div></div>
-    <div class="grid">${list.map(clientCard).join('')}</div>` : '<p class="card empty">Add your first client. You will get a private link to send them.</p>'}
-    ${old.length ? `<details><summary>Archived (${old.length})</summary><div class="grid">${old.map(clientCard).join('')}</div></details>` : ''}</div>`;
+    ${live.length || leads.length ? `<div class="dash"><div class="dcol">
+      ${list.length ? `<section class="stack d-need"><h2>Needs you</h2><div class="list need">${show.map(({ c, n }) => `<button data-a="goClient" data-v="${c.id}" data-k="${n[0][2]}"><span class="who">${initials(c.name)}</span><span class="grow"><b>${esc(c.name)}</b><span class="why">${esc(n[0][0])}</span>${n[0][1] ? `<span class="said">${esc(n[0][1])}</span>` : ''}${n.length > 1 ? `<span class="small mute">${esc('Also: ' + n.slice(1, 3).map(x => x[0]).join(', '))}</span>` : ''}</span>${icon('go')}</button>`).join('')}</div>${list.length > show.length ? `<button class="btn wide" data-a="showNeeds">Show all ${list.length}</button>` : ''}</section>` : ''}
+      ${leads.length ? `<section class="stack"><div class="sec"><h2>New referrals</h2><span class="small mute">${plural(leads.length, 'person').replace('persons', 'people')}</span></div><div class="grid">${leads.map(l => `<div class="card stack"><div style="overflow-wrap:anywhere"><b>${esc(l.name)}</b><br><a href="${l.contact.includes('@') ? 'mailto:' + esc(l.contact) : 'tel:' + esc(l.contact.replace(/[^\d+]/g, ''))}" target="_top" style="color:inherit">${esc(l.contact)}</a>${l.goal ? `<p>${esc(l.goal)}</p>` : ''}<p class="small mute">${l.by ? 'Invited by ' + esc(l.by) + ', ' : ''}${nice(l.date)}</p></div><div class="row wrap"><button class="btn slim main" data-a="addLead" data-v="${esc(l.id)}">Add as client</button><button class="btn slim" data-a="dropLead" data-v="${esc(l.id)}">Dismiss</button></div></div>`).join('')}</div></section>` : ''}
+      ${live.length ? `<section class="stack d-all"><div class="sec"><h2>Your clients</h2><span class="small mute">${plural(live.length, 'client')}</span></div>${live.length > 5 ? `<input type="search" id="cq" placeholder="Find a client" aria-label="Find a client" autocomplete="off" value="${esc(S.cq || '')}">` : ''}<div class="list" id="crows">${[...live].sort((a, b) => a.name.localeCompare(b.name)).map(c => clientRow(c, w)).join('')}</div></section>` : ''}</div>
+      <div class="dcol">${live.length ? `<section class="card stack dweek d-week"><div class="sec"><h2>This week</h2><span class="small mute">Since Monday</span></div>${weekStats(live, w)}<button class="btn wide" data-a="week">${early ? 'See how last week went' : 'Open the weekly summary'}</button></section>` : ''}
+      ${late.length ? `<section class="stack d-late"><h2>Latest</h2><div class="list">${late.map(o => `<button data-a="goClient" data-v="${o.c.id}" data-k="${/^Weighed/.test(o.text) ? 'body' : /^Finished/.test(o.text) ? 'program' : 'overview'}"><span class="grow"><b>${esc(o.c.name)}</b><br><span class="small mute">${esc(o.text)}</span></span><span class="small mute">${nice(o.date)}</span></button>`).join('')}</div></section>` : ''}
+      <section class="d-saved"><div class="list"><button data-a="savedPrograms">${icon('file')}<span class="grow"><b>Saved programs</b><br><span class="small mute">${savedList.length ? plural(savedList.length, 'program') + ' ready to give to a client' : 'Keep your best programs to use again'}</span></span>${icon('go')}</button></div></section>
+      ${old.length ? `<details class="d-old"><summary>Archived (${old.length})</summary><div class="list">${old.map(c => clientRow(c, w)).join('')}</div></details>` : ''}</div></div>` : `<p class="card empty">Add your first client. You will get a private link to send them.</p>${old.length ? `<details><summary>Archived (${old.length})</summary><div class="list">${old.map(c => clientRow(c, w)).join('')}</div></details>` : ''}`}</div>`;
 }
-function clientCard(c) {
-  const s = c.summary || { total: 0, done: 0 }, f = c.status === 'Active' && flag(c), w = s.weight;
-  return `<button class="card client" data-a="openClient" data-v="${c.id}"><span class="row between"><h2 class="grow">${esc(c.name)}</h2>${f ? `<span class="tag warn">${f}</span>` : ''}</span>
-    ${c.goal ? `<span class="mute">${esc(c.goal)}</span>` : ''}
-    ${s.total ? `<span><span class="row between small"><span>${s.done} of ${plural(s.total, 'workout')}</span><span class="mute">${thisWeek(c)} in the last 7 days${actsWeek(c) ? ', plus ' + actCount(actsWeek(c)) : ''}</span></span><span class="meter" style="display:block;margin-top:5px"><i style="width:${pct(s.done, s.total)}%"></i></span></span>` : ''}
-    ${s.note ? `<span class="cue" style="margin:0">${esc(s.note.exercise)}: “${esc(s.note.text)}”</span>` : ''}
-    <span class="small mute">${[c.lastActive ? 'Active ' + nice(c.lastActive) : 'Not active yet', w && w[0] !== w[1] ? `${w[1] > w[0] ? 'up' : 'down'} ${fmt(Math.abs(w[1] - w[0]))} ${settings.units}` : '', c.openTodos ? plural(c.openTodos, 'open to-do') : ''].filter(Boolean).join(', ')}</span></button>`;
+function clientRow(c, w) {
+  const o = weekOf(c, w), s = c.summary || {}, l = s.last, wt = s.weight;
+  const sub = [l && l.date ? 'Trained ' + nice(l.date) : s.total ? 'Not trained yet' : 'No program yet', wt && wt[0] !== wt[1] ? `${wt[1] > wt[0] ? 'up' : 'down'} ${fmt(Math.abs(wt[1] - wt[0]))} ${settings.units}` : '', c.openTodos ? plural(c.openTodos, 'open to-do') : ''].filter(Boolean).join(', ');
+  return `<button class="crow" data-a="goClient" data-v="${c.id}" data-name="${esc(c.name.toLowerCase())}" ${S.cq && !c.name.toLowerCase().includes(S.cq.toLowerCase()) ? 'hidden' : ''}><span class="who ${c.unread ? 'alert' : ''}">${initials(c.name)}</span><span class="grow"><b>${esc(c.name)}</b><br><span class="small mute">${esc(sub)}</span></span>${o.per && c.status === 'Active' ? `<span class="prog" aria-label="${o.did} of ${o.per} workouts this week"><b>${o.did}</b> of ${o.per}<span class="meter"><i style="width:${pct(o.did, o.per)}%"></i></span></span>` : icon('go')}</button>`;
 }
 const current = () => clients.find(c => c.id === S.client);
 function adminClient() {
   const c = current(), d = detail && detail.clientId === c.id ? detail.data : null;
   if (d && S.sub === 'review' && !draftReady()) S.sub = 'program';
-  const tabs = [['overview', 'Overview'], ...(d && draftReady() ? [['review', 'Review draft']] : []), ['program', 'Program'], ['messages', 'Messages' + (c.unread ? ` (${c.unread})` : '')], ['macros', 'Macros'], ['body', 'Body']];
+  const early = !d && S.sub === 'review' ? 'program' : S.sub;
+  const tabs = [['overview', 'Overview'], ...(d && draftReady() ? [['review', 'Review draft']] : []), ['program', 'Program'], ['messages', 'Messages' + (c.unread ? ` (${c.unread})` : '')], ['macros', 'Macros'], ['body', 'Progress']];
   return header(`<button class="icon" data-a="home" aria-label="All clients">${icon('back')}</button>`, refresh) + `<div class="stack big">
     <div class="row between wrap"><div style="flex:1 1 200px;min-width:0"><h1 style="overflow-wrap:anywhere">${esc(c.name)}</h1><p class="mute">${esc(c.goal || 'No goal set')}${c.status === 'Active' ? '' : ' (archived)'}</p></div><div class="row wrap"><button class="btn slim" data-a="editClient">Edit</button></div></div>
-    <div class="sub">${tabs.map(t => `<button data-a="sub" data-v="${t[0]}" aria-current="${S.sub === t[0]}">${t[1]}</button>`).join('')}</div>
+    <div class="sub">${tabs.map(t => `<button data-a="sub" data-v="${t[0]}" aria-current="${early === t[0]}">${t[1]}</button>`).join('')}</div>
     ${d ? ADMIN[S.sub](c, d) : waiting(`Loading ${c.name}`)}</div>`;
 }
 const draftReady = () => !!(detail && detail.clientId === S.client && detail.request && detail.request.status === 'ready');
@@ -1738,6 +1901,24 @@ function draftMove(x, was) {
   return `<div class="move">${demoButton(x.exercise, 'thumb') || '<span class="thumb" style="background:var(--well)"></span>'}<b>${esc(x.exercise)}</b><p class="dose">${esc(dose(x))}${x.rest ? `<span class="mute">, rest ${esc(x.rest)}</span>` : ''}${change ? ` <span class="small was">${esc(change)}</span>` : ''}</p>${x.note ? `<p class="small mute">${esc(x.note)}</p>` : ''}${swap ? `<button class="undo" data-a="undoSwap" data-v="${esc(swap[0].slice(S.client.length))}" aria-label="Undo the swap from ${esc(swap[1].to)}">Undo swap</button>` : ''}<button class="swap" data-a="swap" data-v="${x.row}" aria-label="Swap ${esc(x.exercise)}">Swap</button></div>`;
 }
 const reviewBar = `<div class="rbar"><button class="btn" data-a="reviseDraft">Ask for changes</button><button class="btn main" data-a="approveDraft">Approve</button></div>`;
+/** What the client changed by themselves, with the reason and a way back. */
+function swapCard(c) {
+  const list = [...((c.profile && c.profile.swaps) || [])].reverse(), first = esc(firstName(c));
+  return list.length ? `<section class="card stack"><h2>Swaps ${first} made</h2><div>${list.map(s => `<div class="savedday"><span><b>${esc(s.from)}</b> to <b>${esc(s.to)}</b>${s.why === 'hurts' ? ' <span class="tag warn">It hurts</span>' : ''}</span><span class="small mute">${esc([nice(s.on), s.why === 'hurts' ? '' : s.why === 'other' ? '' : (WHY.find(w => w[0] === s.why) || [])[1], s.rows.length > 1 ? plural(s.rows.length, 'workout') : `${s.rows[0][1]}, week ${s.rows[0][0]}`].filter(Boolean).join(', '))}</span>${s.note ? `<span>“${esc(s.note)}”</span>` : ''}<span><button class="btn slim" data-a="putBack" data-v="${esc(s.id)}">Put it back</button></span></div>`).join('')}</div></section>` : '';
+}
+/** One saved program, week by week, with the client it goes to. */
+function savedPop(to) {
+  const p = S.saved, live = clients.filter(c => c.status === 'Active'), c = clients.find(c => c.id === to), gs = groups(p.rows), weeks = [...new Set(gs.map(g => g.week))];
+  const t = c && c.profile && c.profile.training, care = t ? [t.pain && t.pain.length ? 'Problem areas: ' + t.pain.join(', ') : '', t.painNote, t.avoid ? 'Wants to avoid: ' + t.avoid : '', t.equipment && t.equipment.length ? 'Has: ' + t.equipment.join(', ') : ''].filter(Boolean) : [];
+  const has = c && c.summary && c.summary.total, left = has && c.summary.total - c.summary.done;
+  modal(esc(p.name), `<form class="stack" data-f="useSaved"><p class="mute">${draftSummary(p.rows)}.</p>
+    ${S.client ? `<input type="hidden" name="to" value="${esc(S.client)}">` : `<label>Give it to<select name="to" data-to><option value="">Choose a client</option>${live.map(x => `<option value="${esc(x.id)}" ${x.id === to ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>`}
+    ${care.length ? `<div class="flagnote small"><b>Check this suits ${esc(firstName(c))}</b><ul>${care.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    ${left ? `<label>Their current program<select name="mode"><option value="append">Keep it, and add this after</option><option value="replace">Replace workouts not started yet</option></select></label>` : '<input type="hidden" name="mode" value="append">'}
+    <button class="btn main" ${c ? '' : 'disabled'}>${c ? 'Give it to ' + esc(firstName(c)) : 'Give this program'}</button>
+    <div>${weeks.map((w, i) => `<details class="fold" style="padding:10px 0" ${i ? '' : 'open'}><summary>Week ${w}</summary>${gs.filter(g => g.week === w).map(g => `<div class="savedday"><b>${esc(g.day)}</b>${g.items.map(x => `<span class="small">${esc(x.exercise)} <span class="mute">${esc(dose(x))}${x.ss ? ', superset ' + x.ss : ''}</span></span>`).join('')}</div>`).join('')}</details>`).join('')}</div>
+    <button type="button" class="btn" data-a="dropSaved">Delete this saved program</button></form>`);
+}
 const ADMIN = {
   review() {
     const q = detail.request, gs = groups(q.rows), weeks = [...new Set(gs.map(g => g.week))];
@@ -1762,7 +1943,7 @@ const ADMIN = {
   program(c, d) {
     const gs = groups(d.workouts), weeks = [...new Set(gs.map(g => g.week))], n = gs.find(g => !g.done);
     const tr = c.profile && c.profile.training;
-    return requestCard(detail.request) + `<section class="card stack"><div class="row between wrap"><h2>Training details</h2><button class="btn slim" data-a="editTraining">${tr ? 'Edit' : 'Fill in'}</button></div>${tr ? `<dl class="kv">${trainingLines(tr).map(l => `<dt>${l[0]}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl>` : `<p class="mute">Not filled in yet. ${c.profile && c.profile.ask && c.profile.ask.training === false ? 'This client is not asked, so fill it in here if you want it in the prompt.' : 'Your client is asked on their Today screen, or you can fill it in here.'} The answers go into the Build with AI prompt.</p>`}</section>` + `<div class="row wrap"><button class="btn main" data-a="build">Build with AI</button><button class="btn" data-a="exercise">Add exercise</button></div>` + (weeks.map(w => `<details ${!n || n.week === w ? 'open' : ''}><summary>Week ${w}</summary><div class="stack">${gs.filter(g => g.week === w).map(g => `<section class="card"><div class="row between wrap"><h3>${esc(g.day)}</h3><span class="small mute">${g.done ? `Finished ${nice(g.done)}, ${fmt(g.items.reduce((s, x) => s + volume(x.log), 0))} ${settings.units}${logged(g)}` : ''}</span></div>
+    return requestCard(detail.request) + `<section class="card stack"><div class="row between wrap"><h2>Training details</h2><button class="btn slim" data-a="editTraining">${tr ? 'Edit' : 'Fill in'}</button></div>${tr ? `<dl class="kv">${trainingLines(tr).map(l => `<dt>${l[0]}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl>` : `<p class="mute">Not filled in yet. ${c.profile && c.profile.ask && c.profile.ask.training === false ? 'This client is not asked, so fill it in here if you want it in the prompt.' : 'Your client is asked on their Today screen, or you can fill it in here.'} The answers go into the Build with AI prompt.</p>`}</section>` + `<div class="row wrap"><button class="btn main" data-a="build">Build with AI</button><button class="btn" data-a="savedPrograms">Use a saved program</button><button class="btn" data-a="exercise">Add exercise</button>${d.workouts.length ? '<button class="btn" data-a="saveProgram">Save this program</button>' : ''}</div>${swapCard(c)}` + (weeks.map(w => `<details ${!n || n.week === w ? 'open' : ''}><summary>Week ${w}</summary><div class="stack">${gs.filter(g => g.week === w).map(g => `<section class="card"><div class="row between wrap"><h3>${esc(g.day)}</h3><span class="small mute">${g.done ? `Finished ${nice(g.done)}, ${fmt(g.items.reduce((s, x) => s + volume(x.log), 0))} ${settings.units}${logged(g)}` : ''}</span></div>
       <div class="scroll"><table><thead><tr><th></th><th>Exercise</th><th>Sets</th><th>Reps</th><th>Logged</th><th>Volume</th><th>RPE</th><th>Notes</th><th></th></tr></thead><tbody>${g.items.map(x => `<tr><td>${demoButton(x.exercise, 'thumb')}</td><td class="w"><b>${esc(x.exercise)}</b>${x.ss ? ` <span class="tag">Superset ${x.ss}</span>` : ''}</td><td>${x.sets}</td><td>${esc(x.reps)}</td><td>${showLog(x.log)}</td><td>${x.log ? fmt(volume(x.log)) : ''}</td><td>${x.rpe}</td><td class="w">${esc(x.note)}${x.clientNote ? `<div class="cue" style="margin-top:4px">“${esc(x.clientNote)}”</div>` : ''}</td><td><button class="btn slim" data-a="exercise" data-v="${x.row}">Edit</button></td></tr>`).join('')}</tbody></table></div></section>`).join('')}
       <div><button class="btn slim" data-a="copyWeek" data-v="${w}">Copy week ${w} to a new week</button></div></div></details>`).join('') || '<p class="card empty">No program yet. Describe one and let AI fill it in, or add exercises yourself.</p>');
   },
@@ -1774,7 +1955,7 @@ const ADMIN = {
       ${d.meals.some(m => m.photo) ? `<section class="stack"><h2>Meal photos</h2><div class="shots">${d.meals.filter(m => m.photo).slice(-24).reverse().map(m => `<div>${shot(m, `${m.meal || 'Food'}, ${nice(m.date)}`)}<b class="small">${esc(m.meal || 'Food')}</b><br><span class="small mute">${nice(m.date)}${m.calories ? `, ${fmt(m.calories)} cal` : ''}</span></div>`).join('')}</div></section>` : ''}`;
   },
   messages(c) { return `${thread(detail.messages || [], 'coach', c.name.split(' ')[0]) || '<p class="mute">No messages yet. Clients can write to you from their Today screen. Automatic messages show up here too, marked Auto.</p>'}<form class="stack" data-f="reply"><label>Your reply<textarea name="text" maxlength="1000" required></textarea></label><div><button class="btn main">Send reply</button></div></form>`; },
-  body(c, d) { return bodyProgress(d.body); }
+  body(c, d) { return strengthView(d.workouts, false) + `<section class="stack"><h2>Body</h2>${bodyProgress(d.body)}</section>`; }
 };
 
 /* ---------- Pop-ups ---------- */
@@ -2005,7 +2186,7 @@ const pop = el => { if (el && !calm()) el.animate([{ transform: 'scale(.72)' }, 
 const seen = el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight + 30 && r.bottom > -30; };
 /** Blocks come in one after the other, then the rows inside them. Anything below the screen is simply there. */
 function build(list, dx = 0, dy = 16, grow = 1, wait = 0) {
-  const flat = els => els.flatMap(e => e.matches('.stack:not(.card), .super, form.stack') && e.children.length ? flat([...e.children]) : [e]);
+  const flat = els => els.flatMap(e => e.matches('.stack:not(.card), .super, form.stack, .dash, .dcol') && e.children.length ? flat([...e.children]) : [e]);
   const jobs = []; let i = 0;
   flat(list).filter(seen).forEach(el => {
     const at = wait + Math.min(i++, 9) * 48; jobs.push([el, at, dx, dy, grow, 440]);
@@ -2016,7 +2197,7 @@ function build(list, dx = 0, dy = 16, grow = 1, wait = 0) {
   jobs.forEach(([el, delay, x, y, s, duration]) => el.animate([{ opacity: 0, transform: `translate(${x}px, ${y}px) scale(${s})` }, { opacity: 1, transform: 'none' }], { duration, delay, easing: EASE, fill: 'backwards' }));
 }
 /** Where we are, so a screen comes in from the side it sits on, and a deeper one comes forward. */
-const place = () => S.gate ? [0, 0] : client ? [Math.max(0, ['home', 'train', 'macros', 'body', 'you'].indexOf(S.tab)), S.open || S.tab === 'chat' ? 1 : 0] : [0, S.client ? 1 : 0];
+const place = () => S.gate ? [0, 0] : client ? [Math.max(0, ['home', 'train', 'macros', 'body', 'you'].indexOf(S.tab)), S.open || S.tab === 'chat' ? 1 : 0] : [0, S.client ? 2 : S.view ? 1 : 0];
 let lastPlace = null;
 /** After a screen is drawn: it builds itself, rings draw themselves and headline numbers count up. Only on a
  *  change of screen (true) or of the tab inside a client's page ('sub'), never when something is saved. */
@@ -2079,7 +2260,7 @@ function draw(top) {
   $('#app').innerHTML = admin ? (S.client ? adminClient() : adminHome()) : VIEWS[S.tab]();
   const reviewing = admin && !!S.client && S.sub === 'review' && draftReady(); document.body.classList.toggle('reviewing', reviewing);
   if (!S.open) S.folds = null;
-  const tabs = [['home', 'Today', 'home'], ['train', 'Workouts', 'train'], ['macros', 'Macros', 'food'], ['body', 'Body', 'body'], ['you', 'Settings', 'gear']], at = tabs.findIndex(t => t[0] === S.tab);
+  const tabs = [['home', 'Today', 'home'], ['train', 'Workouts', 'train'], ['macros', 'Macros', 'food'], ['body', 'Progress', 'body'], ['you', 'Settings', 'gear']], at = tabs.findIndex(t => t[0] === S.tab);
   if (admin) $('#nav').innerHTML = reviewing ? reviewBar : ''; else if (!$('#nav').firstElementChild) $('#nav').innerHTML = `<nav class="tabs"><i class="pill"></i>${tabs.map(t => `<button data-a="tab" data-v="${t[0]}" aria-current="${S.tab === t[0]}">${icon(t[2])}${t[1]}</button>`).join('')}</nav>`;
   if (!admin) { $('#nav').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-current', i === at)); const p = $('#nav').querySelector('.pill'); p.style.opacity = at < 0 ? 0 : 1; if (at >= 0) p.style.transform = `translateX(calc(${at} * (100% + 4px)))`; }
   if (top) scrollTo(0, 0);
@@ -2149,7 +2330,7 @@ const ACTIONS = {
       const short = g.items.filter(x => count(x) < x.sets), did = g.items.reduce((t, x) => t + count(x), 0), noRpe = g.items.filter(x => count(x) && !x.rpe).length;
       const quick = minutes !== '' && minutes < 5 && did >= 6;
       if (short.length || quick) {
-        confirmed = () => ACTIONS.finish(b, v, true).then(() => true);
+        confirmed = () => ACTIONS.finish(b, v, true).then(cheered => !cheered); // the new-best pop-up takes this one's place
         return modal(did ? (short.length ? 'You missed some sets' : 'That was quick') : 'Nothing is logged', (did
           ? (short.length ? `<p>These are not fully logged:</p><ul class="missed">${short.slice(0, 8).map(x => `<li><b>${esc(x.exercise)}</b>: ${count(x)} of ${x.sets} sets</li>`).join('')}${short.length > 8 ? `<li>and ${short.length - 8} more</li>` : ''}</ul>` : '')
             + (quick ? `<p>${short.length ? 'Also, the' : 'The'} whole workout was logged in about ${plural(Math.max(1, minutes), 'minute')}. Logging each set as you do it gives your coach real numbers.</p>` : '')
@@ -2158,10 +2339,46 @@ const ACTIONS = {
           + '<p class="small mute" style="margin-top:8px">Your coach sees which sets were logged.</p><div class="row" style="margin-top:18px"><button class="btn main" data-a="close">Go back</button><button class="btn" data-a="yes">Finish anyway</button></div>');
       }
     }
+    const won = undo || !g ? [] : g.items.map(x => { x.old = setsBefore(groups(data.workouts), g, x); return [x.exercise, bestNow(x), bestOf(x.old)]; }).filter(w => w[1]);
     stopRest();
     const r = await busy(b, async () => { if (!await flush()) throw new Error('No connection. Your sets are kept on this phone. Try again in a moment.'); return call('finish', { week: +week, day: day.join('|'), undo, minutes }); });
-    if (r) { if (!undo) { delete starts[S.open]; keepStarts(); } take(r); if (!undo) { S.open = null; S.tab = 'home'; } render(true); if (!undo) toast('Workout finished. Nice work.'); }
+    if (r) { if (!undo) { delete starts[S.open]; keepStarts(); } take(r); if (!undo) { S.open = null; S.tab = 'home'; } render(true); if (won.length) { cheer(won); return true; } if (!undo) toast('Workout finished. Nice work.'); }
   },
+  lift(b, v) { liftPop(v, client ? data.workouts : detail.data.workouts); },
+  prog(b, v) { S.prog = v; render('sub'); },
+  measure() { S.prog = 'body'; ACTIONS.tab(null, 'body'); },
+  again(b, v) { const m = (S.again || [])[+v]; if (m) send(b, 'addMeal', { meal: m.meal, protein: m.protein, carbs: m.carbs, fat: m.fat, calories: m.calories, date: S.day, photo: '' }, `${m.meal} added`); },
+  swapMine(b) {
+    const [, x] = xOf(b), g = groups(data.workouts).find(g => g.key === S.open); if (!g) return;
+    const ideas = swapIdeas(x.exercise, new Set(g.items.map(y => nameKey(y.exercise)))), more = groups(data.workouts).filter(o => o !== g && !o.done && o.items.some(y => y.exercise.toLowerCase() === x.exercise.toLowerCase() && !y.log)).length;
+    if (!ideas.length) return modal(`Swap ${esc(x.exercise)}`, '<div class="stack"><p>There is no close match for this one in the app. Ask your coach what to do instead, or skip it and leave a note.</p><button class="btn main" data-a="askSwap">Ask your coach</button></div>');
+    const chip = (n, v, t, on) => `<label class="chip"><input type="radio" name="${n}" value="${v}" ${on ? 'checked' : ''}><span>${t}</span></label>`;
+    modal(`Swap ${esc(x.exercise)}`, `<form class="stack" data-f="swapMine"><input type="hidden" name="at" value="${data.workouts.indexOf(x)}">
+      <div class="optset"><p>Why?</p><div class="chips2" role="group" aria-label="Why are you swapping?">${WHY.map(w => chip('why', w[0], w[1])).join('')}</div></div>
+      <p class="flagnote small" data-hurt hidden>Pick one that feels comfortable and start light. If the pain is sharp or does not go away, stop and get it checked. Your coach is told.</p>
+      <div class="optset"><p>Do this instead</p><div class="picks" role="group" aria-label="Exercises that do the same job">${ideas.map(n => `<label class="pick"><input type="radio" name="kind" value="${esc(n)}"><span>${art(demoFor(n), 1)}${esc(n)}</span></label>`).join('')}</div></div>
+      ${more ? `<div class="optset"><p>For how long?</p><div class="chips2" role="group" aria-label="For how long?">${chip('all', '', 'Just this workout', true)}${chip('all', '1', `From now on (${more + 1} workouts)`)}</div></div>` : ''}
+      <label>Anything to add? (optional)<input name="note" maxlength="200" placeholder="Left knee, on the way down"></label>
+      <p class="small mute">Sets and reps stay the same. Your coach sees what you changed and why.</p><button class="btn main">Swap exercise</button></form>`);
+  },
+  askSwap() { closeModal(); ACTIONS.chat(); },
+  unswapMine: async (b, v) => { const r = await busy(b, async () => { if (!await flush()) throw new Error('No connection. Try again in a moment.'); return call('unswap', { id: v }); }); if (r) { take(r); render(); toast('Swapped back'); } },
+  putBack(b, v) { const s = (current().profile.swaps || []).find(s => s.id === v); if (s) ask(`Put ${esc(s.from)} back?`, `It replaces ${esc(s.to)} in the workouts that are not done yet. ${esc(firstName(current()))} is told.`, 'Put it back', y => adminSend(y, 'unswap', { id: v }, 'Put back')); },
+  goClient(b, v) { ACTIONS.openClient(b, v); },
+  showNeeds() { S.allNeeds = true; render(); },
+  week(b, v) { const was = S.view; S.view = 'week'; S.week = v || (((asDate(today()).getDay() + 6) % 7) < 2 ? 'last' : 'this'); render(was === 'week' ? 'sub' : true); },
+  weekBack() { S.view = null; render(true); },
+  nudge(b, v) {
+    const c = clients.find(c => c.id === v), k = b.dataset.k; if (!c) return;
+    modal(k === 'great' ? `Say great job to ${esc(firstName(c))}` : `Check in with ${esc(firstName(c))}`, `<form class="stack" data-f="nudge"><input type="hidden" name="id" value="${esc(c.id)}"><label>Message<textarea name="text" maxlength="1000" required style="min-height:130px">${esc(nudgeText(c, k))}</textarea></label><p class="small mute">Change anything you like. Nothing is sent until you tap Send. It shows up in their messages from you.</p><button class="btn main">Send</button></form>`);
+  },
+  saveProgram() {
+    const ws = [...new Set(detail.data.workouts.map(x => x.week))].sort((a, b) => a - b), a = ws[0], z = ws[ws.length - 1], opt = on => ws.map(w => `<option ${w === on ? 'selected' : ''}>${w}</option>`).join('');
+    modal('Save this program', `<form class="stack" data-f="saveProgram"><p class="mute">Keep it to give to other clients. Only the exercises, sets, reps, rest and your notes are saved. Nothing ${esc(firstName(current()))} logged or wrote goes along.</p><label>Name<input name="name" maxlength="80" required placeholder="Upper/lower, 4 days, 8 weeks"></label>${ws.length > 1 ? `<div class="fields"><label>From week<select name="from">${opt(a)}</select></label><label>To week<select name="to">${opt(z)}</select></label></div>` : ''}<button class="btn main">Save program</button></form>`);
+  },
+  savedPrograms() { modal('Saved programs', savedList.length ? `<div class="list">${savedList.map(p => `<button data-a="openSaved" data-v="${esc(p.id)}"><span class="grow"><b>${esc(p.name)}</b><br><span class="small mute">${plural(p.weeks, 'week')}, ${plural(p.workouts, 'workout')}, saved ${nice(p.date)}</span></span>${icon('go')}</button>`).join('')}</div>` : '<p class="mute">None yet. Open a client with a program you like, go to their Program tab and choose Save this program.</p>'); },
+  openSaved: async (b, v) => { const r = await busy(b, () => call('openSaved', { savedId: v })); if (r) { S.saved = r.saved; savedPop(S.client || ''); } },
+  dropSaved() { const p = S.saved; ask('Delete this saved program?', `${esc(p.name)} comes off your list. Clients who already have it keep it.`, 'Delete', y => send(y, 'deleteSaved', { savedId: p.id }, 'Deleted')); },
   todo(b, v) { const t = data.todos.find(t => t.id === v); send(b, 'toggleTodo', { id: v, done: !t.done }); },
   dropShot() { S.shot = ''; render(); },
   foodSearch() { modal('Find a food', '<div class="stack"><input id="foodq" type="search" placeholder="Chicken, rice, yogurt" aria-label="Search foods" autocomplete="off" enterkeyhint="search"><div id="foodlist"></div></div>'); foodList(); $('#foodq').focus(); },
@@ -2189,7 +2406,7 @@ const ACTIONS = {
   deleteActivity(b, v) { const a = acts().find(a => a.id === v); if (a) ask('Remove this activity?', `${esc(a.activity)}, ${esc(actLine(a, true))}.`, 'Remove', y => send(y, 'deleteActivity', { id: v }, 'Removed')); },
   deleteMeal(b, v) { send(b, 'deleteMeal', data.meals.find(m => m.row === +v)); },
   home() { S.client = null; render(true); call('init').then(r => { take(r); if (!S.client && !$('#dlg').open) render(); }).catch(() => {}); },
-  openClient: async (b, v) => { S.client = v; S.sub = 'overview'; S.rweek = null; render(true); try { const r = await call('client', { clientId: v }); if (S.client === v) { take(r); render('sub'); } } catch (e) { toast(e.message); } },
+  openClient: async (b, v) => { S.client = v; S.sub = (b && b.dataset.k) || 'overview'; S.rweek = null; render(true); try { const r = await call('client', { clientId: v }); if (S.client === v) { take(r); render('sub'); if (S.sub === 'messages' && current().unread) ACTIONS.sub(null, 'messages'); } } catch (e) { toast(e.message); } },
   sub(b, v) { S.sub = v; render('sub'); if (v === 'messages' && current().unread) call('seen', { clientId: S.client }).then(r => { take(r); render(); }).catch(() => {}); },
   addClient() { clientForm(); }, editClient() { clientForm(current()); },
   invite(b, v) {
@@ -2269,6 +2486,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-a]')
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'paste') { const p = parseProgram(t.value); $('#preview').textContent = `${plural(p.rows.length, 'exercise')} in ${plural(new Set(p.rows.map(r => r.week + r.day)).size, 'workout')} found.${p.bad.length ? ` ${plural(p.bad.length, 'line')} could not be read, starting with: ${p.bad[0].slice(0, 60)}` : ''}`; return; }
+  if (t.id === 'cq') { S.cq = t.value.trim(); document.querySelectorAll('#crows .crow').forEach(e => { e.hidden = !e.dataset.name.includes(S.cq.toLowerCase()); }); return; }
+  if (t.name === 'why') { const h = t.form.querySelector('[data-hurt]'); if (h) h.hidden = t.value !== 'hurts'; return; }
   if (t.id === 'foodq') return foodList();
   if (t.dataset.amt !== undefined) return foodMath();
   if (t.dataset.k === 'r' && t.dataset.had === undefined) t.dataset.had = '';
@@ -2283,6 +2502,7 @@ document.addEventListener('change', async e => {
   if (!$('#dlg').open) return;
   if (code) foodByCode(code); else scanAsk('That barcode could not be read.');
 });
+document.addEventListener('change', e => { if (e.target.dataset.to !== undefined) savedPop(e.target.value); });
 document.addEventListener('focusin', e => { const t = e.target; if (t.dataset.k === 'r') t.dataset.had = t.value; });
 // Reps typed with the weight left on its gray suggestion: that weight is what was lifted, so it is saved too, not 0.
 document.addEventListener('focusout', e => {
@@ -2343,6 +2563,19 @@ document.addEventListener('submit', async e => {
     r = await adminSend(b, 'swapDraft', { from: x.exercise, to, where, rows }, 'Swapped');
     if (r) { S.swaps = { ...S.swaps, [id + where]: { from: to, to: x.exercise, rows: rows.map(o => ({ week: o.week, day: o.day, drop: o.add, add: o.drop })) } }; render(); }
   }
+  if (kind === 'swapMine') {
+    const x = data.workouts[+v.at]; if (!x) return toast('That exercise is no longer there.');
+    if (!v.why) return toast('Say why you are swapping.'); if (!v.kind) return toast('Pick an exercise.');
+    r = await busy(b, async () => { if (!await flush()) throw new Error('No connection. Try again in a moment.'); return call('swapMine', { row: x.row, week: x.week, day: x.day, exercise: x.exercise, to: v.kind, why: v.why, note: v.note, all: !!v.all }); });
+    if (r) { take(r); render(); toast('Swapped. Your coach can see it.'); }
+  }
+  if (kind === 'nudge') { const c = clients.find(c => c.id === v.id); r = await send(b, 'reply', { clientId: v.id, text: v.text }, 'Sent'); if (r && c) { S.sent = { ...S.sent, [sentKey(c)]: true }; render(); } }
+  if (kind === 'saveProgram') r = await adminSend(b, 'saveProgram', { name: v.name, from: +v.from || '', to: +v.to || '' }, 'Program saved');
+  if (kind === 'useSaved') {
+    if (!v.to) return toast('Choose a client.');
+    r = await busy(b, () => call('useSaved', { clientId: v.to, savedId: S.saved.id, mode: v.mode }));
+    if (r) { take(r); S.client = v.to; S.sub = 'program'; render(true); toast('Added to the program'); }
+  }
   if (kind === 'revise') { if (!v.feedback.trim()) return toast('Say what should change.'); r = await adminSend(b, 'reviseRequest', { feedback: v.feedback }, 'Sent back to Claude'); }
   if (kind === 'training') r = client ? await send(b, 'training', readTraining(v), 'Saved. Your coach can see it.') : await adminSend(b, 'training', readTraining(v), 'Training details saved');
   if (kind === 'newPin') {
@@ -2376,6 +2609,12 @@ document.addEventListener('submit', async e => {
   if (r) closeModal();
 });
 
+/** Summaries made by an older version lack the weekly numbers. Opening a client's file makes a new one, so do that once for each. */
+async function freshen() {
+  const list = client ? [] : clients.filter(c => c.status === 'Active' && c.summary && !c.summary.weights).slice(0, 30); if (!list.length) return;
+  for (const c of list) { try { await call('client', { clientId: c.id }); } catch (e) { return; } }
+  const r = await call('init').catch(() => null); if (r && !S.client && !$('#dlg').open && !typesIn(document.activeElement)) { take(r); render(); }
+}
 call('init').then(r => { take(r); render(true); readBell(); }).catch(e => { if (!S.gate) $('#app').innerHTML = `<p class="card empty" style="margin-top:60px">${esc(e.message)}</p>`; });
 </script>
 </body>

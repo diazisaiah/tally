@@ -1,5 +1,5 @@
 // Shows notifications, and keeps the last copy of the app so it still opens with a weak signal.
-const CACHE = 'tally2-2', KEEP = ['app.html', 'config.js', 'icon-192.png'];
+const CACHE = 'tally2-3', KEEP = ['app.html', 'config.js', 'icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(KEEP)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('tally2-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
