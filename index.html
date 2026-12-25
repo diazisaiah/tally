@@ -116,6 +116,15 @@
     document.body.appendChild(probe);
     var sb = Math.round(parseFloat(getComputedStyle(probe).paddingBottom) || 0);
     probe.remove();
+    // The app says which background its look has, so the strip behind the phone's clock matches it, also next time.
+    var ground = function (v) {
+      var m = /^(#[0-9a-f]{6}):(dark|light)$/i.exec(v || ''); if (!m) return;
+      var st = document.documentElement.style, dark = m[2] === 'dark';
+      st.setProperty('--bg', m[1]); st.setProperty('--ink', dark ? '#F3F2FB' : '#16152B'); st.setProperty('--mute', dark ? '#A3A1C0' : '#5F5D7C'); st.colorScheme = m[2];
+      document.querySelectorAll('meta[name=theme-color]').forEach(function (t) { t.content = m[1]; });
+      try { localStorage.setItem('tally-bg', v); } catch (e) {}
+    };
+    try { ground(localStorage.getItem('tally-bg')); } catch (e) {}
     var f = document.createElement('iframe');
     f.title = 'Tally';
     f.allow = 'camera; clipboard-write';
@@ -124,12 +133,12 @@
     var shown = false, show = function () { if (shown) return; shown = true; f.className = ''; setTimeout(function () { $('wait').hidden = true; }, 300); };
     f.onload = function () { setTimeout(show, 2500); }; setTimeout(show, 12000); // in case the app never says it is ready
     document.body.appendChild(f);
-    steady(f, show);
+    steady(f, show, ground);
   }
 
   // iPhones scroll this page to make room for the keyboard and do not always scroll it back. The app then looks
   // right but taps land beside the buttons. So once typing stops, the page is put back and the frame is laid out again.
-  function steady(f, show) {
+  function steady(f, show, ground) {
     var typing = false, vv = window.visualViewport, timers = [];
     var shifted = function () { return window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || (vv && vv.scale === 1 && vv.offsetTop > 0); };
     var settle = function (force) {
@@ -142,6 +151,7 @@
     addEventListener('message', function (e) {
       if (!/^https:\/\/[a-z0-9-]+(-script|\.script)\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(e.origin)) return;
       if (e.data === 'tally:ready') show();
+      if (typeof e.data === 'string' && e.data.indexOf('tally:bg:') === 0) ground(e.data.slice(9));
       if (e.data === 'tally:typing') { typing = true; timers.forEach(clearTimeout); }
       if (e.data === 'tally:typed') { typing = false; soon(true); }
     });

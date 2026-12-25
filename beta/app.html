@@ -5,12 +5,12 @@
 <title>Tally</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tally">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tally Beta">
 <meta name="theme-color" content="#F2F1F8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#07070F" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png?v=beta"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Archivo:wdth,wght@62..125,400..800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root {
   --bg: #f3f4ee; --card: #ffffff; --ink: #12150f; --mute: #5d6456; --line: #dcdfd3; --faint: #c3c7b8; --well: #e9ebe2;
@@ -108,9 +108,6 @@ nav.tabs button[aria-current=true] { background: var(--accent); color: var(--on)
 label { display: grid; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--mute); }
 input, textarea, select { width: 100%; min-height: 50px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg); padding: 10px 13px; color: var(--ink); font-size: 16px; font-weight: 500; }
 textarea { min-height: 84px; resize: vertical; }
-.swatches { display: flex; flex-wrap: wrap; gap: 10px; } .swatches label { display: grid; justify-items: center; gap: 5px; cursor: pointer; font-size: 12.5px; }
-.swatches input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; } .swatches i { width: 46px; height: 46px; border-radius: 16px; display: block; border: 3px solid var(--card); outline: 2px solid var(--line); }
-.swatches input:checked + i { outline: 3px solid var(--ink); } .swatches input:focus-visible + i { outline-offset: 3px; }
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .full { grid-column: 1 / -1; }
 .scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
 th { text-align: left; font-size: 12.5px; color: var(--mute); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; } th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); white-space: nowrap; } td.w { white-space: normal; min-width: 160px; }
@@ -155,7 +152,6 @@ html, body { max-width: 100%; overflow-x: hidden; } label, .fields > *, .grow, .
 input, textarea, select { max-width: 100%; min-width: 0; } input[type=date] { -webkit-appearance: none; appearance: none; display: block; }
 input::-webkit-date-and-time-value { text-align: left; min-width: 0; }
 .card, .note, .list button, .msg, td.w { overflow-wrap: anywhere; } img, svg, table { max-width: 100%; } .scroll table { max-width: none; }
-.sw { width: 46px; height: 46px; border-radius: 16px; border: 3px solid var(--card); outline: 2px solid var(--line); } .sw[aria-pressed=true] { outline: 3px solid var(--ink); }
 .optset { display: grid; gap: 8px; } .optset > p { font-size: 13.5px; font-weight: 600; color: var(--mute); }
 .install { flex-wrap: wrap; } .install .grow { flex: 1 1 150px; } [data-text=large] h1 { font-size: 29px; } header h1, .hello h1 { min-width: 0; overflow-wrap: anywhere; }
 .missed { margin: 8px 0; padding-left: 20px; } .missed li { margin: 3px 0; }
@@ -270,7 +266,6 @@ input::-webkit-date-and-time-value { text-align: left; min-width: 0; }
 :root select option { background: var(--solid); color: var(--ink); }
 :root label { font-weight: 500; }
 :root .chip span { border-width: 1px; font-weight: 500; } :root .chip input:checked + span { background: var(--igrad); border-color: transparent; color: var(--ion); }
-:root .sw { border-radius: 50%; border-color: transparent; outline: 1px solid var(--line); } :root .sw[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 2px; }
 :root .msg { border-radius: 22px 22px 22px 8px; } :root .msg.me { background: var(--igrad); color: var(--ion); border-radius: 22px 22px 8px 22px; box-shadow: 0 10px 24px -12px var(--glow); }
 :root .dot::after { border-color: transparent; box-shadow: 0 0 10px #ff5b4d; }
 :root th, :root td { border-color: var(--line); }
@@ -367,7 +362,7 @@ body.reviewing #app { padding-bottom: calc(120px + var(--sb)); } body.reviewing 
   nav.tabs .pill { transition: transform .38s cubic-bezier(.3, 1.25, .4, 1), opacity .2s; }
   nav.tabs button svg { transition: transform .3s cubic-bezier(.3, 1.6, .4, 1); } nav.tabs button[aria-current=true] svg { transform: translateY(-1px) scale(1.1); } nav.tabs button:active svg { transform: scale(.86); }
   /* Press: sinks under the finger, with a glow that starts where it was touched and fades out */
-  :root :is(.btn, .icon, .check, .rpe button, .sub button, .sw):active:not(:disabled) { transform: scale(.95); transition-duration: .06s; } :root :is(.icon, .check, .rpe button, .sub button, .sw) { transition: transform .28s cubic-bezier(.3, 1.6, .4, 1), background .25s, box-shadow .25s, color .25s; }
+  :root :is(.btn, .icon, .check, .rpe button, .sub button):active:not(:disabled) { transform: scale(.95); transition-duration: .06s; } :root :is(.icon, .check, .rpe button, .sub button) { transition: transform .28s cubic-bezier(.3, 1.6, .4, 1), background .25s, box-shadow .25s, color .25s; }
   :root .btn { transition: transform .28s cubic-bezier(.3, 1.6, .4, 1), box-shadow .25s, filter .25s, opacity .2s; }
   .btn::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, .5), transparent 70%); transition: opacity .55s; } .btn:active::after { opacity: 1; transition: none; }
   :root:not([data-dark]) .btn:not(.main)::after { background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), color-mix(in srgb, var(--i1) 45%, transparent), transparent 70%); }
@@ -394,10 +389,135 @@ body.reviewing #app { padding-bottom: calc(120px + var(--sb)); } body.reviewing 
 /* The deep colors: a light edge so a dark button still reads as a button on a dark screen */
 :root[data-tone=deep] :is(.btn.main, .next .btn) { box-shadow: 0 10px 26px -12px var(--glow), inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 1px 0 rgba(255, 255, 255, .24); }
 :root .msg.me .flip .btn { background: var(--ion); color: var(--i1); }
-:root .swatches i { border-radius: 50%; border-color: transparent; outline: 1px solid var(--line); } :root .swatches input:checked + i { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* ============ The other two looks ============
+   data-look on <html> says which look is on. Aurora is the rules above. Original is the first design of this app: a
+   heavy typeface, solid cards and one flat color. Paper is a printed training journal: a serif, thin lines, black
+   buttons, and color kept for progress and small marks. Both only change how things are drawn, never where they are. */
+:root[data-look] { --glow: transparent; } :root[data-look=aurora] { --glow: color-mix(in srgb, var(--i1) 55%, transparent); }
+:root:is([data-look=original], [data-look=paper]) .amb { display: none; }
+:root:is([data-look=original], [data-look=paper]) :is(.logo, .ring .fill, .chart polyline, nav.tabs button[aria-current=true] svg) { filter: none; }
+:root:is([data-look=original], [data-look=paper]) :is(.btn.main, .next .btn, .check[aria-pressed=true], .rpe button[aria-pressed=true], .tick.on, .on > .tick, .week .done i, .weekpick button[aria-current=true], .msg.me, .next .hero, .meter i) { box-shadow: none; }
+:root:is([data-look=original], [data-look=paper]) :is(dialog, #toast) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:is([data-look=original], [data-look=paper]) dialog { background: var(--solid); }
+:root:is([data-look=original], [data-look=paper]) .next::before { display: none; }
+:root:is([data-look=original], [data-look=paper]) .tag.warn { background: var(--warnbg); }
+:root:is([data-look=original], [data-look=paper]) label.check input:checked::before { background: var(--ion); }
+
+:root[data-look=original] {
+  --bg: #F3F4EE; --card: #FFFFFF; --solid: #FFFFFF; --ink: #12150F; --mute: #5D6456; --line: #DCDFD3; --faint: #C3C7B8; --well: #E9EBE2;
+  --mark: color-mix(in oklab, var(--accent) 50%, #10130F); --warnbg: #FBE9C8; --shadow: 0 1px 2px #1215100A, 0 8px 24px #12151010;
+  --head: Archivo, "Arial Narrow", system-ui, sans-serif; --ui: Archivo, system-ui, sans-serif;
+}
+:root[data-look=original][data-dark] {
+  --bg: #0B0D0A; --card: #151813; --solid: #151813; --ink: #F1F4EA; --mute: #9AA291; --line: #272C23; --faint: #3B4135; --well: #1F231C;
+  --mark: var(--l1); --ion: #10130F; --warn: #FFCF80; --warnbg: #41310F; --shadow: 0 1px 0 #FFFFFF08 inset;
+}
+:root[data-look=original] :is(h1, h2, h3, .num, .brand, summary) { font-weight: 800; font-stretch: 112%; letter-spacing: -.025em; } :root[data-look=original] .num { font-stretch: 100%; }
+:root[data-look=original] h1 { font-size: 33px; } :root[data-look=original][data-text=large] h1 { font-size: 28px; }
+:root[data-look=original] .eyebrow { font-weight: 700; letter-spacing: .08em; }
+:root[data-look=original] :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+:root[data-look=original] dialog::backdrop { background: #000A; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+:root[data-look=original] #toast { background: var(--ink); color: var(--bg); border: 0; }
+:root[data-look=original] .btn { font-weight: 700; box-shadow: none; } :root[data-look=original] .icon { box-shadow: none; } :root[data-look=original] svg.i { stroke-width: 2; }
+:root[data-look=original][data-tone=deep][data-dark] :is(.btn.main, .next) { box-shadow: inset 0 0 0 1px #FFFFFF24; }
+:root[data-look=original] :is(.ring .fill, .chart polyline) { stroke: var(--mark); } :root[data-look=original] .chart .dot { fill: var(--mark); } :root[data-look=original] .meter i { background: var(--mark); }
+:root[data-look=original] .week i { border-radius: 13px; max-width: 46px; font-weight: 800; box-shadow: none; } :root[data-look=original] .week span { font-weight: 700; }
+:root[data-look=original] .week .today i { border: 2px solid var(--ink); box-shadow: none; } :root[data-look=original] .week .done svg.i { stroke-width: 3; } :root[data-look=original] .week .moved i { border-color: var(--mark); }
+:root[data-look=original] .next { background: var(--accent); color: var(--on); border-color: transparent; }
+:root[data-look=original] .next .eyebrow { color: inherit; opacity: .76; } :root[data-look=original] .next h2 { font-weight: 800; }
+:root[data-look=original] .next .btn { background: var(--on); color: var(--accent); } :root[data-look=original] .next .chips span { background: color-mix(in srgb, var(--on) 12%, transparent); }
+:root[data-look=original] :is(.chips span, .next .chips span) { box-shadow: none; font-weight: 700; } :root[data-look=original] .tag { font-weight: 700; }
+:root[data-look=original] :is(.note, .cue) { box-shadow: none; }
+:root[data-look=original] nav.tabs { background: color-mix(in srgb, var(--card) 90%, transparent); box-shadow: 0 12px 32px #0000003D; } :root[data-look=original] nav.tabs button { font-weight: 700; font-size: 11px; }
+:root[data-look=original] nav.tabs .pill { background: var(--accent); box-shadow: none; } :root[data-look=original] nav.tabs button[aria-current=true] { color: var(--on); } :root[data-look=original] nav.tabs button[aria-current=true] svg { stroke: var(--on); }
+:root[data-look=original] .sub { box-shadow: none; } :root[data-look=original] .sub button { font-weight: 700; } :root[data-look=original][data-dark] :is(.sub button[aria-current=true], .sub .glide) { background: var(--faint); }
+:root[data-look=original][data-dark] .sub.gliding button[aria-current=true] { background: none; }
+:root[data-look=original] .stat .num { font-size: 40px; font-weight: 800; }
+:root[data-look=original] .sets input { font-weight: 800; } :root[data-look=original] .sets input:focus { border-color: var(--ink); box-shadow: none; } :root[data-look=original] :is(input, textarea, select):focus { border-color: var(--ink); box-shadow: none; }
+:root[data-look=original] .rpe button { font-weight: 800; } :root[data-look=original] .idx { font-weight: 800; } :root[data-look=original] :is(input, textarea, select) { background: var(--bg); font-weight: 500; } :root[data-look=original] .sets input { background: var(--well); }
+:root[data-look=original] label.check input { background: var(--faint); } :root[data-look=original] label.check input:checked { background: var(--i1); }
+:root[data-look=original] label { font-weight: 600; } :root[data-look=original] .chip span { font-weight: 600; }
+
+:root[data-look=paper] {
+  --bg: #FAF9F5; --card: #FFFFFF; --solid: #FFFFFF; --ink: #1B1B19; --mute: #6B6962; --line: #E7E4DC; --faint: #CDC9BF; --well: #F1EFE8;
+  --mark: var(--accent); --i1: var(--mark); --i2: var(--mark); --ion: var(--bg); --warnbg: #F6EBD3; --shadow: 0 0 #0000;
+  --grad: linear-gradient(var(--ink), var(--ink)); --igrad: linear-gradient(var(--ink), var(--ink));
+  --head: "Instrument Serif", "Iowan Old Style", Georgia, serif; --ui: Inter, system-ui, sans-serif;
+}
+:root[data-look=paper][data-dark] {
+  --bg: #131311; --card: #1A1A17; --solid: #1A1A17; --ink: #EFEDE6; --mute: #A19E96; --line: #2C2B27; --faint: #48463F; --well: #22211E;
+  --mark: color-mix(in oklab, var(--accent) 55%, #F4F1E8); --i1: var(--mark); --i2: var(--mark); --ion: var(--bg); --warn: #F0C987; --warnbg: #3A2E14; --shadow: 0 0 #0000;
+}
+:root[data-look=paper] body { font-size: 15.5px; line-height: 1.5; letter-spacing: -.006em; }
+:root[data-look=paper] :is(h1, h2, h3, .num, summary) { font-weight: 400; letter-spacing: -.012em; }
+:root[data-look=paper] h1 { font-size: 44px; line-height: 1; } :root[data-look=paper] h2 { font-size: 28px; } :root[data-look=paper] h3 { font-size: 22px; } :root[data-look=paper][data-text=large] h1 { font-size: 38px; }
+:root[data-look=paper] .brand { font: 600 15px/1.2 var(--ui); letter-spacing: .02em; text-transform: uppercase; }
+:root[data-look=paper] .logo rect { fill: var(--ink); } :root[data-look=paper] .top .logo { width: 28px; height: 28px; }
+:root[data-look=paper] .eyebrow { font-size: 11.5px; letter-spacing: .14em; } :root[data-look=paper] :focus-visible { outline-color: var(--ink); }
+:root[data-look=paper] .card { border-radius: 14px; } :root[data-look=paper] svg.i { stroke-width: 1.6; }
+:root[data-look=paper] #app .list { border-radius: 0; border-width: 1px 0; background: none; } :root[data-look=paper] #app .list > * { padding-left: 2px; padding-right: 2px; }
+:root[data-look=paper] dialog { box-shadow: 0 30px 80px -30px #0006; } :root[data-look=paper] dialog::backdrop { background: color-mix(in srgb, var(--bg) 72%, transparent); }
+:root[data-look=paper] #toast { background: var(--ink); color: var(--bg); border: 0; font-weight: 500; }
+:root[data-look=paper] .btn { border-radius: 999px; font-weight: 600; font-size: 15px; background: none; box-shadow: inset 0 0 0 1px var(--faint); } :root[data-look=paper] .btn.slim { border-radius: 999px; font-size: 14px; }
+:root[data-look=paper] :is(.btn.main, .next .btn), :root[data-look=paper] :is(.btn.main, .next .btn):hover { background: var(--ink); color: var(--bg); box-shadow: none; }
+:root[data-look=paper] .icon { background: none; border-radius: 50%; }
+:root[data-look=paper] .hello { align-items: flex-end; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+:root[data-look=paper] .ring circle { stroke-width: 3px; } :root[data-look=paper] .ring .track { stroke: var(--line); } :root[data-look=paper] .ring .fill { stroke: var(--mark); }
+:root[data-look=paper] .week { gap: 2px; } :root[data-look=paper] .week span { gap: 4px; font: 500 11px var(--ui); letter-spacing: .06em; text-transform: uppercase; }
+:root[data-look=paper] .week i { background: none; border-color: transparent; font: 400 21px var(--head); color: var(--mute); box-shadow: none; max-width: 40px; }
+:root[data-look=paper] .week .today i { border: 1px solid var(--ink); color: var(--ink); box-shadow: none; }
+:root[data-look=paper] .week .done i { background: none; color: var(--mark); } :root[data-look=paper] .week .done svg.i { stroke-width: 2.4; } :root[data-look=paper] .week .done.today i { border-color: var(--ink); } :root[data-look=paper] .week .moved i { border: 1px solid var(--mark); color: var(--mark); }
+:root[data-look=paper] .next { background: var(--card); border-radius: 14px; box-shadow: none; } :root[data-look=paper] .next h2 { font-size: 37px; font-weight: 400; line-height: 1.02; margin: 10px 0 14px; } :root[data-look=paper] .next .hero { border: 1px solid var(--line); border-radius: 10px; }
+:root[data-look=paper] :is(.chips span, .next .chips span) { background: none; font-size: 12.5px; color: var(--mute); border-radius: 99px; }
+:root[data-look=paper] .tag { background: none; box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; color: var(--mute); border-radius: 99px; } :root[data-look=paper] .tag.warn { box-shadow: none; background: var(--warnbg); color: var(--warn); } :root[data-look=paper] .superhead .tag { background: var(--ink); color: var(--bg); box-shadow: none; }
+:root[data-look=paper] .tick { width: 24px; height: 24px; border-width: 1.5px; } :root[data-look=paper] .tick svg { width: 14px; }
+:root[data-look=paper] .note { background: none; border-radius: 0; box-shadow: none; border-left: 2px solid var(--mark); padding: 2px 0 2px 14px; } :root[data-look=paper] .cue { background: none; border-radius: 0; box-shadow: none; border-left: 1px solid var(--faint); padding: 0 0 0 14px; color: var(--mute); }
+/* The tabs become a flat bar, and the marker a short line over the current one. */
+:root[data-look=paper] nav.tabs { --pad: max(10px, calc(50% - 250px)); left: 0; transform: none; bottom: 0; width: 100%; border-radius: 0; border-width: 1px 0 0; padding: 6px var(--pad) calc(6px + var(--sb)); box-shadow: none; background: color-mix(in srgb, var(--bg) 92%, transparent); }
+:root[data-look=paper] nav.tabs button { border-radius: 0; font: 500 11.5px var(--ui); gap: 3px; } :root[data-look=paper] nav.tabs button[aria-current=true] svg { stroke: currentColor; }
+:root[data-look=paper] nav.tabs .pill { top: 0; left: var(--pad); height: 2px; width: calc((100% - 2 * var(--pad) - 16px) / 5); border-radius: 0; box-shadow: none; background: linear-gradient(var(--mark), var(--mark)) center / 28px 2px no-repeat; }
+:root[data-look=paper] .sub { background: none; border-radius: 0; padding: 0; gap: 20px; box-shadow: inset 0 -1px 0 var(--line); } :root[data-look=paper] .sub button { padding: 12px 0; min-height: 44px; border-radius: 0; font-size: 14.5px; border-bottom: 2px solid transparent; }
+:root[data-look=paper] .sub button[aria-current=true] { background: none; box-shadow: none; border-bottom-color: var(--mark); } :root[data-look=paper] .sub .glide { top: auto; bottom: 0; height: 2px; border-radius: 0; background: var(--mark); } :root[data-look=paper] .sub.gliding button[aria-current=true] { border-bottom-color: transparent; }
+:root[data-look=paper] .meter { height: 4px; } :root[data-look=paper] .meter i { background: var(--mark); } :root[data-look=paper] .stat .num { font-size: 58px; font-weight: 400; line-height: 1; } :root[data-look=paper] .macro .rows div > span { font-weight: 500; }
+:root[data-look=paper] .chart polyline { stroke-width: 1.8; } :root[data-look=paper] .chart .dot { fill: var(--mark); }
+:root[data-look=paper] .sets input { font: 400 26px var(--head); } :root[data-look=paper] .ex .sets input { font-size: 25px; } :root[data-look=paper] :is(input, textarea, select) { background: var(--card); } :root[data-look=paper] .sets input { background: var(--well); }
+:root[data-look=paper] :is(.sets input, input, textarea, select):focus { border-color: var(--ink); box-shadow: none; }
+:root[data-look=paper] .rpe button { border-radius: 999px; background: none; box-shadow: inset 0 0 0 1px var(--line); font: 400 20px var(--head); } :root[data-look=paper] .rpe button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+:root[data-look=paper] .idx { background: none; padding: 0; min-width: 24px; font: italic 400 23px var(--head); color: var(--mute); } :root[data-look=paper] .ex.full .idx { background: none; color: var(--mark); } :root[data-look=paper] .ex.full .idx svg { width: 19px; }
+:root[data-look=paper] .cues li::before { border-radius: 50%; background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--faint); font: 400 16px var(--head); }
+:root[data-look=paper] summary { font-size: 25px; } :root[data-look=paper] details.fold > summary { font-size: 22px; } :root[data-look=paper] .weekpick button { font: 400 20px var(--head); }
+:root[data-look=paper] #rest .t { font-weight: 400; font-size: 29px; } :root[data-look=paper] th { font-weight: 500; letter-spacing: .08em; font-size: 11.5px; } :root[data-look=paper] .client:hover { transform: none; border-color: var(--ink); box-shadow: none; }
+
+/* ============ Choosing a look and a color ============ */
+.choices { display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); } .choices.tones { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; }
+:root .choice { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; min-width: 0; padding: 0; cursor: pointer; font: 500 13.5px/1.2 var(--ui); color: var(--mute); text-align: center; -webkit-user-select: none; user-select: none; }
+:root .choice input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; padding: 0; } :root .choice:is([aria-pressed=true], :has(input:checked)) { color: var(--ink); font-weight: 600; }
+/* A color: a ball of it, with a ring around the one in use */
+.ball { position: relative; display: grid; place-items: center; width: min(52px, 100% - 12px); aspect-ratio: 1; margin: 5px; border-radius: 50%; background: radial-gradient(circle at 32% 24%, #FFFFFF73, #FFFFFF00 46%), linear-gradient(145deg, var(--c1), var(--c2)); box-shadow: inset 0 0 0 1px #0000001A, inset 0 -5px 10px #0000001F, 0 5px 12px -5px var(--c1); color: var(--c3); }
+:root:is([data-look=original], [data-look=paper]) .ball { background: var(--c1); box-shadow: inset 0 0 0 1px #0000001A; } :root[data-dark] .ball { box-shadow: inset 0 0 0 1px #FFFFFF2E, inset 0 -5px 10px #0000001F; } :root[data-dark]:is([data-look=original], [data-look=paper]) .ball { box-shadow: inset 0 0 0 1px #FFFFFF2E; }
+.ball::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2.5px solid var(--ink); opacity: 0; transform: scale(.86); }
+.ball svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.4); }
+.choice:is([aria-pressed=true], :has(input:checked)) .ball::before, .choice:is([aria-pressed=true], :has(input:checked)) .ball svg { opacity: 1; transform: none; }
+@media (max-width: 359px) { :root .choice { font-size: 11px; } .choices.tones { gap: 12px 1px; } :root .mini { padding: 8px; } :root .mini.original b { font-size: 21px; } }
+/* A look: a small drawing of it */
+.mini { position: relative; display: grid; align-content: space-between; justify-items: start; width: 100%; height: 112px; padding: 10px; border-radius: 14px; overflow: hidden; text-align: left; box-shadow: inset 0 0 0 1px var(--line); }
+.choice:is([aria-pressed=true], :has(input:checked)) .mini { box-shadow: inset 0 0 0 2.5px var(--ink); }
+.mini b { font-size: 27px; line-height: 1; white-space: nowrap; } .mini u { display: grid; gap: 5px; width: 100%; padding: 8px; border-radius: 8px; text-decoration: none; } .mini u::before { content: ""; width: 70%; height: 4px; border-radius: 9px; background: currentColor; opacity: .32; } .mini s { height: 13px; border-radius: 5px; background: var(--c1); }
+.mini.aurora { color: #16152B; background: radial-gradient(circle at 0 0, var(--c1), transparent 62%), radial-gradient(circle at 100% 100%, var(--c2), transparent 62%), #F2F1F8; } .mini.aurora b { font-family: Outfit, sans-serif; font-weight: 500; } .mini.aurora u { background: #FFFFFFA6; } .mini.aurora s { background: linear-gradient(100deg, var(--c1), var(--c2)); }
+.mini.paper { color: #1B1B19; background: #FAF9F5; } .mini.paper b { font: 400 33px/1 "Instrument Serif", Georgia, serif; } .mini.paper u { padding: 8px 0 0; border-radius: 0; border-top: 1px solid #CDC9BF; } .mini.paper u::before { background: var(--c1); opacity: 1; height: 3px; } .mini.paper s { border-radius: 9px; background: #1B1B19; }
+.mini.original { color: #12150F; background: #F3F4EE; } .mini.original b { font: 800 26px/1 Archivo, sans-serif; font-stretch: 112%; } .mini.original u { background: var(--c1); color: var(--c3); } .mini.original s { background: var(--c3); }
+[data-dark] .mini.aurora { color: #F3F2FB; background: radial-gradient(circle at 0 0, color-mix(in srgb, var(--c1) 55%, transparent), transparent 62%), radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--c2) 45%, transparent), transparent 62%), #07070F; } [data-dark] .mini.aurora u { background: #FFFFFF1F; }
+[data-dark] .mini.paper { color: #EFEDE6; background: #131311; } [data-dark] .mini.paper u { border-color: #48463F; } [data-dark] .mini.paper u::before { background: color-mix(in oklab, var(--c1) 55%, #F4F1E8); } [data-dark] .mini.paper s { background: #EFEDE6; } [data-dark] .mini.original { color: #F1F4EA; background: #0B0D0A; }
+.choice:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 12px; } .choice:has(input:focus-visible) :is(.ball, .mini) { outline: 2px solid var(--ink); outline-offset: 7px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ball, .mini { transition: transform .28s cubic-bezier(.3, 1.6, .4, 1); } .choice:active :is(.ball, .mini) { transform: scale(.94); } .ball::before, .ball svg { transition: transform .3s cubic-bezier(.3, 1.6, .4, 1), opacity .18s; }
+}
+@media (hover: hover) { .choice:hover { color: var(--ink); } .choice:hover .ball { transform: scale(1.06); } }
+
+
 /* Older phones (before iOS 16.2 and Chrome 111) cannot mix colors. They get a plain version of the same look. */
 @supports not (color: color-mix(in srgb, red, blue)) {
-  :root { --mark: var(--ink); --glow: transparent; } :root[data-dark] { --mark: var(--l1); }
+  :root, :root[data-look] { --mark: var(--ink); --glow: transparent; } :root[data-dark], :root[data-look][data-dark] { --mark: var(--l1); }
   :root dialog, :root #toast, :root nav.tabs { background: var(--solid); }
   :root dialog::backdrop { background: #000a; }
   :root .next { background: var(--card); } :root .next .chips span { background: var(--well); }
@@ -430,8 +550,8 @@ const HOST = new URL('./', location.href).href; // the public address this app i
 const TKEY = 'tally2-t-' + KEY.slice(0, 10);
 let TOKEN = ''; try { TOKEN = localStorage.getItem(TKEY) || ''; } catch (e) {}
 /* What this client chose for their own app: light or dark, color, text size and tips. */
-const PKEY = 'tally2-p-' + KEY.slice(0, 10), SKEY = 'tally2-s-' + KEY.slice(0, 10);
-let prefs = { mode: 'system', accent: '', text: 'std', tips: true, rest: true };
+const PKEY = 'tally2-p-' + KEY.slice(0, 10), SKEY = 'tally2-s-' + KEY.slice(0, 10), LKEY = 'tally2-l-' + KEY.slice(0, 10);
+let prefs = { mode: 'system', look: '', accent: '', text: 'std', tips: true, rest: true };
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(PKEY) || '{}') }; } catch (e) {}
 /* When the first set of each workout was logged, to tell how long logging took. */
 let starts = {}; try { starts = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) {}
@@ -441,8 +561,19 @@ function look(paint) {
   if (prefs.mode === 'light' || prefs.mode === 'dark') r.dataset.mode = prefs.mode; else delete r.dataset.mode;
   r.toggleAttribute('data-dark', prefs.mode === 'dark' || (prefs.mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches));
   r.style.setProperty('--zoom', prefs.text === 'large' ? 1.12 : 1); r.dataset.text = prefs.text === 'large' ? 'large' : 'std';
-  if (paint) theme();
+  if (paint) theme(); else tellGround();
 }
+/* The colors this phone used last, put on right away so the app does not open in one look and change to another. */
+function wear(w) { const r = document.documentElement; r.dataset.look = w.look; r.dataset.tone = w.tone; Object.entries(w.vars).forEach(([k, v]) => r.style.setProperty(k, v)); }
+try { const w = JSON.parse(localStorage.getItem(LKEY)); if (w && w.vars) wear(w); else document.documentElement.dataset.look = 'aurora'; } catch (e) { document.documentElement.dataset.look = 'aurora'; }
+/** The strip around the app (behind the phone's clock) belongs to the page that holds it, so it is told the background color. */
+function tellGround() {
+  const r = document.documentElement, bg = getComputedStyle(r).getPropertyValue('--bg').trim();
+  if (!/^#[0-9a-f]{6}$/i.test(bg)) return;
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => { m.content = bg; });
+  tellHost('bg:' + bg + ':' + (r.hasAttribute('data-dark') ? 'dark' : 'light'));
+}
+function tellHost(what) { if (HOST && window.top !== window) try { window.top.postMessage('tally:' + what, new URL(HOST).origin); } catch (e) {} }
 look(false);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => look(false));
 function setPref(k, v) {
@@ -996,14 +1127,32 @@ function take(r) {
    (rings, checks, bars) are drawn in the light tint so they stay visible. */
 const THEMES = [['Aurora', '#C6F135', '#9D8DFF', '#5AD8FF'], ['Ember', '#FF8A3D', '#FF9A6B', '#FFD36B'], ['Sky', '#5CC8FF', '#6BC7FF', '#8E9BFF'], ['Orchid', '#C4A1FF', '#D3A6FF', '#FF9FCF'], ['Mint', '#5FE3B0', '#6FE8B8', '#6BC9FF'],
   ['Graphite', '#40424A', '#4A4C55', '#1E1F25', '#D5D7DE', '#9A9DAA'], ['Slate', '#2E3F5C', '#34496B', '#131B2D', '#B4C8EC', '#7393CC'], ['Plum', '#4A3148', '#553752', '#20132A', '#E2BEDD', '#AA82B4']];
-const tone = () => { const want = String((client && prefs.accent) || settings.accent).toLowerCase(); return THEMES.find(t => t[1].toLowerCase() === want) || THEMES[0]; };
+/* The looks: [saved value, name]. Each draws the same eight choices in its own way. Original uses the saved color itself,
+   flat. Paper has its own quieter inks, in the same order. */
+const LOOKS = [['aurora', 'Aurora'], ['paper', 'Paper'], ['original', 'Original']];
+const INKS = [['Moss', '#44613A'], ['Clay', '#B2533A'], ['Ink blue', '#2E4A7A'], ['Mauve', '#6A4674'], ['Teal', '#2A6B62'], ['Graphite', '#40424A'], ['Slate', '#34496B'], ['Plum', '#553752']];
+let trial = null; // a look or color being tried in the coach's settings, before Save
+const lookNow = () => { const want = (trial && trial.look) || (client && prefs.look) || settings.look; return LOOKS.some(l => l[0] === want) ? want : 'aurora'; };
+const tone = () => { const want = String((trial && trial.accent) || (client && prefs.accent) || settings.accent).toLowerCase(); return THEMES.find(t => t[1].toLowerCase() === want) || THEMES[0]; };
 const accent = () => tone()[1];
-const wash = t => `linear-gradient(135deg, ${t[2]}, ${t[3]})`;
-function theme() {
-  const t = tone(), deep = t.length > 4, r = document.documentElement, set = (k, v) => r.style.setProperty(k, v);
-  set('--accent', t[2]); set('--a2', t[3]); set('--on', deep ? '#F3F2FB' : '#0B0B18'); set('--l1', deep ? t[4] : t[2]); set('--l2', deep ? t[5] : t[3]);
-  r.dataset.tone = deep ? 'deep' : 'bright';
+/** One choice as a look draws it: its name, fill from and to, what is written on it, and the light version for dark screens. */
+function hue(t, look) {
+  const i = THEMES.indexOf(t), deep = t.length > 4;
+  if (look === 'paper') { const c = INKS[i][1]; return { name: INKS[i][0], a: c, b: c, on: '#FAF9F5', l: c, m: c }; }
+  if (look === 'original') { const c = deep ? t[2] : t[1], l = deep ? t[4] : c; return { name: i ? t[0] : 'Volt', a: c, b: c, on: deep ? '#F3F2FB' : '#10130F', l, m: l }; }
+  return { name: t[0], a: t[2], b: t[3], on: deep ? '#F3F2FB' : '#0B0B18', l: deep ? t[4] : t[2], m: deep ? t[5] : t[3] };
 }
+function theme() {
+  const t = tone(), look = lookNow(), h = hue(t, look), w = { look, tone: t.length > 4 ? 'deep' : 'bright', vars: { '--accent': h.a, '--a2': h.b, '--on': h.on, '--l1': h.l, '--l2': h.m } };
+  wear(w); tellGround();
+  if (!trial) try { localStorage.setItem(LKEY, JSON.stringify(w)); } catch (e) {}
+}
+/* The buttons for choosing. A client's choice is saved on tap. In the coach's settings they are part of the form. */
+const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const choice = (form, k, v, on, inner) => form ? `<label class="choice"><input type="radio" name="${k}" value="${v}" ${on ? 'checked' : ''}>${inner}</label>` : `<button type="button" class="choice" data-a="pref" data-k="${k}" data-v="${v}" aria-pressed="${on}">${inner}</button>`;
+const paintOf = h => `style="--c1:${h.a};--c2:${h.b};--c3:${h.on}"`;
+const lookPicks = form => `<div class="choices">${LOOKS.map(l => choice(form, 'look', l[0], lookNow() === l[0], `<span class="mini ${l[0]}" ${paintOf(hue(tone(), l[0]))} aria-hidden="true"><b>Aa</b><u><s></s></u></span>${l[1]}`)).join('')}</div>`;
+const tonePicks = form => `<div class="choices tones">${THEMES.map(t => { const h = hue(t, lookNow()); return choice(form, 'accent', t[1], accent() === t[1], `<span class="ball" ${paintOf(h)}>${TICK}</span>${h.name}`); }).join('')}</div>`;
 /* Phone status bar and home bar. Google's page gives no safe-area values to this frame, so on an iPhone
    home-screen app the room is worked out from how much of the screen the frame fills. */
 function insets() {
@@ -1088,7 +1237,7 @@ const HELP = {
     <h3>Form checks</h3><p>Not sure you are doing an exercise right? Tap <b>Form help</b> under it for quick form cues. If you are still unsure, send a short video from there. Your coach sees it as a flip-through of frames and replies under Ask your coach.</p>
     <h3>Finishing a workout</h3><p>If some sets are not logged when you tap Finish, you are shown what is missing first. You are also asked before starting a second workout on the same day. Your next workout carries on from the last one you finished, and any you passed over are marked Skipped.</p>
     <h3>Your own activities</h3><p>Went for a walk, took a class or played a game? Tap <b>Add an activity</b> on the Today screen or the Workouts tab. It marks the day in your week and your coach sees it. It does not replace a program workout, and it does not add calories to your daily goal.</p>
-    <h3>Settings</h3><p>The Settings tab lets you pick light or dark, your color, text size, and whether the rest timer starts by itself, and whether to see a daily tip for your goal.</p>
+    <h3>Settings</h3><p>The Settings tab lets you pick a style (Aurora, Paper or Original), light or dark, your color, text size, and whether the rest timer starts by itself, and whether to see a daily tip for your goal.</p>
     <h3>Your PIN</h3><p>You choose a PIN the first time you open your link. You're asked for it again on a new phone or browser. If you forget it, your coach can reset it.</p>
     <h3>Nutrition targets and check-ins</h3><p>Answer a few questions once and your daily calories and macros are set. Every two weeks you get a short check-in: your weight, your waist if you measure it, and one question. Your targets are then reviewed, and you're told what changed and why.</p><p>It works best if you weigh in at least 3 mornings a week and log your food most days.</p>
     <h3>No signal?</h3><p>Keep logging. Your sets stay on your phone and save once you're back online.</p>`,
@@ -1363,8 +1512,9 @@ const VIEWS = {
     const seg = (k, opts) => `<div class="sub">${opts.map(o => `<button data-a="pref" data-k="${k}" data-v="${o[0]}" aria-current="${String(prefs[k]) === String(o[0])}">${o[1]}</button>`).join('')}</div>`;
     return header('<h1>Settings</h1>', helpButton) + `<div class="stack big">
       <section class="card stack"><h2>Look</h2>
+        <div class="optset"><p>Style</p>${lookPicks()}</div>
         <div class="optset"><p>Light or dark</p>${seg('mode', [['system', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']])}</div>
-        <div class="optset"><p>Color</p><div class="row wrap" style="gap:10px">${THEMES.map(t => `<button class="sw" data-a="pref" data-k="accent" data-v="${t[1]}" aria-pressed="${accent() === t[1]}" aria-label="${t[0]}" style="background:${wash(t)}"></button>`).join('')}</div></div>
+        <div class="optset"><p>Color</p>${tonePicks()}</div>
         <div class="optset"><p>Text size</p>${seg('text', [['std', 'Standard'], ['large', 'Large']])}</div></section>
       <section class="card stack"><h2>Workouts</h2><div class="optset"><p>Start the rest timer when I log a set</p>${seg('rest', [[true, 'On'], [false, 'Off']])}</div></section>
       <section class="card stack"><h2>Tips</h2><div class="optset"><p>Daily tip on your Today screen</p>${seg('tips', [[true, 'Show'], [false, 'Hide']])}</div><div><button class="btn" data-a="allTips">Read all ${goalLetter() ? 'tips for your goal' : 'tips'}</button></div></section>
@@ -1630,7 +1780,13 @@ const ADMIN = {
 /* ---------- Pop-ups ---------- */
 function modal(title, inner) { const dlg = $('#dlg'), was = dlg.open, subs = subsOf(dlg); dlg.innerHTML = `<div class="row between" style="margin-bottom:14px"><h2>${title}</h2><button class="icon" data-a="close" aria-label="Close">${icon('x')}</button></div>${inner}`; if (!was) dlg.showModal(); if (was) slideSubs(dlg, subs); else if (!calm()) build([...dlg.children].slice(1).flatMap(e => e.matches('form') ? [...e.children] : [e]), 0, 14, 1, 70); }
 const closeModal = () => $('#dlg').close();
-$('#dlg').addEventListener('close', () => document.body.append(toastEl));
+$('#dlg').addEventListener('close', () => { document.body.append(toastEl); if (trial) { trial = null; theme(); } });
+/* Trying a look or color in the coach's settings shows it right away. Closing without Save puts the old one back. */
+document.addEventListener('change', e => {
+  const t = e.target, f = t.closest('form[data-f=settings]'); if (!f || !/^(look|accent)$/.test(t.name)) return;
+  trial = { look: f.elements.look.value, accent: f.elements.accent.value }; theme();
+  const other = t.name === 'look' ? 'tones' : 'looks'; $('#' + other).lastElementChild.outerHTML = other === 'tones' ? tonePicks(true) : lookPicks(true);
+});
 let confirmed = null;
 function ask(title, text, label, job) { confirmed = job; modal(title, `<p style="margin-bottom:18px">${text}</p><div class="row"><button class="btn main" data-a="yes">${label}</button><button class="btn" data-a="close">Cancel</button></div>`); }
 /* Kinds of automatic message, in the order Settings lists them. The keys match AUTO_KINDS in Code.gs. */
@@ -1835,7 +1991,6 @@ function restAfter(x) {
 
 /* The page that holds this app is told when typing starts and stops. iPhones can leave that page shifted after the
    keyboard closes, so that taps land beside the buttons; it puts itself back. It is also told when there is something to show. */
-const tellHost = what => { if (HOST && window.top !== window) try { window.top.postMessage('tally:' + what, new URL(HOST).origin); } catch (e) {} };
 const typesIn = e => e && e.matches && e.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), textarea');
 document.addEventListener('focusin', e => { if (typesIn(e.target)) tellHost('typing'); });
 document.addEventListener('focusout', e => { if (typesIn(e.target)) setTimeout(() => { if (!typesIn(document.activeElement)) tellHost('typed'); }, 80); });
@@ -2091,7 +2246,7 @@ const ACTIONS = {
   reviseDraft() { modal('Ask for changes', `<form class="stack" data-f="revise"><label>What should change?<textarea name="feedback" maxlength="2000" required style="min-height:130px" placeholder="Swap the leg press for hack squats, and shorten Upper B"></textarea></label><p class="small mute">This goes back to Claude with the draft. The new version usually takes less than an hour.</p><button class="btn main">Send back to Claude</button><button type="button" class="btn" data-a="closeRequest">Discard this draft</button></form>`); },
   closeRequest() { const ready = detail.request && detail.request.status === 'ready'; ask(ready ? 'Discard this draft?' : 'Cancel this request?', ready ? 'The draft is thrown away and nothing is added to the program.' : 'The builder will no longer write this program.', ready ? 'Discard draft' : 'Cancel request', b => adminSend(b, 'closeRequest', {}, ready ? 'Draft discarded' : 'Request cancelled')); },
   copyPrompt() { try { localStorage.setItem(RULES_KEY, $('#rules').value.trim()); } catch (e) {} const d = $('#desc').value.trim(); if (!d) return toast('Describe the program first.'); copy(promptText(d), 'Prompt copied. Paste it into your AI.'); },
-  settings() { modal('Settings', `<form class="stack" data-f="settings"><label>Business name<input name="brand" maxlength="40" required value="${esc(settings.brand)}"></label><div><p class="small mute" style="font-weight:600;margin-bottom:8px">Color</p><div class="swatches">${THEMES.map(t => `<label><input type="radio" name="accent" value="${t[1]}" ${accent() === t[1] ? 'checked' : ''}><i style="background:${wash(t)}"></i>${t[0]}</label>`).join('')}</div></div><label>Units<select name="units"><option value="lb">Pounds and inches</option><option value="kg" ${settings.units === 'kg' ? 'selected' : ''}>Kilograms and centimeters</option></select></label><p class="small mute">Changing units changes the labels only. It does not convert numbers already logged.</p><label>Email for your notifications<input name="notify" type="email" maxlength="120" value="${esc(coach.notify)}"></label><div class="row wrap between"><span class="small mute grow">${app.mail ? 'Emails are on.' : 'Emails are not set up yet.'}</span>${app.mail ? '<button type="button" class="btn slim" data-a="testMail">Send a test</button>' : ''}</div><div class="optset"><p>Automatic messages to clients</p>${AUTO.map(a => `<label class="check"><input type="checkbox" name="auto_${a[0]}" ${settings.auto && settings.auto[a[0]] === false ? '' : 'checked'}><span><b>${a[1]}</b><br><span class="small mute">${a[2]}</span></span></label>`).join('')}<p class="small mute" style="font-weight:400">Marked Auto in the chat. You can also turn them off for one client, under Edit.</p></div><label class="check"><input type="checkbox" name="pin" ${settings.pin === false ? '' : 'checked'}><span>Clients need a PIN to open their page</span></label><p class="small mute">${CREDIT}</p><button class="btn main">Save</button></form><form class="stack" data-f="adminPin" style="margin-top:22px"><h3>Dashboard PIN</h3><p class="small mute">${coach.hasPin ? 'A PIN is set for your dashboard.' : 'No PIN yet. Anyone with your dashboard link can open it.'}</p><label>${coach.hasPin ? 'New PIN' : 'PIN'} (4 to 8 digits)<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" required></label><div class="row"><button class="btn main">Save PIN</button>${coach.hasPin ? '<button type="button" class="btn" data-a="removePin">Remove PIN</button>' : ''}</div></form><p style="margin-top:16px"><button type="button" class="btn slim" data-a="signOut">Sign out on this device</button></p><div class="list" style="margin-top:16px">${bellRow()}</div>`); },
+  settings() { modal('Settings', `<form class="stack" data-f="settings"><label>Business name<input name="brand" maxlength="40" required value="${esc(settings.brand)}"></label><div class="optset" id="looks"><p>Style</p>${lookPicks(true)}</div><div class="optset" id="tones"><p>Color</p>${tonePicks(true)}</div><p class="small mute">Clients see this style and color until they pick their own in their Settings tab.</p><label>Units<select name="units"><option value="lb">Pounds and inches</option><option value="kg" ${settings.units === 'kg' ? 'selected' : ''}>Kilograms and centimeters</option></select></label><p class="small mute">Changing units changes the labels only. It does not convert numbers already logged.</p><label>Email for your notifications<input name="notify" type="email" maxlength="120" value="${esc(coach.notify)}"></label><div class="row wrap between"><span class="small mute grow">${app.mail ? 'Emails are on.' : 'Emails are not set up yet.'}</span>${app.mail ? '<button type="button" class="btn slim" data-a="testMail">Send a test</button>' : ''}</div><div class="optset"><p>Automatic messages to clients</p>${AUTO.map(a => `<label class="check"><input type="checkbox" name="auto_${a[0]}" ${settings.auto && settings.auto[a[0]] === false ? '' : 'checked'}><span><b>${a[1]}</b><br><span class="small mute">${a[2]}</span></span></label>`).join('')}<p class="small mute" style="font-weight:400">Marked Auto in the chat. You can also turn them off for one client, under Edit.</p></div><label class="check"><input type="checkbox" name="pin" ${settings.pin === false ? '' : 'checked'}><span>Clients need a PIN to open their page</span></label><p class="small mute">${CREDIT}</p><button class="btn main">Save</button></form><form class="stack" data-f="adminPin" style="margin-top:22px"><h3>Dashboard PIN</h3><p class="small mute">${coach.hasPin ? 'A PIN is set for your dashboard.' : 'No PIN yet. Anyone with your dashboard link can open it.'}</p><label>${coach.hasPin ? 'New PIN' : 'PIN'} (4 to 8 digits)<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" required></label><div class="row"><button class="btn main">Save PIN</button>${coach.hasPin ? '<button type="button" class="btn" data-a="removePin">Remove PIN</button>' : ''}</div></form><p style="margin-top:16px"><button type="button" class="btn slim" data-a="signOut">Sign out on this device</button></p><div class="list" style="margin-top:16px">${bellRow()}</div>`); },
   rpe(b, v) { const [card, x] = xOf(b); x.rpe = x.rpe === +v ? '' : +v; card.querySelectorAll('.rpe button').forEach(e => e.setAttribute('aria-pressed', x.rpe === +e.dataset.v)); if (x.rpe) pop(b); queue(x); },
   chat() { S.tab = 'chat'; S.open = null; render(true); if (msgs.some(m => m.from !== 'client' && !m.read)) call('seen').then(take).catch(() => {}); },
   help() { modal('How it works', `<div class="help">${HELP[client ? 'client' : 'admin']()}</div>`); },
