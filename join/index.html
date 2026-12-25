@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You're invited to Tally</title>
+<meta name="description" content="A training program built for you, daily targets and a direct line to a coach.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tally">
+<meta property="og:title" content="You're invited to train with a coach">
+<meta property="og:description" content="A program built for you, daily targets and a direct line to your coach.">
+<meta property="og:image" content="https://diazisaiah.github.io/tally/card.png?v=2">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Tally logo. Make every rep count.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F2F1F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07070F" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<style>
+  :root { --bg: #F2F1F8; --ink: #16152B; --mute: #5F5D7C; --card: #FFFFFFB8; --field: #FFFFFF; --line: #16152B1A; --edge: #16152B66; --o1: #9D8DFF55; --o2: #5AD8FF55; --t1: #6A55E0; --t2: #0B7FA8; --bad: #B3261E; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #07070F; --ink: #F3F2FB; --mute: #A3A1C0; --card: #FFFFFF0D; --field: #FFFFFF12; --line: #FFFFFF1F; --edge: #FFFFFF66; --o1: #9D8DFF4D; --o2: #5AD8FF33; --t1: #B9AEFF; --t2: #7FE0FF; --bad: #FFB4AB; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--ink); font: 16px/1.45 Outfit, system-ui, sans-serif;
+    background: radial-gradient(70vmax 60vmax at 0% 0%, var(--o1), transparent 70%) fixed, radial-gradient(70vmax 60vmax at 100% 100%, var(--o2), transparent 70%) fixed, var(--bg); }
+  main { max-width: 460px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top, 0px)) 18px calc(28px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 16px; }
+  .top { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 8px 0 4px; }
+  .logo { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 18px 44px -14px #8FA8FF; }
+  h1 { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; } h2 { margin: 0; font-size: 19px; font-weight: 600; } p { margin: 0; color: var(--mute); }
+  .tag { font-size: 20px; font-weight: 500; background: linear-gradient(100deg, var(--t1), var(--t2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 20px; display: grid; gap: 14px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  li { display: grid; grid-template-columns: 26px 1fr; gap: 12px; } li svg { width: 26px; height: 26px; } b { font-weight: 600; }
+  label { display: grid; gap: 6px; font-weight: 500; }
+  input, textarea { width: 100%; font: inherit; font-size: 16px; color: inherit; background: var(--field); border: 1px solid var(--edge); border-radius: 14px; padding: 13px 14px; } textarea { min-height: 84px; resize: vertical; }
+  button { width: 100%; min-height: 54px; border: 0; border-radius: 99px; font: inherit; font-weight: 600; cursor: pointer; background: linear-gradient(100deg, #9D8DFF, #5AD8FF); color: #0B0B18; } button:disabled { opacity: .6; cursor: default; }
+  .note { font-size: 14.5px; } #err { color: var(--bad); font-weight: 500; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; } [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><img class="logo" src="../icon-192.png" alt=""><h1 id="title">A friend thinks you'd like this</h1><p class="tag">Make every rep count.</p></div>
+  <section class="box" id="what"><h2>Training with a coach, on your phone</h2><ul id="list"></ul></section>
+  <form class="box" id="form" novalidate>
+    <h2>Interested? Leave your details</h2>
+    <label>Your name<input name="name" maxlength="60" autocomplete="name" required></label>
+    <label>Email or phone number<input name="contact" maxlength="120" required autocapitalize="off"></label>
+    <label>What would you like to work on? (optional)<textarea name="goal" maxlength="300" placeholder="Lose 15 lb, get stronger, get back into it"></textarea></label>
+    <div class="trap" aria-hidden="true"><label>Website<input name="site" tabindex="-1" autocomplete="off"></label></div>
+    <p id="err" role="alert" hidden></p>
+    <button>Ask about coaching</button>
+    <p class="note">Your details go to the coach and nobody else, along with who invited you. This does not sign you up for anything.</p>
+  </form>
+  <section class="box" id="done" tabindex="-1" hidden><h2>Thanks. Your details are in.</h2><p>The coach will get in touch with you. You can close this page.</p></section>
+</main>
+<script>
+  var APP = 'https://script.google.com/macros/s/AKfycbzyL3kOsRixYEYGDWjBAAkf6NTn6A1vqDbkY3XgM2payBO9nZihvZhoeIqBG_ti-rEBAQ/exec';
+  var $ = function (id) { return document.getElementById(id); };
+  var code = (new URLSearchParams(location.search).get('r') || '').replace(/[^a-z0-9]/g, '').slice(0, 20);
+  var tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  $('list').innerHTML = ['<b>A program built for you</b>, with a picture and form tips for the exercises', '<b>Daily calorie and macro targets</b> that adjust to your results', '<b>A direct line to your coach</b>, including form checks from a short video'].map(function (x) { return '<li>' + tick + '<span>' + x + '</span></li>'; }).join('');
+  var fail = function (m) { $('err').textContent = m; $('err').hidden = false; };
+  if (!code) { $('form').hidden = true; $('what').insertAdjacentHTML('afterend', '<section class="box"><h2>This invite is missing its code</h2><p>Ask your friend to send you the link again.</p></section>'); }
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, b = f.querySelector('button'), v = { r: code };
+    ['name', 'contact', 'goal', 'site'].forEach(function (k) { v[k] = f.elements[k].value.trim(); });
+    $('err').hidden = true;
+    if (!v.name) { f.elements.name.focus(); return fail('Enter your name.'); }
+    if (!v.contact) { f.elements.contact.focus(); return fail('Enter an email address or a phone number.'); }
+    b.disabled = true; b.textContent = 'Sending';
+    // Plain text, so the browser sends it straight to Google without asking first.
+    fetch(APP, { method: 'POST', body: JSON.stringify(v) }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r.ok) throw new Error(r.error || '');
+      f.hidden = true; $('what').hidden = true; $('done').hidden = false; $('done').focus(); scrollTo(0, 0);
+    }).catch(function (x) {
+      b.disabled = false; b.textContent = 'Ask about coaching';
+      fail(x.message && !/fetch|network|load failed|JSON/i.test(x.message) ? x.message : 'That did not go through. Check your connection and try again.');
+    });
+  });
+</script>
+</body>
+</html>
