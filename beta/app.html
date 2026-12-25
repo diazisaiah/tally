@@ -517,6 +517,15 @@ body.reviewing #app { padding-bottom: calc(120px + var(--sb)); } body.reviewing 
 
 /* New bests, progress and swaps */
 .newbest { display: flex; align-items: center; gap: 11px; margin-top: 12px; padding: 11px 13px; border-radius: 13px; background: color-mix(in srgb, var(--i1) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--i1) 38%, transparent); font-size: 14.5px; line-height: 1.35; } .newbest svg { flex: none; color: var(--mark); } .newbest b { font-weight: 600; } .newbest span span { display: block; color: var(--mute); }
+/* What to lift today, above the sets */
+.aim { display: flex; gap: 11px; margin-top: 12px; padding: 11px 13px; border-radius: 13px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; } .aim svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--mute); stroke: currentColor; } .aim.up svg { color: var(--mark); } .aim b { display: block; font-size: 15.5px; font-weight: 600; } .aim span span { display: block; margin-top: 2px; color: var(--mute); }
+/* The bar over a client's app while the coach looks at it */
+#peek { position: fixed; inset: 0 0 auto; z-index: 8; padding: calc(var(--st) + 6px) 14px 6px; background: var(--ink); color: var(--bg); } #peek[hidden] { display: none; }
+#peek > div { max-width: 572px; margin: 0 auto; display: flex; align-items: center; gap: 10px; min-height: 44px; } #peek svg { flex: none; } #peek p { flex: 1; min-width: 0; font-size: 14px; line-height: 1.25; } #peek b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#peek button { min-height: 44px; padding: 0 16px; border-radius: 12px; font-weight: 600; background: var(--bg); color: var(--ink); white-space: nowrap; } body.peeking #app { padding-top: calc(var(--st) + 60px); } body.peeking .ex, body.peeking .super { scroll-margin-top: calc(var(--st) + 72px) !important; }
+/* The weekly recap */
+.recap { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; } .recap .icon { background: none; box-shadow: none; } .rgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; } .rgrid > div { background: var(--well); border-radius: 13px; padding: 12px 14px; font-size: 14px; } .rgrid .num { display: block; font-size: 25px; line-height: 1.15; } .rgrid small { font-size: .58em; margin-left: .3em; }
+.focus { border-radius: 13px; padding: 14px 16px; background: color-mix(in srgb, var(--i1) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--i1) 34%, transparent); } .focus h3 { margin: 4px 0 6px; }
 .quiet { flex-wrap: wrap; gap: 0 20px; } .swapped { margin-top: 10px; font-size: 14px; color: var(--mute); } .swapped button { min-height: 44px; padding: 0 6px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .spark { flex: none; width: 62px; height: 26px; overflow: visible; } .spark polyline { fill: none; stroke: var(--mark); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .spark circle { fill: var(--mark); }
 .list .thumb { width: 48px; height: 48px; flex: none; } :is(.list, .move) .nopic { display: grid; place-items: center; background: var(--well); color: var(--mute); border-radius: 10px; } .bestrow > svg { flex: none; color: var(--mark); }
@@ -556,6 +565,7 @@ body.reviewing #app { padding-bottom: calc(120px + var(--sb)); } body.reviewing 
 <div id="nav"></div>
 <dialog id="dlg"></dialog>
 <div id="rest" hidden></div>
+<div id="peek" hidden></div>
 <div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -574,6 +584,13 @@ let prefs = { mode: 'system', look: '', accent: '', text: 'std', tips: true, res
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(PKEY) || '{}') }; } catch (e) {}
 /* When the first set of each workout was logged, to tell how long logging took. */
 let starts = {}; try { starts = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) {}
+/* Set while the coach looks at a client's app. It holds what to put back afterwards. Nothing is saved while it is set. */
+let peek = null;
+const LOOKED = 'View only. Nothing here changes for your client.';
+/** Everything that goes to the server passes here. While looking, only reading is let through. */
+const allowed = action => { if (peek && !['viewAs', 'photos', 'art'].includes(action)) throw new Error(LOOKED); };
+/** Whose photos to ask for: a client gets their own, the coach says which client. */
+const photosOf = ids => client && !peek ? { ids } : { ids, clientId: peek ? peek.id : S.client };
 const keepStarts = () => { try { localStorage.setItem(SKEY, JSON.stringify(starts)); } catch (e) {} };
 function look(paint) {
   const r = document.documentElement;
@@ -596,6 +613,7 @@ function tellHost(what) { if (HOST && window.top !== window) try { window.top.po
 look(false);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => look(false));
 function setPref(k, v) {
+  if (peek) return;
   prefs[k] = v; try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) {}
   look(true); render();
   call('prefs', prefs).catch(() => {});
@@ -610,7 +628,7 @@ const ICONS = {
   cup: '<path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4.5c0 3 1.2 4.5 3.7 4.8M16 6h3.5c0 3-1.2 4.5-3.7 4.8M12 14v4M8.5 20h7M10 18h4"/>', turn: '<path d="M4 8h13M13.5 4.5L17 8l-3.5 3.5M20 16H7M10.500 12.500L7 16l3.500 3.500"/>', plus: '<path d="M12 5v14M5 12h14"/>', file: '<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', down: '<path d="M6 9.5l6 6 6-6"/>', clock: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>', note: '<path d="M5 19l1-4L16 5l3 3L9 18z"/>', back: '<path d="M15 5l-7 7 7 7"/>', sync: '<path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/>',
   chat: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.4M12 17h.01"/>',
-  move: '<path d="M3 12.5h4l2.6-6.5 4.2 12 2.6-5.5H21"/>',
+  move: '<path d="M3 12.5h4l2.6-6.5 4.2 12 2.6-5.5H21"/>', rise: '<path d="M12 19V5.500M6 11l6-6 6 6"/>', fall: '<path d="M12 5v13.500M6 13l6 6 6-6"/>', level: '<path d="M4 12h15M14 7l5 5-5 5"/>', eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>', lock: '<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3"/>',
   gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', go: '<path d="M5 12h14M13 6l6 6-6 6"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
 };
 const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -824,7 +842,7 @@ function loadShots() {
   const ids = [...new Set([...document.querySelectorAll('img[data-shot-id]')].map(i => i.dataset.shotId))].filter(id => !SHOTS[id] && !shotAsked.has(id)).slice(0, 6);
   if (!ids.length) return;
   ids.forEach(id => shotAsked.add(id));
-  call('photos', client ? { ids } : { ids, clientId: S.client }).then(r => {
+  call('photos', photosOf(ids)).then(r => {
     Object.assign(SHOTS, r || {});
     document.querySelectorAll('img[data-shot-id]').forEach(i => { if (SHOTS[i.dataset.shotId]) i.src = 'data:image/jpeg;base64,' + SHOTS[i.dataset.shotId]; });
     loadShots();
@@ -854,7 +872,7 @@ const flip = ids => `<div class="flip" data-ids="${ids.join(',')}"><img alt="For
 const flipAsked = new Set();
 setInterval(() => document.querySelectorAll('.flip').forEach(el => {
   const ids = el.dataset.ids.split(','), need = ids.filter(id => !SHOTS[id]);
-  if (need.length) { const key = need.join(','); if (!flipAsked.has(key)) { flipAsked.add(key); call('photos', client ? { ids: need } : { ids: need, clientId: S.client }).then(r => Object.assign(SHOTS, r || {})).catch(() => flipAsked.delete(key)); } return; }
+  if (need.length) { const key = need.join(','); if (!flipAsked.has(key)) { flipAsked.add(key); call('photos', photosOf(need)).then(r => Object.assign(SHOTS, r || {})).catch(() => flipAsked.delete(key)); } return; }
   const range = el.querySelector('input'), img = el.querySelector('img');
   if (el.dataset.paused !== '1' && el.dataset.shown) range.value = (+range.value + 1) % ids.length;
   const src = 'data:image/jpeg;base64,' + SHOTS[ids[+range.value]]; if (img.src !== src) img.src = src; el.dataset.shown = '1';
@@ -1076,6 +1094,7 @@ async function op(name, body) {
   return r.ok;
 }
 async function call(action, payload) {
+  allowed(action);
   const r = await op('call', { key: KEY, action, payload: { date: today(), t: TOKEN, ...payload } });
   if (r && r.gate) { gate(r); throw new Error(r.gate === 'create' ? 'Create your PIN first.' : 'Enter your PIN.'); }
   return r;
@@ -1095,8 +1114,8 @@ async function readBell() {
   else bell = Notification.permission === 'granted' && localStorage.getItem(NKEY) && await sub() ? 'on' : 'off';
   if (bell !== was && !$('#dlg').open && !(document.activeElement && document.activeElement.matches('input, textarea, select'))) render();
 }
-const bellCard = () => bell !== 'off' || localStorage.getItem(NKEY + '-no') ? '' : `<section class="card install"><span class="grow"><b>Get notified</b><p class="small mute">${client ? 'Know right away when your coach replies.' : 'Know right away when a client needs you.'}</p></span><button class="btn slim" data-a="bellNo">Not now</button><button class="btn slim main" data-a="bell">Turn on</button></section>`;
-const bellRow = () => bell ? `<button type="button" data-a="bell"><span class="grow label">Notifications on this device</span><span class="small mute">${{ on: 'On', off: 'Off', blocked: 'Blocked' }[bell]}</span></button>` : '';
+const bellCard = () => peek || bell !== 'off' || localStorage.getItem(NKEY + '-no') ? '' : `<section class="card install"><span class="grow"><b>Get notified</b><p class="small mute">${client ? 'Know right away when your coach replies.' : 'Know right away when a client needs you.'}</p></span><button class="btn slim" data-a="bellNo">Not now</button><button class="btn slim main" data-a="bell">Turn on</button></section>`;
+const bellRow = () => bell && !peek ? `<button type="button" data-a="bell"><span class="grow label">Notifications on this device</span><span class="small mute">${{ on: 'On', off: 'Off', blocked: 'Blocked' }[bell]}</span></button>` : '';
 async function bellOff() {
   const s = await sub().catch(() => null); localStorage.removeItem(NKEY);
   if (s) { await op('pushOff', { key: KEY, endpoint: s.endpoint }).catch(() => {}); await s.unsubscribe().catch(() => {}); }
@@ -1118,6 +1137,7 @@ setInterval(() => {
 }, 30000);
 /** The server wants a PIN before it shows anything. */
 function gate(r) {
+  if (peek) unpeek();
   settings = r.settings; theme();
   if (S.gate) return;
   S.gate = r.gate; S.gateAdmin = r.admin;
@@ -1134,6 +1154,7 @@ async function busy(btn, job) {
 function take(r) {
   if (!r) return;
   const src = r.admin || r;
+  if (peek) { if (src.role === 'admin') clients = src.clients; if (r.clientId) detail = r; return; } // an answer from before the coach started looking
   if (r.app) app = r.app;
   if (src.settings) { settings = src.settings; theme(); }
   if (src.demos) overrides = src.demos;
@@ -1167,7 +1188,7 @@ function hue(t, look) {
 function theme() {
   const t = tone(), look = lookNow(), h = hue(t, look), w = { look, tone: t.length > 4 ? 'deep' : 'bright', vars: { '--accent': h.a, '--a2': h.b, '--on': h.on, '--l1': h.l, '--l2': h.m } };
   wear(w); tellGround();
-  if (!trial) try { localStorage.setItem(LKEY, JSON.stringify(w)); } catch (e) {}
+  if (!trial && !peek) try { localStorage.setItem(LKEY, JSON.stringify(w)); } catch (e) {}
 }
 /* The buttons for choosing. A client's choice is saved on tap. In the coach's settings they are part of the form. */
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -1282,6 +1303,7 @@ function applyPending() {
 const logText = sets => { const a = sets.map(s => s.r === '' ? '-' : `${s.w || 0}x${s.r}`); while (a.length && a[a.length - 1] === '-') a.pop(); return a.join(', '); };
 function keep() { try { localStorage.setItem(store(), JSON.stringify(pending)); } catch (e) {} }
 function queue(x) {
+  if (peek) return;
   x.log = logText(x.draft);
   pending[id(x)] = { row: x.row, week: x.week, day: x.day, exercise: x.exercise, sets: x.draft.map(s => ({ ...s })), note: x.clientNote, rpe: x.rpe, date: today() };
   const sk = x.week + '|' + x.day; if (!starts[sk]) { starts[sk] = Date.now(); keepStarts(); }
@@ -1313,7 +1335,9 @@ const thread = (list, me, them) => list.length ? `<div class="thread">${list.map
 const helpButton = `<button class="icon" data-a="help" aria-label="Help">${icon('help')}</button>`;
 const HELP = {
   client: () => `<h3>Put it on your home screen</h3><p>It then opens like an app, in one tap.</p><p><button class="btn slim" data-a="install">Show me how</button></p>
-    <h3>Log a workout</h3><ul><li>Tap Start workout, then type your weight and reps for each set.</li><li>The gray numbers are a suggestion from last time. Tap the check to use them as they are. If you only type your reps, the gray weight is saved with them. A set you typed is saved already, and its check is lit. To clear a set, delete its reps.</li><li>Tap an exercise picture to see how it's done.</li><li>Everything saves by itself. Look for Saved at the top.</li><li>Did an extra set? Tap Add set. Remove set takes away the last one you added.</li><li>The rest timer starts when you log a set. Add or take off 15 seconds, or close it. It beeps while the app is open on your screen. You can turn it off in Settings.</li><li>Each exercise folds down to one line. Tap its name to open or close it, or tap Next at the bottom to move on.</li><li>Exercises marked Superset are done back to back: one set of each, then rest.</li><li>Tap Finish workout at the bottom when you're done.</li></ul>
+    <h3>Log a workout</h3><ul><li>Tap Start workout, then type your weight and reps for each set.</li><li>The gray numbers are a suggestion. Tap the check to use them as they are. If you only type your reps, the gray weight is saved with them. A set you typed is saved already, and its check is lit. To clear a set, delete its reps.</li><li>Tap an exercise picture to see how it's done.</li><li>Everything saves by itself. Look for Saved at the top.</li><li>Did an extra set? Tap Add set. Remove set takes away the last one you added.</li><li>The rest timer starts when you log a set. Add or take off 15 seconds, or close it. It beeps while the app is open on your screen. You can turn it off in Settings.</li><li>Each exercise folds down to one line. Tap its name to open or close it, or tap Next at the bottom to move on.</li><li>Exercises marked Superset are done back to back: one set of each, then rest.</li><li>Tap Finish workout at the bottom when you're done.</li></ul>
+    ${profile.suggest === 'off' ? '' : `<h3>What weight to use</h3><p>Above your sets, the app says whether to go up, stay or go lighter, and why. It looks at the weight, reps and effort you logged last time. It is a suggestion, so go with how you feel, and with your coach's note if the two differ.</p>`}
+    <h3>Your week</h3><p>Every Sunday, a recap shows up on your Today screen with your workouts, new bests and one thing to focus on. You can open it any time from the Progress page.</p>
     <h3>Effort (RPE)</h3><p>After each exercise, tap how hard your hardest set felt.</p><ul><li><b>10</b>: you couldn't have done another rep</li><li><b>9</b>: one more rep left</li><li><b>8</b>: two more reps left</li><li><b>7</b>: three more reps left</li><li><b>5 or 6</b>: easy, like a warm-up</li></ul>
     <h3>New bests and progress</h3><p>When you beat your best weight or reps on an exercise, the app tells you as you log it. The Progress tab lists every exercise you have done, with your best set and a chart. The first time you do an exercise sets your starting point.</p>
     <h3>Swapping an exercise</h3><p>Machine taken, or something hurts? Tap <b>Swap</b> under the exercise, say why, and pick one that does the same job. You can swap it for this workout or from now on, and swap back until you log a set. Your coach sees what you changed and why.</p>
@@ -1333,6 +1357,10 @@ const HELP = {
     <h3>Progress</h3><p>The Progress tab shows a client's new bests, every exercise with a chart, and their measurements.</p>
     <h3>Clients</h3><ul><li>Add client makes their page and a private link. Send the link from their Overview tab.</li><li>If a link gets shared by mistake, make a new one. To pause someone, choose Edit and set them to Archived.</li></ul>
     <h3>Programs</h3><ul><li>Build with AI: describe the program, copy the prompt into your AI, then paste its answer back.</li><li>Add exercise and Edit change one line at a time. Copy week repeats a week at the end.</li><li>Clients see what they did last time beside each set.</li></ul>
+    <h3>See what a client sees</h3><p>On their page, tap See their app. It opens their app just as they have it, with their colors, and you can look at every tab and open any workout. It is view only: nothing you tap is saved, and their messages are not marked as read. Tips about their own phone, such as adding the app to the home screen, are left out. Exit brings you back.</p>
+    <h3>Your notes</h3><p>The Overview tab has a place for private notes. Clients never see them and they are not sent to the AI. They show up again when you pick or build a program for that client.</p>
+    <h3>Weekly recap</h3><p>On Sunday clients get a summary of their week on their Today screen: workouts, new bests, weight and one thing to focus on. It stays until Wednesday or until they close it, and it is always on their Progress page. Weight and food are left out for clients who reported an eating disorder.</p>
+    <h3>Weight suggestions</h3><p>Above each exercise, clients see whether to add weight, stay or go lighter, and why. It comes from their logged reps, their RPE and the rep range you set, so it costs nothing. It adds weight only when every set reaches the top of the range, goes lighter after pain, missed reps or a long break, and holds in a recovery week. Clients who reported a health condition are never told to go heavier. If your note on an exercise gives a weight or a percent, the app says nothing there. To turn suggestions off for someone, choose Edit on their page.</p>
     <h3>Demo pictures</h3><p>Common exercise names get a drawing automatically. To choose one yourself, click Edit on the exercise and use Demo picture.</p>
     <h3>Supersets</h3><p>Edit an exercise and pick a superset letter. Exercises in the same workout with the same letter are shown together and done back to back. The builder uses them too. Choose how many under Build with AI.</p>
     <h3>RPE</h3><p>Clients rate each exercise from 5 to 10 by how hard the hardest set felt (10 means no reps left). You see it in the Program table.</p>
@@ -1563,13 +1591,62 @@ function againList() {
   return `<section class="stack"><div class="sec"><h2>Eat it again</h2><span class="small mute">One tap adds it</span></div><div class="list">${all.slice(0, 4).map(row).join('')}</div>${all.length > 4 ? `<details class="fold"><summary>More (${all.length - 4})</summary><div class="list">${all.slice(4).map((m, i) => row(m, i + 4)).join('')}</div></details>` : ''}</section>`;
 }
 
+/* ---------- The week in review ----------
+   Worked out on the phone from what the client logged. On Sunday it shows this week, and from Monday to Wednesday last week. */
+const RKEY = PKEY.replace('-p-', '-r-');
+function recapOf(w) {
+  const gs = groups(data.workouts), inn = d => !!d && d >= w.from && d <= w.to, units = settings.units, done = gs.filter(g => inn(g.done)).sort((a, b) => a.done < b.done ? -1 : 1), pl = plan();
+  const at = done[done.length - 1] || (w.last ? gs.filter(g => g.done && g.done < w.from).pop() : null) || pl.next, per = at ? gs.filter(g => g.week === at.week).length : 0;
+  const bests = lifts(data.workouts).flatMap(l => l.times.filter(t => t.best && inn(t.date)).map(t => ({ name: l.name, best: t.best, was: t.was })));
+  const weights = data.body.filter(b => b.weight > 0).sort((a, b) => a.date < b.date ? -1 : 1), now = weights.filter(b => inn(b.date)), z = now[now.length - 1], before = weights.filter(b => b.date < w.from && b.date >= addDay(w.from, -28)).pop() || (now.length > 1 ? now[0] : null);
+  const meals = data.meals.filter(m => inn(m.date)), days = [...new Set(meals.map(m => m.date))], real = days.filter(d => macroSum(d).calories > 0), mine = acts().filter(a => inn(a.date)), items = done.flatMap(g => g.items);
+  const o = { w, did: done.length, per, bests, food: days.length, acts: mine.length, mins: mine.reduce((t, a) => t + a.minutes, 0), lifted: items.filter(x => !noBest(x)).reduce((t, x) => t + volume(x.log), 0), units,
+    weight: profile.quiet || !z ? null : { at: z.weight, move: before ? Math.round((z.weight - before.weight) * 10) / 10 : null, since: before && before.date }, quiet: !!profile.quiet };
+  o.any = !!(o.did || o.acts || o.food || z); o.was = gs.some(g => g.done && g.done < w.from);
+  // One thing to work on, the most useful first.
+  const sore = items.find(x => saysPain(x.clientNote)), swapped = (profile.swaps || []).filter(s => s.why === 'hurts' && inn(s.on)).pop(), left = gs.filter(g => !g.done).length, planned = items.reduce((t, x) => t + x.sets, 0), sets = items.reduce((t, x) => t + realSets(x.log).length, 0), rated = items.filter(x => realSets(x.log).length);
+  const protein = real.length ? real.reduce((t, d) => t + macroSum(d).protein, 0) / real.length : 0, goal = data.goals.protein, more = w.last ? 'this week' : 'next week', nextWeek = pl.next ? gs.filter(g => g.week === pl.next.week && !g.done).length : 0;
+  const light = pl.next && pl.next.items.some(x => EASYWEEK.test(x.note || ''));
+  o.focus = sore || swapped ? ['Look after what hurts', `${sore ? sore.exercise : swapped.from} bothered you. Send your coach a message about it, and skip anything that hurts.`]
+    : !left ? ['Rest up for what comes next', 'You finished every workout in your program. Your coach will add more.']
+    : per && o.did < per / 2 ? ['Get your workouts in', `Pick your days for ${more} now, and put them in your calendar. Even a short workout counts.`]
+    : per && o.did < per ? [`Get all ${per} workouts in`, `You were ${plural(per - o.did, 'workout')} short. Decide now which day the extra one goes on.`.replace('the extra one goes', per - o.did > 1 ? 'the extra ones go' : 'the extra one goes')]
+    : planned && sets < planned * .8 ? ['Finish your sets', `You logged ${sets} of ${planned} sets. If you run short on time, start earlier or tell your coach, so the plan can fit.`]
+    : light ? ['Take the lighter week', `Your next workouts are meant to feel easy. That is how you come back stronger, so do not add to them.`]
+    : !o.quiet && goal && o.food < 4 ? ['Log your food more often', `You logged ${o.food ? plural(o.food, 'day') : 'no food'}. Aim for 5 days ${more}, so your targets can be checked.`]
+    : !o.quiet && goal && real.length >= 3 && protein < goal * .85 ? ['Eat more protein', `You averaged ${fmt(Math.round(protein))} g a day, and your target is ${fmt(goal)} g. Add a serving to one meal.`]
+    : rated.length && rated.filter(x => !x.rpe).length > rated.length / 2 ? ['Rate your effort', 'Tap an RPE number after each exercise. It is how the app knows when you are ready for more weight.']
+    : !o.quiet && !z ? ['Weigh in once', 'Once or twice a week is enough to see where you are heading.']
+    : ['Do it again', o.bests.length ? 'You trained, and you are getting stronger. Keep the same routine.' : 'You did everything planned. Keep the same routine, and try for one more rep here and there.'];
+  return o;
+}
+/** Which week to show on Today, if any. */
+function recapNow() {
+  const d = (asDate(today()).getDay() + 6) % 7; if (d > 2 && d < 6) return null;
+  const which = d === 6 ? 'this' : 'last', w = weekRange(which); let hid = ''; if (!peek) try { hid = localStorage.getItem(RKEY) || ''; } catch (e) {}
+  if (hid === w.from) return null;
+  const o = recapOf(w); return o.any || o.was ? { which, o } : null;
+}
+const recapSay = o => [o.per ? (o.did > o.per ? plural(o.did, 'workout') : `${o.did} of ${plural(o.per, 'workout')}`) : o.did ? plural(o.did, 'workout') : '', o.bests.length ? `${o.bests.length} new ${o.bests.length === 1 ? 'best' : 'bests'}` : '', o.acts ? actCount(o.acts) : ''].filter(Boolean).join(', ');
+function recapCard() { const r = recapNow(); return r ? `<section class="card install"><span class="grow"><b>${r.which === 'this' ? 'Your week in review' : 'How last week went'}</b><p class="small mute">${esc(recapSay(r.o) || 'A fresh week starts now')}</p></span><button class="btn slim main" data-a="recap" data-v="${r.which}">See it</button><button class="icon" data-a="recapHide" data-v="${r.o.w.from}" aria-label="Hide this">${icon('x')}</button></section>` : ''; }
+function recapRow() { const o = recapOf(weekRange('this')); return o.any || o.was ? `<button class="card recap" data-a="recap" data-v="this">${o.per ? ring(52, 6, o.did, o.per, `<b class="num" style="font-size:14px">${o.did}/${o.per}</b>`) : ''}<span class="grow"><b>Your week</b><br><span class="small mute">${esc(recapSay(o) || 'Nothing logged yet')}</span></span>${icon('go')}</button>` : ''; }
+function recapBody(which) {
+  const w = weekRange(which), o = recapOf(w), day = d => asDate(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), tile = (n, t) => `<div><b class="num">${n}</b>${t}</div>`, open = !w.last && w.left > 1, wt = o.weight;
+  const tiles = [tile(`${o.did}${o.per > 0 && o.did <= o.per ? `<small>of ${o.per}</small>` : ''}`, o.per === 1 || (!o.per && o.did === 1) ? 'workout' : 'workouts'), o.lifted ? tile(`${fmt(Math.round(o.lifted))}<small>${o.units}</small>`, 'lifted in all') : '', wt ? tile(`${fmt(wt.at)}<small>${o.units}</small>`, wt.move === null ? 'weight' : wt.move ? `${wt.move > 0 ? 'up' : 'down'} ${fmt(Math.abs(wt.move))} since ${day(wt.since)}` : `same as ${day(wt.since)}`) : '', !o.quiet && (o.food || data.goals.calories) ? tile(`${o.food}<small>of ${w.last ? 7 : 8 - w.left}</small>`, 'days of food logged') : '', o.acts ? tile(`${o.mins}<small>min</small>`, actCount(o.acts) + ' on your own') : ''].join('');
+  return `<div class="stack"><div class="sub two">${[['last', 'Last week'], ['this', 'This week']].map(t => `<button data-a="recap" data-v="${t[0]}" aria-current="${t[0] === which}">${t[1]}</button>`).join('')}</div><p class="mute small">${day(w.from)} to ${day(w.to)}${open ? '. It is not over yet.' : ''}</p>
+    <div class="rgrid">${tiles}</div>${open ? '' : `<div class="focus"><p class="eyebrow">One thing to focus on</p><h3>${esc(o.focus[0])}</h3><p>${esc(o.focus[1])}</p></div>`}
+    ${o.bests.length ? `<div class="stack" style="gap:8px"><h3>New bests</h3>${o.bests.slice(0, 4).map(b => `<p class="newbest" style="margin:0">${icon('cup')}<span><b>${esc(b.name)}: ${esc(setText(b.best))}</b><span>Up from ${esc(setText(b.was))}</span></span></p>`).join('')}${o.bests.length > 4 ? `<p class="small mute">and ${o.bests.length - 4} more, on your Progress page</p>` : ''}</div>` : ''}
+    <button class="btn main wide" data-a="recapDone" data-v="${w.from}">Done</button></div>`;
+}
+
 const VIEWS = {
   home() {
     const pl = plan(), n = pl.next, did = pl.today[pl.today.length - 1], rest = did && !(n && begun(n)), todo = todoList(), left = todo.filter(x => !x.done).length, sets = n ? n.items.reduce((t, x) => t + x.sets, 0) : 0;
     return header(brand(), refresh + `<button class="icon ${msgs.some(m => m.from !== 'client' && !m.read) ? 'dot' : ''}" data-a="chat" aria-label="Ask your coach">${icon('chat')}</button>` + helpButton) + `<div class="stack big">
       <div class="hello"><div class="grow"><p class="eyebrow">${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</p><h1>Hi ${esc(client.name.split(' ')[0])}</h1><p class="mute" style="margin-top:6px">${left ? plural(left, 'thing') + ' left to do today' : 'Everything is done for today'}</p></div>
         ${ring(68, 8, todo.length - left, todo.length, `<b class="num" style="font-size:17px">${todo.length - left}/${todo.length}</b>`)}</div>
-      ${installed() ? '' : `<section class="card install"><span class="grow"><b>Add this to your home screen</b><p class="small mute">Open your program like an app, in one tap.</p></span><button class="btn slim main" data-a="install">Show me how</button><button class="icon" data-a="installDone" aria-label="Hide this tip">${icon('x')}</button></section>`}
+      ${recapCard()}
+      ${installed() || peek ? '' : `<section class="card install"><span class="grow"><b>Add this to your home screen</b><p class="small mute">Open your program like an app, in one tap.</p></span><button class="btn slim main" data-a="install">Show me how</button><button class="icon" data-a="installDone" aria-label="Hide this tip">${icon('x')}</button></section>`}
       ${newMessage()}
       ${profile.done || !asks('nutrition') ? '' : intakeCard}
       ${weekStrip()}
@@ -1623,7 +1700,7 @@ const VIEWS = {
   body() {
     const now = data.body.find(b => b.date === today()) || {}, last = data.body.filter(b => b.date !== today()).pop() || {};
     const strong = S.prog !== 'body', seg = `<div class="sub two">${[['strength', 'Strength'], ['body', 'Body']].map(o => `<button data-a="prog" data-v="${o[0]}" aria-current="${strong === (o[0] === 'strength')}">${o[1]}</button>`).join('')}</div>`;
-    if (strong) return header('<h1>Progress</h1>', refresh) + `<div class="stack big">${seg}${strengthView(data.workouts, true)}</div>`;
+    if (strong) return header('<h1>Progress</h1>', refresh) + `<div class="stack big">${seg}${recapRow()}${strengthView(data.workouts, true)}</div>`;
     return header('<h1>Progress</h1>', refresh) + `<div class="stack big">${seg}${bodyProgress(data.body)}
       <form class="card fields" data-f="body"><div class="full"><h2>Today</h2><p class="small mute">Fill in whatever you measured. Gray numbers are from last time.</p></div>
       ${MEASURES.map(([k, l]) => `<label>${l}${unit(k)}<input name="${k}" inputmode="decimal" value="${now[k] ?? ''}" placeholder="${last[k] ?? ''}"></label>`).join('')}
@@ -1654,12 +1731,12 @@ function workout(gs, g) {
     ${list.map((b, bi) => { const card = (x, at) => {
       const i = data.workouts.indexOf(x), prev = lastTime(gs, g, x.exercise), timed = TIMED.test(x.reps);
       if (!x.draft) { const l = parseLog(x.log); x.draft = Array.from({ length: Math.max(x.sets, l.length) }, (_, n) => l[n] || { w: '', r: '' }); }
-      x.prev = prev ? parseLog(prev.log) : []; x.timed = timed; x.old = setsBefore(gs, g, x);
+      x.prev = prev ? parseLog(prev.log) : []; x.timed = timed; x.old = setsBefore(gs, g, x); x.aim = aimFor(gs, g, x);
       const line = bestLine(x), sw = swapHere(x);
       const pair = b.items.length > 1, then = pair && b.items[at + 1];
       const open = folds.has(x.row), n = doneIn(x), after = at === b.items.length - 1 && list[bi + 1];
       return `<section class="card ex ${open ? 'open' : ''} ${n >= x.sets ? 'full' : ''}" data-x="${i}"><h2 class="exh"><button class="exhead" data-a="fold" aria-expanded="${open}"><span class="idx"><b>${++num}</b>${icon('check')}</span><span class="grow"><span class="exname">${esc(x.exercise)}</span><span class="exsum">${x.sets}${x.reps ? ` × ${esc(x.reps)}` : ' sets'}, <span class="excount">${n} of ${x.draft.length} done</span><span class="foldvol">${volText(x) && ', ' + volText(x)}</span></span></span>${icon('down')}</button></h2>
-        <div class="exbody" ${open ? '' : 'inert'}><div>${demoButton(x.exercise, 'demo')}${sw ? `<p class="swapped">Swapped from ${esc(sw.from)}.${n || g.done ? '' : ` <button data-a="unswapMine" data-v="${esc(sw.id)}">Swap back</button>`}</p>` : ''}${x.note ? `<p class="excue">${esc(x.note)}</p>` : ''}
+        <div class="exbody" ${open ? '' : 'inert'}><div>${demoButton(x.exercise, 'demo')}${sw ? `<p class="swapped">Swapped from ${esc(sw.from)}.${n || g.done ? '' : ` <button data-a="unswapMine" data-v="${esc(sw.id)}">Swap back</button>`}</p>` : ''}${x.note ? `<p class="excue">${esc(x.note)}</p>` : ''}${aimBox(x.aim)}
         <div class="sets"><span></span><span class="h">Weight (${settings.units})</span><span class="h">${timed ? 'Time' : 'Reps'}</span><span class="h">Done</span>${x.draft.map((s, n) => setRow(x, s, n)).join('')}</div>
         <div class="tools"><button class="btn slim" data-a="addSet">Add set</button><button class="btn slim dropset" data-a="dropSet" ${x.draft.length > x.sets ? '' : 'hidden'}>Remove set</button>${then ? `<span class="then">Then straight to ${esc(then.exercise)}</span>` : `<button class="btn slim" data-a="rest" data-v="${restSecs(x.rest) || 90}" aria-label="Start the rest timer">${icon('clock')}${x.rest ? 'Rest ' + esc(x.rest) : 'Rest timer'}</button>`}</div>
         <p class="newbest" role="status" ${line ? '' : 'hidden'}>${line}</p>
@@ -1675,10 +1752,78 @@ function cheer(won) { modal(won.length > 1 ? 'New personal bests' : 'New persona
 /* Swaps the client made */
 const WHY = [['busy', 'Machine is taken'], ['hurts', 'It hurts'], ['none', 'My gym does not have it'], ['other', 'Something else']];
 const swapHere = x => { for (const s of [...(profile.swaps || [])].reverse()) { const r = s.to.toLowerCase() === x.exercise.toLowerCase() && s.rows.find(r => r[0] === x.week && r[1] === x.day); if (r) return { id: s.id, from: r[2] }; } return null; };
+/* ---------- What to lift today ----------
+   Worked out on the phone from what was logged before: weight, reps, effort and the rep range. No AI. It moves one step
+   at a time, never goes up with a health condition, after pain or after an all-out set, and says nothing when the
+   coach's note already gives a weight. */
+/** The rep range in "8-12", "8 to 12" or "5 each side". Nothing for timed work, "AMRAP" or "10, 8, 6". */
+function repRange(t) {
+  if (TIMED.test(t) || /[,/×]|\dx/i.test(t)) return null;
+  const m = String(t || '').match(/^\s*(\d+)(?:\s*(?:-|–|to)\s*(\d+))?/); if (!m) return null;
+  const a = +m[1], b = +(m[2] || m[1]); return a && b && b <= 50 ? { lo: Math.min(a, b), hi: Math.max(a, b), one: a === b } : null;
+}
+const EASYWEEK = /recovery week|deload|(light|lighter|easy|easier) week/i;
+const saysPain = t => /\b(hurt|hurts|hurting|pain|painful|pinch|pinched|pinching|tweak|tweaked|sharp)\b/i.test(String(t || '').replace(/\b(no|not|without|zero|didn.?t|doesn.?t|never)\b[^.,;!]{0,14}\b(hurt|hurts|hurting|pain|painful|pinch\w*|tweak\w*|sharp)\b/gi, ''));
+/** { way: up, same, down or new, title, why, sets: what to put in gray for each set } or null. */
+function aimFor(gs, g, x) {
+  const t = repRange(x.reps); if (g.done || profile.suggest === 'off' || noBest(x) || !t) return null;
+  const u = settings.units, adds = /\badd\s+(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*\d+(?:\.\d+)?)?\s*(?:lb|lbs|kg|pounds)\b/i.exec(x.note || '');
+  if (/\d\s*(lb|lbs|kg|pounds|%|percent)(?![a-z])/i.test(String(x.note || '').replace(/\b(add|adding|up|increase)\b(?:[^.;]|\.\d)*/gi, ''))) return null; // the coach gave a weight
+  const step = adds && +adds[1] > 0 && +adds[1] <= 20 ? +adds[1] : u === 'kg' ? 2.5 : 5, k = x.exercise.toLowerCase();
+  const did = gs.map((o, i) => [o, i]).filter(p => p[0].done && p[0] !== g).sort((a, b) => a[0].done < b[0].done ? -1 : a[0].done > b[0].done ? 1 : a[1] - b[1])
+    .flatMap(([o]) => o.items.filter(y => y.exercise.toLowerCase() === k && !noBest(y) && realSets(y.log).length).map(y => ({ y, on: o.done, t: repRange(y.reps) || t, sets: realSets(y.log), easy: EASYWEEK.test(y.note || '') })));
+  if (!did.length) return { way: 'new', title: 'Find your starting weight', why: `Start light. Your last set should still leave you about 2 good reps short of failing${t.one ? '' : `, somewhere from ${t.lo} to ${t.hi} reps`}.` };
+  // Compare with a hard week, not a recovery week, and with the same rep range when it was done lately (heavy day, light day).
+  const hard = did.filter(p => !p.easy), pool = hard.length ? hard : did, last = did[did.length - 1], near = pool.filter(p => Math.abs(p.t.hi - t.hi) < 2 && Math.abs(p.t.lo - t.lo) < 3 && daysAgo(p.on) - daysAgo(last.on) <= 14).pop(), p = near || pool[pool.length - 1];
+  const top = Math.max(...p.sets.map(s => s.w)), work = p.sets.filter(s => s.w >= top * .8), min = Math.min(...work.map(s => s.r)), short = work.filter(s => s.r < p.t.lo).length, rpe = +p.y.rpe || 0, even = p.sets.every(s => s.w === top);
+  const gap = daysAgo(last.on), rest = EASYWEEK.test(x.note || ''), n = Math.max(x.sets, (x.draft || []).length);
+  const was = `${cap(nice(p.on))}: ${top ? (even ? `${fmt(top)} ${u} for ${p.sets.map(s => s.r).join(', ')}` : p.sets.map(s => `${fmt(s.w)}×${s.r}`).join(', ')) : p.sets.map(s => s.r).join(', ') + ' reps'}${rpe ? `, RPE ${rpe}` : ''}.`;
+  const fill = (w, r) => Array.from({ length: n }, (_, i) => { const s = p.sets[i] || p.sets[p.sets.length - 1]; return { w: w(s.w), r: r === undefined ? s.r : r }; });
+  const low = t.one ? t.hi : t.lo, out = (way, title, why, sets) => ({ way, title, why: `${why} ${was}`, sets });
+  const hurt = [last, p].some(q => saysPain(q.y.clientNote)) || (profile.swaps || []).some(s => s.why === 'hurts' && s.from.toLowerCase() === k && s.on >= p.on && daysAgo(s.on) < 60);
+  if (!top) { // bodyweight
+    if (hurt) return out('down', 'Take it easy on this one', 'It bothered you last time. Stop if it hurts, and tell your coach.', fill(w => w));
+    if (rest) return out('same', 'Keep it easy today', 'This is a recovery week.', fill(w => w));
+    if (profile.suggest === 'hold' || rpe >= 10 || gap > 21) return out('same', 'Same as last time', 'Keep every rep clean.', fill(w => w));
+    return min >= t.hi ? out('up', 'Try 1 more rep each set', 'You got every rep last time.', fill(w => w, undefined).map(s => ({ ...s, r: s.r + 1 }))) : out('same', `Work up to ${t.hi} reps`, 'Try for one more rep on a set or two.', fill(w => w));
+  }
+  const down = f => w => { if (!(w > step)) return w; const v = Math.floor(w * f / step + 1e-6) * step; return Math.max(step, v < w ? v : w - step); };
+  const same = (title, why) => out('same', title || (even ? `Stay at ${fmt(top)} ${u}` : 'Same weights as last time'), why, fill(w => w));
+  const lower = (f, why, r) => { const go = down(f); return go(top) === top ? same('', why) : out('down', even ? `Go lighter: ${fmt(go(top))} ${u}` : 'Go a little lighter on each set', why, fill(go, r)); };
+  if (hurt) return lower(.9, 'It bothered you last time. Stop if it hurts again, and tell your coach.', low);
+  if (gap > 21) return lower(gap > 60 ? .8 : .9, `It has been ${Math.round(gap / 7)} weeks, so ease back in.`, low);
+  if (rest) return rpe >= 10 || short ? lower(.9, 'This is a recovery week, so it should feel easy.', low) : same('', 'This is a recovery week, so it should feel easy.');
+  if (Math.abs(p.t.hi - t.hi) >= 2) { // the program moved to fewer or more reps
+    const left = /(\d)(?:\s*(?:or|to|-)\s*(\d))?\s*(?:reps?\s*)?(?:left\s*)?in reserve/i.exec(x.note || ''), keep = left ? +(left[2] || left[1]) : 2;
+    const can = Math.min(...work.map(s => s.w * (1 + (s.r + (rpe ? Math.min(4, 10 - rpe) : 1)) / 30))), want = Math.floor(can / (1 + (low + keep) / 30) / step + 1e-6) * step;
+    if (t.hi < p.t.hi) {
+      const most = Math.max(top + step, Math.floor(top * 1.1 / step) * step), w = Math.min(want, most);
+      return w > top && profile.suggest !== 'hold' && rpe < 10 ? out('up', `Go a little heavier: ${fmt(w)} ${u}`, 'Fewer reps now, so you can lift more.', fill(() => w, low)) : same('', profile.suggest === 'hold' ? 'Fewer reps now, at the same weight.' : 'Fewer reps now. Start here, and add weight if it feels easy.');
+    }
+    const w = Math.max(want, Math.ceil(top * .75 / step) * step);
+    return w < top ? out('down', `Go lighter: ${fmt(w)} ${u}`, 'More reps now, so use less weight.', fill(() => w, low)) : same('', 'More reps now, at the same weight.');
+  }
+  if (short && rpe !== 0 && rpe < 8) return same('', `It felt manageable, so go for at least ${low} reps on every set.`);
+  if (short > work.length / 2 || (short && rpe >= 10)) return lower(.93, `You came up short of ${p.t.lo} reps. Get them all here, then build back up.`, low);
+  if (p.sets.length < p.y.sets) return same('', `Get all ${x.sets} sets at this weight before you add more.`);
+  if (min >= t.hi) {
+    if (profile.suggest === 'hold') return same('', 'You got every rep. Ask your coach before you add weight.');
+    if (rpe >= 10) return same('', 'You got every rep, but it took everything. Make it feel easier before you add weight.');
+    if (rpe >= 9 && t.one) return same('', 'You got every rep, but only just. Do it once more, then add weight.');
+    // With light weights one step is a big jump, so more reps come first.
+    const big = Math.min(t.hi + 4, Math.ceil(30 * ((top + step) / top * (1 + (t.one ? Math.max(1, t.hi - 2) : t.lo) / 30) - 1)));
+    if (step / top > .1 && min + (rpe ? Math.max(0, 8 - rpe) : 0) < big) return out('same', `Stay at ${fmt(top)} ${u}, try for ${Math.min(big, min + 2)} reps`, `The next weight up is a big jump. Get ${big} reps on every set first.`, fill(w => w));
+    const up = rpe && rpe <= 6 && 2 * step / top <= .08 ? 2 * step : step;
+    return out('up', even ? `Try ${fmt(up)} ${u} more: ${fmt(top + up)} ${u}` : `Try ${fmt(up)} ${u} more on each set`, `You got every rep${rpe && rpe <= 7 ? ' with some to spare' : ''}.`, fill(w => w ? w + up : w, low));
+  }
+  if (rpe >= 10) return same('', 'That was all you had last time. Stay here until it feels easier.');
+  return same('', `Try for one more rep on a set or two. Once every set reaches ${t.hi}, ${profile.suggest === 'hold' ? 'ask your coach about adding weight' : 'add weight'}.`);
+}
+const aimBox = a => a ? `<p class="aim ${a.way}">${icon({ up: 'rise', down: 'fall', same: 'level', new: 'level' }[a.way])}<span><b>${esc(a.title)}</b><span>${esc(a.why)}</span></span></p>` : '';
 function hint(x, n) {
-  const before = x.draft.slice(0, n).filter(s => s.r !== '').pop(), p = x.prev[n] || x.prev.filter(Boolean).pop();
-  // Follow last time's weights set by set, unless today's weight has changed.
-  const same = !before || (p && x.prev[n - 1] && x.prev[n - 1].w === before.w);
+  const from = x.aim && x.aim.sets || x.prev, before = x.draft.slice(0, n).filter(s => s.r !== '').pop(), p = from[n] || from.filter(Boolean).pop();
+  // Follow the suggested weights set by set, unless today's weight has changed.
+  const same = !before || (p && from[n - 1] && from[n - 1].w === before.w);
   return { w: same ? (p ? p.w : '') : before.w, r: p ? p.r : (x.reps.match(/\d+/) || [''])[0] };
 }
 /** What was lifted in one exercise. Bodyweight and timed sets have none. */
@@ -1836,7 +1981,7 @@ function adminClient() {
   const early = !d && S.sub === 'review' ? 'program' : S.sub;
   const tabs = [['overview', 'Overview'], ...(d && draftReady() ? [['review', 'Review draft']] : []), ['program', 'Program'], ['messages', 'Messages' + (c.unread ? ` (${c.unread})` : '')], ['macros', 'Macros'], ['body', 'Progress']];
   return header(`<button class="icon" data-a="home" aria-label="All clients">${icon('back')}</button>`, refresh) + `<div class="stack big">
-    <div class="row between wrap"><div style="flex:1 1 200px;min-width:0"><h1 style="overflow-wrap:anywhere">${esc(c.name)}</h1><p class="mute">${esc(c.goal || 'No goal set')}${c.status === 'Active' ? '' : ' (archived)'}</p></div><div class="row wrap"><button class="btn slim" data-a="editClient">Edit</button></div></div>
+    <div class="row between wrap"><div style="flex:1 1 200px;min-width:0"><h1 style="overflow-wrap:anywhere">${esc(c.name)}</h1><p class="mute">${esc(c.goal || 'No goal set')}${c.status === 'Active' ? '' : ' (archived)'}</p></div><div class="row wrap"><button class="btn slim" data-a="peek">See their app</button><button class="btn slim" data-a="editClient">Edit</button></div></div>
     <div class="sub">${tabs.map(t => `<button data-a="sub" data-v="${t[0]}" aria-current="${early === t[0]}">${t[1]}</button>`).join('')}</div>
     ${d ? ADMIN[S.sub](c, d) : waiting(`Loading ${c.name}`)}</div>`;
 }
@@ -2078,7 +2223,7 @@ function planScreen() {
   const p = S.saved, live = clients.filter(c => c.status === 'Active'), c = clients.find(c => c.id === (S.client || p.to)), gs = groups(p.rows), weeks = weeksOf(p.rows), first = c && esc(firstName(c));
   if (!weeks.includes(p.week)) p.week = weeks[0];
   const now = gs.filter(g => g.week === p.week), at = weeks.indexOf(p.week), t = c && c.profile && c.profile.training;
-  const care = t ? [t.pain && t.pain.length ? 'Problem areas: ' + t.pain.join(', ') : '', t.painNote, t.avoid ? 'Wants to avoid: ' + t.avoid : '', t.equipment && t.equipment.length ? 'Has: ' + t.equipment.join(', ') : ''].filter(Boolean) : [];
+  const care = t ? [t.pain && t.pain.length ? 'Problem areas: ' + t.pain.join(', ') : '', t.painNote, t.avoid ? 'Wants to avoid: ' + t.avoid : '', t.equipment && t.equipment.length ? 'Has: ' + t.equipment.join(', ') : ''].filter(Boolean) : []; if (c && c.profile && c.profile.notes) care.push('Your notes: ' + c.profile.notes);
   const left = c && c.summary && c.summary.total ? c.summary.total - c.summary.done : 0, move = x => { const i = p.rows.indexOf(x); return `<div class="move">${demoButton(x.exercise, 'thumb') || `<span class="thumb nopic">${icon('train')}</span>`}<b>${esc(x.exercise)}</b><p class="dose">${esc(dose(x))}${x.rest ? `<span class="mute">, rest ${esc(x.rest)}</span>` : ''}</p>${x.note ? `<p class="small mute">${esc(x.note)}</p>` : ''}<button class="swap" data-a="planEdit" data-v="${i}" aria-label="Change ${esc(x.exercise)}">Edit</button></div>`; };
   return header(`<button class="icon" data-a="planBack" aria-label="Back">${icon('back')}</button>`) + `<div class="stack big"><div><h1 style="overflow-wrap:anywhere">${esc(p.name)}</h1><p class="mute" style="margin-top:6px">${plural(Math.round(gs.length / weeks.length), 'day')} a week, ${plural(weeks.length, 'week')}. ${esc(p.about || '')}</p></div>
     <form class="card stack" data-f="usePlan"><h2>${S.client ? `Give it to ${first}` : 'Give it to a client'}</h2>
@@ -2119,7 +2264,8 @@ const ADMIN = {
   },
   overview(c, d) {
     const notes = d.workouts.filter(x => x.clientNote).reverse().slice(0, 8), own = [...(d.activities || [])].reverse().slice(0, 10);
-    return (draftReady() ? requestCard(detail.request) : '') + `<section class="card stack"><h2>Client link</h2><p class="mute">${c.link.startsWith('http') ? `Send this to your client. ${settings.pin === false ? 'It opens with no PIN, so it should only go to them.' : c.hasPin ? 'They have set a PIN.' : 'They are asked to create a PIN the first time they open it.'} The invite is a ready-to-send text or email. Its link opens a welcome page that shows them how to add the app to their phone and what to do first.` : 'The app’s address is not set up yet.'}</p>${c.pinLocked ? '<p><b>Their PIN is locked</b> after 10 wrong tries in a row. Reset it so they can choose a new one.</p>' : ''}
+    const typed = S.typed && S.typed.id === c.id ? S.typed.text : (c.profile || {}).notes || '';
+    return (draftReady() ? requestCard(detail.request) : '') + `<form class="card stack" data-f="notes"><div class="sec"><h2>Your notes</h2><span class="small mute row" style="gap:6px">${icon('lock')}Only you can see these</span></div><textarea name="notes" id="notes" maxlength="4000" aria-label="Your private notes" placeholder="Bad left knee, hates lunges, wedding in June">${esc(typed)}</textarea><div><button class="btn ${S.typed && S.typed.id === c.id ? 'main' : ''}">Save notes</button></div></form><section class="card stack"><h2>Client link</h2><p class="mute">${c.link.startsWith('http') ? `Send this to your client. ${settings.pin === false ? 'It opens with no PIN, so it should only go to them.' : c.hasPin ? 'They have set a PIN.' : 'They are asked to create a PIN the first time they open it.'} The invite is a ready-to-send text or email. Its link opens a welcome page that shows them how to add the app to their phone and what to do first.` : 'The app’s address is not set up yet.'}</p>${c.pinLocked ? '<p><b>Their PIN is locked</b> after 10 wrong tries in a row. Reset it so they can choose a new one.</p>' : ''}
       <div class="row wrap"><button class="btn main" data-a="invite">Copy invite</button><button class="btn" data-a="newLink">Make a new link</button>${c.hasPin ? '<button class="btn" data-a="resetPin">Reset PIN</button>' : ''}</div></section>
       <section class="stack"><h2>To-dos</h2><form class="row wrap" data-f="todo"><input name="task" class="grow" style="min-width:200px" maxlength="200" placeholder="Send a squat video" aria-label="To-do" required><input name="due" type="date" style="width:160px" aria-label="Due date"><button class="btn main">Add</button></form>
       ${d.todos.length ? `<div class="list">${[...d.todos].sort((a, b) => !!a.done - !!b.done).map(t => `<div class="${t.done ? 'on' : ''}"><span class="tick">${icon('check')}</span><span class="grow label">${esc(t.task)}</span>${t.done ? `<span class="small mute">Done ${nice(t.done)}</span>` : due(t.due)}<button class="icon" data-a="deleteTodo" data-v="${t.id}" aria-label="Delete to-do">${icon('x')}</button></div>`).join('')}</div>` : '<p class="mute">Workouts, macros and weekly measurements show up for clients automatically. Add anything extra here.</p>'}</section>
@@ -2160,7 +2306,7 @@ function ask(title, text, label, job) { confirmed = job; modal(title, `<p style=
 const AUTO = [['program', 'Program and target updates', 'When you add a program or change their macros'], ['miss', 'Missed workouts and food', 'The morning after, in one message if both were missed'], ['remind', 'Check-ins and questions', 'When a check-in is due or questions are unanswered'], ['week', 'Week finished', 'When every workout in a week is done']];
 function clientForm(c, lead) {
   modal(c ? 'Edit client' : 'Add client', `<form class="stack" data-f="client">${lead ? `<input type="hidden" name="ref" value="${esc(lead.id)}">${lead.contact.includes('@') ? '' : `<p class="note small">Their number is ${esc(lead.contact)}. Write it down to text them their link.</p>`}` : ''}<label>Name<input name="name" maxlength="80" required value="${esc((c || lead || {}).name)}"></label><label>Goal (your client can see this)<input name="goal" maxlength="200" placeholder="Build muscle, 4 days a week" value="${esc(((c || lead || {}).goal || '').slice(0, 200))}"></label>
-    <label>Client's email (optional)<input name="email" type="email" maxlength="120" value="${esc(c ? c.email : lead && lead.contact.includes('@') ? lead.contact : '')}"></label><p class="small mute">Your replies and automatic messages are emailed here. Without it they only show in the app. Ask them to check spam for the first one and mark it Not spam.</p>${c ? `<label>Status<select name="active"><option value="1">Active</option><option value="" ${c.status === 'Active' ? '' : 'selected'}>Archived (link stops working)</option></select></label>` : ''}<div class="optset"><p>Ask this client to fill in</p><label class="check"><input type="checkbox" name="askNutrition" ${c && c.profile && c.profile.ask && c.profile.ask.nutrition === false ? '' : 'checked'}><span><b>Nutrition questions</b><br><span class="small mute">Sets their starting macros</span></span></label><label class="check"><input type="checkbox" name="askTraining" ${c && c.profile && c.profile.ask && c.profile.ask.training === false ? '' : 'checked'}><span><b>Training questions</b><br><span class="small mute">Equipment, schedule, pain and focus areas</span></span></label><p class="small mute" style="font-weight:400">Turn these off for someone you already know well. You can still fill in either one yourself.</p></div><label class="check"><input type="checkbox" name="auto" ${c && c.profile && c.profile.auto && c.profile.auto.off ? '' : 'checked'}><span><b>Automatic messages</b><br><span class="small mute">Program updates, reminders and missed days</span></span></label><button class="btn main">${c ? 'Save' : 'Add client'}</button></form>`);
+    <label>Client's email (optional)<input name="email" type="email" maxlength="120" value="${esc(c ? c.email : lead && lead.contact.includes('@') ? lead.contact : '')}"></label><p class="small mute">Your replies and automatic messages are emailed here. Without it they only show in the app. Ask them to check spam for the first one and mark it Not spam.</p>${c ? `<label>Status<select name="active"><option value="1">Active</option><option value="" ${c.status === 'Active' ? '' : 'selected'}>Archived (link stops working)</option></select></label>` : ''}<div class="optset"><p>Ask this client to fill in</p><label class="check"><input type="checkbox" name="askNutrition" ${c && c.profile && c.profile.ask && c.profile.ask.nutrition === false ? '' : 'checked'}><span><b>Nutrition questions</b><br><span class="small mute">Sets their starting macros</span></span></label><label class="check"><input type="checkbox" name="askTraining" ${c && c.profile && c.profile.ask && c.profile.ask.training === false ? '' : 'checked'}><span><b>Training questions</b><br><span class="small mute">Equipment, schedule, pain and focus areas</span></span></label><p class="small mute" style="font-weight:400">Turn these off for someone you already know well. You can still fill in either one yourself.</p></div><label class="check"><input type="checkbox" name="auto" ${c && c.profile && c.profile.auto && c.profile.auto.off ? '' : 'checked'}><span><b>Automatic messages</b><br><span class="small mute">Program updates, reminders and missed days</span></span></label><label class="check"><input type="checkbox" name="suggest" ${c && c.profile && c.profile.suggest === false ? '' : 'checked'}><span><b>Weight suggestions</b><br><span class="small mute">Tells them when to add weight, stay or go lighter</span></span></label><button class="btn main">${c ? 'Save' : 'Add client'}</button></form>`);
 }
 function exerciseForm(x) {
   const last = groups(detail.data.workouts).pop() || { week: 1, day: 'Day 1' }, v = x || { week: last.week, day: last.day, sets: 3 };
@@ -2174,7 +2320,8 @@ function exerciseForm(x) {
     <p class="full small mute">Used for this exercise name in every client's program. Leave it empty to pick automatically.</p><button class="btn main full">Save</button>${x ? '<button type="button" class="btn full" data-a="deleteExercise">Delete exercise</button>' : ''}</form>`);
 }
 function buildForm() {
-  modal('Build with AI', `<form class="stack" data-f="import"><label>1. Describe the program<textarea id="desc" placeholder="12 weeks, upper/lower split, cardio at the end of each workout"></textarea></label>
+  const own = (current().profile || {}).notes;
+  modal('Build with AI', `<form class="stack" data-f="import">${own ? `<div class="note small"><b>Your notes</b><p style="white-space:pre-wrap">${esc(own)}</p><p class="mute">Not sent to the AI. Add what matters to your description.</p></div>` : ''}<label>1. Describe the program<textarea id="desc" placeholder="12 weeks, upper/lower split, cardio at the end of each workout"></textarea></label>
     <p class="small mute">${(current().profile || {}).training ? 'The prompt also includes this client\u2019s training details: equipment, schedule, problem areas and focus.' : 'This client has not filled in their training details yet, so put equipment and any problem areas in your description.'}</p>
     <div class="fields"><label class="full">Progression<select id="prog">${PROGRESS.map(p => `<option value="${p[0]}">${p[1]}</option>`).join('')}</select></label><label class="full">Supersets<select id="supers">${SUPERS.map(p => `<option value="${p[0]}">${p[1]}</option>`).join('')}</select></label></div>
     <label>Your standing rules, added to every prompt<textarea id="rules" style="min-height:70px">${esc(myRules())}</textarea></label>
@@ -2457,10 +2604,10 @@ const adminSend = (btn, action, payload, msg) => send(btn, action, { clientId: S
 
 const ACTIONS = {
   tab(b, v) { S.tab = v; S.open = null; S.day = today(); render(true); },
-  refresh: async b => { if (client) { if (!await flush()) return toast('Some sets are not saved yet. Check your signal.'); return send(b, 'init', {}, 'Up to date'); } await send(b, 'init', {}); if (S.client) await send(null, 'client', { clientId: S.client }); toast('Up to date'); },
+  refresh: async b => { if (peek) { if (await peekAt(b, peek.id)) toast('Up to date'); return; } if (client) { if (!await flush()) return toast('Some sets are not saved yet. Check your signal.'); return send(b, 'init', {}, 'Up to date'); } await send(b, 'init', {}); if (S.client) await send(null, 'client', { clientId: S.client }); toast('Up to date'); },
   openWorkout(b, v) {
     const pl = plan(), g = pl.gs.find(g => g.key === v), go = () => { S.tab = 'train'; S.open = v; render(true); return true; };
-    if (!client || !g || g.done || begun(g)) return go(); // looking back at one, or carrying on with one
+    if (!client || peek || !g || g.done || begun(g)) return go(); // looking back at one, or carrying on with one
     const day = 864e5, mid = pl.gs.find(o => !o.done && o.key !== v && begun(o) && starts[o.key] && Date.now() - starts[o.key] < day / 2);
     if (pl.today.length) return ask('Second workout today?', `You already finished <b>${esc(pl.today[0].day)}</b> today. Recovery is part of the program, so one workout a day is the plan unless your coach said otherwise.`, 'Open it anyway', go);
     if (mid) return ask('Finish the other one first?', `<b>${esc(mid.day)}</b> is started but not finished. Finish it, or carry on to this one.`, 'Open this one', go);
@@ -2492,7 +2639,7 @@ const ACTIONS = {
     if (!next) return; const y = next.getBoundingClientRect().top; root.style.overflowAnchor = 'none';
     exs(box).forEach(e => { e.classList.add('snap'); setFold(e, false); }); scrollBy(0, next.getBoundingClientRect().top - y);
     exs(next).forEach(e => { e.classList.add('snap'); setFold(e, true); }); if (!calm()) build(exs(next).flatMap(e => [...e.querySelector('.exbody > div').children]), 0, 14, 1, 60);
-    next.querySelector('.exhead').focus({ preventScroll: true }); scrollBy({ top: next.getBoundingClientRect().top - 12 - (parseFloat(getComputedStyle(root).getPropertyValue('--st')) || 0), behavior: calm() ? 'auto' : 'smooth' });
+    next.querySelector('.exhead').focus({ preventScroll: true }); scrollBy({ top: next.getBoundingClientRect().top - 12 - (parseFloat(getComputedStyle(root).getPropertyValue('--st')) || 0) - (peek ? 60 : 0), behavior: calm() ? 'auto' : 'smooth' });
     setTimeout(() => { [...exs(box), ...exs(next)].forEach(e => e.classList.remove('snap')); root.style.overflowAnchor = ''; }, 500);
   },
   rest(b, v) { const [, x] = xOf(b), n = x.draft.findIndex(s => s.r === ''); startRest(+v, n < 0 ? 'Rest' : `Next: set ${n + 1}`); },
@@ -2530,6 +2677,11 @@ const ACTIONS = {
     const r = await busy(b, async () => { if (!await flush()) throw new Error('No connection. Your sets are kept on this phone. Try again in a moment.'); return call('finish', { week: +week, day: day.join('|'), undo, minutes }); });
     if (r) { if (!undo) { delete starts[S.open]; keepStarts(); } take(r); if (!undo) { S.open = null; S.tab = 'home'; } render(true); if (won.length) { cheer(won); return true; } if (!undo) toast('Workout finished. Nice work.'); }
   },
+  recap(b, v) { modal('Your week', recapBody(v)); },
+  recapHide(b, v) { if (!peek) try { localStorage.setItem(RKEY, v); } catch (e) {} render(); },
+  recapDone(b, v) { closeModal(); if ($('#app [data-a=recapHide]')) ACTIONS.recapHide(b, v); },
+  peek(b) { peekAt(b, S.client); },
+  peekEnd() { const y = peek ? peek.y : 0; unpeek(); render(); scrollTo(0, y); },
   lift(b, v) { liftPop(v, client ? data.workouts : detail.data.workouts); },
   prog(b, v) { S.prog = v; render('sub'); },
   measure() { S.prog = 'body'; ACTIONS.tab(null, 'body'); },
@@ -2677,6 +2829,33 @@ const ACTIONS = {
   close: closeModal,
   yes: async b => { if (await confirmed(b)) closeModal(); }
 };
+/* ---------- Seeing a client's app ----------
+   The page becomes the client's own app, drawn from the same data they get. Every way to change something is stopped
+   three times over: the tap, the save on this page, and the request to the server. */
+async function peekAt(b, id) {
+  const r = await busy(b, () => call('viewAs', { clientId: id })); if (!r || (!peek && S.client !== id)) return false;
+  const v = r.view;
+  if (!peek) {
+    peek = { id, y: scrollY, was: { S, settings, prefs, starts, pending, msgs, profile } };
+    S = { tab: 'home', open: null, day: today(), measure: 'weight', sub: 'overview' }; starts = {}; pending = {}; stopRest(); $('#nav').innerHTML = '';
+    $('#peek').innerHTML = `<div>${icon('eye')}<p><b>${esc(v.client.name)}</b>This is what they see. View only.</p><button data-a="peekEnd">Exit</button></div>`; $('#peek').hidden = false; document.body.classList.add('peeking');
+  }
+  client = v.client; data = v.data; msgs = v.messages || []; profile = v.profile || {}; settings = v.settings; overrides = v.demos || overrides;
+  prefs = { mode: 'system', look: '', accent: '', text: 'std', tips: true, rest: true, ...profile.prefs };
+  look(true); render(true); return true;
+}
+/** Puts the coach's own page back. */
+function unpeek() {
+  if (!peek) return;
+  ({ S, settings, prefs, starts, pending, msgs, profile } = peek.was); peek = null; client = data = null;
+  stopRest(); if ($('#dlg').open) closeModal(); $('#nav').innerHTML = ''; $('#peek').hidden = true; document.body.classList.remove('peeking'); look(true);
+}
+const LOOKING = ['tab', 'refresh', 'openWorkout', 'closeWorkout', 'fold', 'nextEx', 'close', 'closeDialog', 'flipPlay', 'nextTip', 'allTips', 'prog', 'measure', 'lift', 'demo', 'shot', 'chat', 'help', 'formCheck', 'note', 'swapMine', 'activity', 'training', 'intake', 'checkIn', 'install', 'refer', 'recap', 'recapDone', 'peekEnd'];
+const stopIt = e => { e.preventDefault(); e.stopImmediatePropagation(); toast(LOOKED); };
+addEventListener('click', e => { if (!peek || !e.target.closest) return; const a = e.target.closest('[data-a]'); if (a ? !LOOKING.includes(a.dataset.a) : e.target.matches('input[type=file], a[href^="sms"]')) stopIt(e); }, true);
+addEventListener('submit', e => { if (peek) stopIt(e); }, true);
+addEventListener('beforeinput', e => { if (peek) stopIt(e); }, true);
+addEventListener('change', e => { if (peek && (e.target.dataset.k || e.target.type === 'file')) stopIt(e); }, true);
 /* In the forms with choices and a box to type in, the last one used is the one that counts. */
 document.addEventListener('input', e => {
   const t = e.target, f = t.form; if (!f || !['swap', 'activity', 'planEdit'].includes(f.dataset.f)) return;
@@ -2686,6 +2865,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-a]')
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'paste') { const p = parseProgram(t.value); $('#preview').textContent = `${plural(p.rows.length, 'exercise')} in ${plural(new Set(p.rows.map(r => r.week + r.day)).size, 'workout')} found.${p.bad.length ? ` ${plural(p.bad.length, 'line')} could not be read, starting with: ${p.bad[0].slice(0, 60)}` : ''}`; return; }
+  if (t.id === 'notes') { S.typed = { id: S.client, text: t.value }; t.form.querySelector('.btn').classList.add('main'); return; }
   if (t.id === 'cq') { S.cq = t.value.trim(); document.querySelectorAll('#crows .crow').forEach(e => { e.hidden = !e.dataset.name.includes(S.cq.toLowerCase()); }); return; }
   if (t.name === 'why') { const h = t.form.querySelector('[data-hurt]'); if (h) h.hidden = t.value !== 'hurts'; return; }
   if (t.id === 'foodq') return foodList();
@@ -2706,7 +2886,7 @@ document.addEventListener('change', e => { if (e.target.dataset.to !== undefined
 document.addEventListener('focusin', e => { const t = e.target; if (t.dataset.k === 'r') t.dataset.had = t.value; });
 // Reps typed with the weight left on its gray suggestion: that weight is what was lifted, so it is saved too, not 0.
 document.addEventListener('focusout', e => {
-  const t = e.target, to = e.relatedTarget; if (!t.dataset.k || !t.closest('[data-x]') || (to && to.dataset.k && to.dataset.s === t.dataset.s && to.closest('[data-x]') === t.closest('[data-x]'))) return;
+  const t = e.target, to = e.relatedTarget; if (peek || !data || !t.dataset.k || !t.closest('[data-x]') || (to && to.dataset.k && to.dataset.s === t.dataset.s && to.closest('[data-x]') === t.closest('[data-x]'))) return;
   const [card, x] = xOf(t), n = +t.dataset.s, s = x.draft[n]; if (!s || s.r === '' || s.w !== '') return;
   const h = hint(x, n); if (h.w === '') return; s.w = h.w; queue(x); redrawSets(card, x);
   card.querySelector(`[data-s="${n}"][data-k=w]`).value = s.w;
@@ -2748,6 +2928,7 @@ document.addEventListener('submit', async e => {
   }
   if (kind === 'body') { nums(MEASURES.map(m => m[0])); await send(b, 'saveBody', v, 'Measurements saved'); }
   if (kind === 'msg') await send(b, 'sendMessage', v, 'Sent to your coach');
+  if (kind === 'notes') { const id = S.client; if (await busy(b, async () => take(await call('saveNotes', { clientId: id, notes: v.notes })) || true)) { if (S.typed && S.typed.text === v.notes) S.typed = null; render(); toast('Notes saved'); } return; }
   if (kind === 'reply') await adminSend(b, 'reply', v, 'Reply sent');
   if (kind === 'todo') await adminSend(b, 'addTodo', v);
   if (kind === 'goals') { nums(['protein', 'carbs', 'fat', 'calories']); await adminSend(b, 'goals', v, 'Goal saved'); }
@@ -2810,7 +2991,7 @@ document.addEventListener('submit', async e => {
   if (kind === 'intake') { r = await send(b, 'intake', readProfile(v)); if (r) toast(profile.last && profile.last.action === 'START' ? 'Your targets are set' : 'Thanks. Your coach will set your targets.'); }
   if (kind === 'checkin') { if (await send(b, 'checkIn', { weight: number(v.weight), waist: number(v.waist), fat: number(v.fat), muscle: number(v.muscle), concern: toBool(v.concern) })) modal('Check-in done', `<div class="note">${planText(profile.last)}</div><button class="btn main wide" data-a="close" style="margin-top:14px">OK</button>`); return; }
   if (kind === 'profile') r = await adminSend(b, 'profile', { ...readProfile(v), paused: !!v.paused, concern: !!v.concern, recalc: !!v.recalc }, 'Profile saved');
-  if (kind === 'client') { if (S.client) r = await adminSend(b, 'updateClient', { ...v, active: !!v.active, askNutrition: !!v.askNutrition, askTraining: !!v.askTraining, auto: !!v.auto }); else { r = await send(b, 'addClient', { ...v, askNutrition: !!v.askNutrition, askTraining: !!v.askTraining, auto: !!v.auto }); if (r) ACTIONS.openClient(null, r.id); } }
+  if (kind === 'client') { if (S.client) r = await adminSend(b, 'updateClient', { ...v, active: !!v.active, askNutrition: !!v.askNutrition, askTraining: !!v.askTraining, auto: !!v.auto, suggest: !!v.suggest }); else { r = await send(b, 'addClient', { ...v, askNutrition: !!v.askNutrition, askTraining: !!v.askTraining, auto: !!v.auto, suggest: !!v.suggest }); if (r) ACTIONS.openClient(null, r.id); } }
   if (kind === 'exercise') {
     const was = detail.data.workouts.find(x => x.row === +f.dataset.row), k = nameKey(v.exercise), t = v.demo.trim().toLowerCase();
     const pick = !t ? '' : t === 'no picture' ? 'none' : (DEMOS.find(d => d[1].toLowerCase() === t) || [])[0];
