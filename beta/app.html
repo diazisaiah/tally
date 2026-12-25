@@ -337,7 +337,7 @@ body.resting #app { padding-bottom: calc(190px + var(--sb)); } body.resting:not(
 .sec .btn { align-self: center; }
 
 /* Reviewing a draft: one week at a time, nothing scrolls sideways, and the two answers stay in reach */
-.weekpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; } .weekpick button { min-height: 44px; border-radius: 11px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); font: 500 16px var(--head); font-variant-numeric: tabular-nums; }
+.weekpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; } .weekpick button { min-height: 44px; border-radius: 11px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); font: 500 16px var(--head); font-variant-numeric: tabular-nums; }
 .weekpick button[aria-current=true] { background: var(--igrad); color: var(--ion); box-shadow: 0 8px 18px -8px var(--glow); }
 .days { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; }
 .day { display: grid; gap: 4px; grid-template-columns: minmax(0, 1fr); } .day .super { gap: 0; margin: 8px 0; padding: 8px 0 0 12px; border-left: 3px solid var(--i1); } .day .superhead { padding: 0; }
@@ -519,7 +519,7 @@ body.reviewing #app { padding-bottom: calc(120px + var(--sb)); } body.reviewing 
 .newbest { display: flex; align-items: center; gap: 11px; margin-top: 12px; padding: 11px 13px; border-radius: 13px; background: color-mix(in srgb, var(--i1) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--i1) 38%, transparent); font-size: 14.5px; line-height: 1.35; } .newbest svg { flex: none; color: var(--mark); } .newbest b { font-weight: 600; } .newbest span span { display: block; color: var(--mute); }
 .quiet { flex-wrap: wrap; gap: 0 20px; } .swapped { margin-top: 10px; font-size: 14px; color: var(--mute); } .swapped button { min-height: 44px; padding: 0 6px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .spark { flex: none; width: 62px; height: 26px; overflow: visible; } .spark polyline { fill: none; stroke: var(--mark); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .spark circle { fill: var(--mark); }
-.list .thumb { width: 48px; height: 48px; flex: none; } .list .nopic { display: grid; place-items: center; background: var(--well); color: var(--mute); border-radius: 10px; } .bestrow > svg { flex: none; color: var(--mark); }
+.list .thumb { width: 48px; height: 48px; flex: none; } :is(.list, .move) .nopic { display: grid; place-items: center; background: var(--well); color: var(--mute); border-radius: 10px; } .bestrow > svg { flex: none; color: var(--mark); }
 .plus { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); }
 
 /* The dashboard: who needs you first, then the week, then everyone */
@@ -1328,7 +1328,7 @@ const HELP = {
     <h3>Nutrition targets and check-ins</h3><p>Answer a few questions once and your daily calories and macros are set. Every two weeks you get a short check-in: your weight, your waist if you measure it, and one question. Your targets are then reviewed, and you're told what changed and why.</p><p>It works best if you weigh in at least 3 mornings a week and log your food most days.</p>
     <h3>No signal?</h3><p>Keep logging. Your sets stay on your phone and save once you're back online.</p>`,
   admin: () => `<h3>Your dashboard</h3><ul><li><b>Needs you</b> lists clients with something waiting, the most pressing first. Tap one and it opens where you need to be.</li><li><b>This week</b> counts workouts since Monday. The number beside each client is what they did out of what is planned.</li><li><b>Weekly summary</b> sorts everyone into great job, slipping and in between, for last week or this week. Say great job and Check in write a message for you to change and send. Nothing goes out by itself.</li></ul>
-    <h3>Saved programs</h3><p>On a client's Program tab, Save this program keeps it to use again, without anything the client logged. Use a saved program gives it to someone else. You can also start from Saved programs on the dashboard.</p>
+    <h3>Ready-made and saved programs</h3><p>Six programs come with the app: beginner, fat loss, muscle, strength, dumbbells only and easy on the joints. Open Programs on the dashboard, or Ready-made programs on a client's Program tab. Tap Edit on any exercise to swap it or change sets, reps and rest, in every week at once. Add or remove exercises and whole days the same way, then give it to a client or save it as your own. None of this uses the AI. Save this program on a client's Program tab keeps theirs to use again, without anything the client logged.</p>
     <h3>Swaps clients make</h3><p>Clients can swap an exercise themselves when a machine is taken or something hurts. You get a message with the reason, and an email right away when it hurts. Swaps are listed on their Program tab, where you can put the exercise back.</p>
     <h3>Progress</h3><p>The Progress tab shows a client's new bests, every exercise with a chart, and their measurements.</p>
     <h3>Clients</h3><ul><li>Add client makes their page and a private link. Send the link from their Overview tab.</li><li>If a link gets shared by mistake, make a new one. To pause someone, choose Edit and set them to Archived.</li></ul>
@@ -1821,7 +1821,7 @@ function adminHome() {
       ${live.length ? `<section class="stack d-all"><div class="sec"><h2>Your clients</h2><span class="small mute">${plural(live.length, 'client')}</span></div>${live.length > 5 ? `<input type="search" id="cq" placeholder="Find a client" aria-label="Find a client" autocomplete="off" value="${esc(S.cq || '')}">` : ''}<div class="list" id="crows">${[...live].sort((a, b) => a.name.localeCompare(b.name)).map(c => clientRow(c, w)).join('')}</div></section>` : ''}</div>
       <div class="dcol">${live.length ? `<section class="card stack dweek d-week"><div class="sec"><h2>This week</h2><span class="small mute">Since Monday</span></div>${weekStats(live, w)}<button class="btn wide" data-a="week">${early ? 'See how last week went' : 'Open the weekly summary'}</button></section>` : ''}
       ${late.length ? `<section class="stack d-late"><h2>Latest</h2><div class="list">${late.map(o => `<button data-a="goClient" data-v="${o.c.id}" data-k="${/^Weighed/.test(o.text) ? 'body' : /^Finished/.test(o.text) ? 'program' : 'overview'}"><span class="grow"><b>${esc(o.c.name)}</b><br><span class="small mute">${esc(o.text)}</span></span><span class="small mute">${nice(o.date)}</span></button>`).join('')}</div></section>` : ''}
-      <section class="d-saved"><div class="list"><button data-a="savedPrograms">${icon('file')}<span class="grow"><b>Saved programs</b><br><span class="small mute">${savedList.length ? plural(savedList.length, 'program') + ' ready to give to a client' : 'Keep your best programs to use again'}</span></span>${icon('go')}</button></div></section>
+      <section class="d-saved"><div class="list"><button data-a="savedPrograms">${icon('file')}<span class="grow"><b>Programs</b><br><span class="small mute">${STARTERS.length} ready-made${savedList.length ? ` and ${savedList.length} of yours` : ''}, no AI needed</span></span>${icon('go')}</button></div></section>
       ${old.length ? `<details class="d-old"><summary>Archived (${old.length})</summary><div class="list">${old.map(c => clientRow(c, w)).join('')}</div></details>` : ''}</div></div>` : `<p class="card empty">Add your first client. You will get a private link to send them.</p>${old.length ? `<details><summary>Archived (${old.length})</summary><div class="list">${old.map(c => clientRow(c, w)).join('')}</div></details>` : ''}`}</div>`;
 }
 function clientRow(c, w) {
@@ -1906,19 +1906,205 @@ function swapCard(c) {
   const list = [...((c.profile && c.profile.swaps) || [])].reverse(), first = esc(firstName(c));
   return list.length ? `<section class="card stack"><h2>Swaps ${first} made</h2><div>${list.map(s => `<div class="savedday"><span><b>${esc(s.from)}</b> to <b>${esc(s.to)}</b>${s.why === 'hurts' ? ' <span class="tag warn">It hurts</span>' : ''}</span><span class="small mute">${esc([nice(s.on), s.why === 'hurts' ? '' : s.why === 'other' ? '' : (WHY.find(w => w[0] === s.why) || [])[1], s.rows.length > 1 ? plural(s.rows.length, 'workout') : `${s.rows[0][1]}, week ${s.rows[0][0]}`].filter(Boolean).join(', '))}</span>${s.note ? `<span>“${esc(s.note)}”</span>` : ''}<span><button class="btn slim" data-a="putBack" data-v="${esc(s.id)}">Put it back</button></span></div>`).join('')}</div></section>` : '';
 }
-/** One saved program, week by week, with the client it goes to. */
-function savedPop(to) {
-  const p = S.saved, live = clients.filter(c => c.status === 'Active'), c = clients.find(c => c.id === to), gs = groups(p.rows), weeks = [...new Set(gs.map(g => g.week))];
-  const t = c && c.profile && c.profile.training, care = t ? [t.pain && t.pain.length ? 'Problem areas: ' + t.pain.join(', ') : '', t.painNote, t.avoid ? 'Wants to avoid: ' + t.avoid : '', t.equipment && t.equipment.length ? 'Has: ' + t.equipment.join(', ') : ''].filter(Boolean) : [];
-  const has = c && c.summary && c.summary.total, left = has && c.summary.total - c.summary.done;
-  modal(esc(p.name), `<form class="stack" data-f="useSaved"><p class="mute">${draftSummary(p.rows)}.</p>
-    ${S.client ? `<input type="hidden" name="to" value="${esc(S.client)}">` : `<label>Give it to<select name="to" data-to><option value="">Choose a client</option>${live.map(x => `<option value="${esc(x.id)}" ${x.id === to ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>`}
-    ${care.length ? `<div class="flagnote small"><b>Check this suits ${esc(firstName(c))}</b><ul>${care.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-    ${left ? `<label>Their current program<select name="mode"><option value="append">Keep it, and add this after</option><option value="replace">Replace workouts not started yet</option></select></label>` : '<input type="hidden" name="mode" value="append">'}
-    <button class="btn main" ${c ? '' : 'disabled'}>${c ? 'Give it to ' + esc(firstName(c)) : 'Give this program'}</button>
-    <div>${weeks.map((w, i) => `<details class="fold" style="padding:10px 0" ${i ? '' : 'open'}><summary>Week ${w}</summary>${gs.filter(g => g.week === w).map(g => `<div class="savedday"><b>${esc(g.day)}</b>${g.items.map(x => `<span class="small">${esc(x.exercise)} <span class="mute">${esc(dose(x))}${x.ss ? ', superset ' + x.ss : ''}</span></span>`).join('')}</div>`).join('')}</details>`).join('')}</div>
-    <button type="button" class="btn" data-a="dropSaved">Delete this saved program</button></form>`);
+/* ---------- Ready-made programs ----------
+   Six programs that come with the app, so giving one out never uses the AI. One line per exercise:
+   name | sets | reps | rest | superset | note. "A>B" means A in weeks 1 to 4 and B in weeks 5 to 8.
+   Weeks 4 and 8 are lighter. The first form cue and the effort for the week are added by starterRows.
+   Nothing here is done on the floor, and every exercise has a picture: a test checks both. */
+const STARTERS = [
+  { id: 'r-start', name: 'Beginner full body', days: 3, about: 'New to the gym, or back after a long break. Mostly machines and dumbbells, two or three sets of each.', plan: `# Full Body A
+Leg Press|3|10-12>8-10|90 sec
+Machine Chest Press|3|10-12>8-10|90 sec
+Seated Cable Row|3|10-12>8-10|90 sec
+Seated Leg Curl|2|12-15>10-12|60 sec
+Dumbbell Lateral Raise|2|12-15|60 sec
+Pallof Press|2|10-12 each side|45 sec
+# Full Body B
+Goblet Squat|3|10-12>8-10|90 sec
+Lat Pulldown|3|10-12>8-10|90 sec
+Machine Shoulder Press>Seated Dumbbell Shoulder Press|3|10-12>8-10|90 sec
+Dumbbell Romanian Deadlift|3|10-12>8-10|90 sec
+Cable Curl>Dumbbell Curl|2|12-15>10-12|60 sec|A
+Rope Triceps Pushdown|2|12-15>10-12|60 sec|A
+# Full Body C
+Machine Hip Thrust|3|10-12>8-10|90 sec
+Dumbbell Bench Press|3|10-12>8-10|90 sec
+Chest-Supported Dumbbell Row|3|10-12>8-10|90 sec
+Leg Extension|2|12-15>10-12|60 sec
+Face Pull|2|12-15|60 sec
+Farmer Carry|2|30 sec>40 sec|60 sec` },
+  { id: 'r-lean', name: 'Fat loss full body', days: 3, about: 'Keeps muscle while they lose weight. Supersets keep the workout moving, with cardio at the end.', plan: `# Full Body A
+Goblet Squat|3|10-12>8-10|90 sec|A
+One-Arm Dumbbell Row|3|10-12 each side>8-10 each side|90 sec|A
+Dumbbell Bench Press|3|10-12>8-10|75 sec|B
+Dumbbell Romanian Deadlift|3|10-12>8-10|75 sec|B
+Dumbbell Lateral Raise|2|12-15|60 sec|C
+Dumbbell Hammer Curl|2|12-15>10-12|60 sec|C
+Incline Treadmill Walk|1|15 min>20 min|||Brisk, but you can still talk in short sentences.
+# Full Body B
+Leg Press|3|10-12>8-10|90 sec
+Lat Pulldown|3|10-12>8-10|90 sec
+Dumbbell Reverse Lunge|3|10 each side>8 each side|75 sec|A
+Seated Dumbbell Shoulder Press|3|10-12>8-10|75 sec|A
+Cable Curl|2|12-15>10-12|60 sec|B
+Rope Triceps Pushdown|2|12-15>10-12|60 sec|B
+Stationary Bike|1|12 min>15 min|||30 seconds hard, 60 seconds easy, and repeat.
+# Full Body C
+Trap Bar Deadlift|3|8-10>6-8|2 min
+Incline Dumbbell Press|3|10-12>8-10|90 sec|A
+Chest-Supported Dumbbell Row|3|10-12>8-10|90 sec|A
+Step-Up|3|10 each side>8 each side|75 sec
+Pallof Press>Cable Woodchop|2|12 each side|45 sec|B
+Face Pull|2|12-15|45 sec|B
+Rowing Machine|1|10 min>12 min|||Steady pace you can hold to the end.` },
+  { id: 'r-muscle', name: 'Upper and lower for muscle', days: 4, about: 'Build muscle with about 6 months of training behind them. Each muscle is trained twice a week.', plan: `# Upper 1
+Barbell Bench Press|4|8-10>6-8|2 min
+Seated Cable Row|4|8-10|2 min
+Incline Dumbbell Press|3|10-12>8-10|90 sec
+Lat Pulldown|3|10-12>8-10|90 sec
+Dumbbell Lateral Raise>Cable Lateral Raise|3|12-15|60 sec
+Cable Curl|3|10-12|60 sec|A
+Rope Triceps Pushdown|3|10-12|60 sec|A
+# Lower 1
+Barbell Back Squat|4|8-10>6-8|3 min
+Barbell Romanian Deadlift|3|8-10|2 min
+Leg Press|3|10-12|2 min
+Seated Leg Curl|3|10-12|75 sec
+Standing Calf Raise|3|12-15>10-12|60 sec
+Standing Cable Crunch|3|12-15>10-12|60 sec
+# Upper 2
+Seated Dumbbell Shoulder Press|3|8-10>6-8|2 min
+Neutral-Grip Lat Pulldown|4|8-10|2 min
+Machine Chest Press|3|10-12>8-10|90 sec
+Chest-Supported T-Bar Row|3|10-12>8-10|90 sec
+Reverse Pec Deck|3|12-15|60 sec
+Incline Dumbbell Curl>Dumbbell Hammer Curl|2|10-12|60 sec|A
+Dumbbell Overhead Triceps Extension|2|10-12|60 sec|A
+# Lower 2
+Machine Hip Thrust|4|8-12|2 min
+Hack Squat|3|10-12>8-10|2 min
+Dumbbell Bulgarian Split Squat|3|8-10 each side|90 sec
+Lying Leg Curl|3|10-12|75 sec
+Hip Abduction Machine|2|15-20|60 sec
+Seated Calf Raise|3|12-15|60 sec` },
+  { id: 'r-strong', name: 'Strength basics', days: 3, about: 'Get stronger on the big barbell lifts. For someone who already does them with good form.', plan: `# Squat Day
+Barbell Back Squat|4|5-6>4-5|3 min
+Barbell Bench Press|3|6-8|2 min
+Seated Cable Row|3|8-10|2 min
+Seated Leg Curl|3|10-12>8-10|75 sec
+Captain's Chair Knee Raise|3|8-12|60 sec
+# Deadlift Day
+Deadlift|3|5>4|3 min
+Overhead Press|4|5-6>4-5|2 min
+Lat Pulldown|3|8-10>6-8|2 min
+Dumbbell Bulgarian Split Squat|2|8-10 each side|90 sec
+Suitcase Carry|3|30 sec each side|60 sec
+# Bench Day
+Barbell Bench Press|4|5-6>4-5|3 min
+Barbell Romanian Deadlift|3|6-8|2 min
+Leg Press|3|8-10|2 min
+Chest-Supported T-Bar Row|3|8-10>6-8|2 min
+Pallof Press|3|10 each side|45 sec` },
+  { id: 'r-dumbbell', name: 'Dumbbells only', days: 3, about: 'For home or a small gym. All it needs is dumbbells and a bench that tilts up.', plan: `# Full Body A
+Goblet Squat|3|10-12>8-10|90 sec
+Dumbbell Bench Press|3|10-12>8-10|90 sec
+One-Arm Dumbbell Row|3|10-12 each side>8-10 each side|75 sec
+Dumbbell Romanian Deadlift|3|10-12>8-10|90 sec
+Dumbbell Lateral Raise|2|12-15|60 sec|A
+Dumbbell Hammer Curl|2|10-12|60 sec|A
+# Full Body B
+Dumbbell Reverse Lunge|3|10 each side>8 each side|90 sec
+Seated Dumbbell Shoulder Press|3|10-12>8-10|90 sec
+Chest-Supported Dumbbell Row|3|10-12>8-10|90 sec
+Dumbbell Fly|2|12-15|60 sec
+Dumbbell Overhead Triceps Extension|2|10-12|60 sec
+Suitcase Carry|2|30 sec each side|60 sec
+# Full Body C
+Dumbbell Bulgarian Split Squat|3|8-10 each side|90 sec
+Incline Dumbbell Press|3|10-12>8-10|90 sec
+Dumbbell Romanian Deadlift|3|8-10|90 sec
+One-Arm Dumbbell Row|3|10-12 each side>8-10 each side|75 sec
+Reverse Fly|2|12-15|60 sec|A
+Dumbbell Curl|2|10-12|60 sec|A
+Farmer Carry|2|40 sec|60 sec` },
+  { id: 'r-easy', name: 'Easy on the joints', days: 2, about: 'Two short days on machines and cables, with lighter weights and higher reps. No jumping, no heavy barbells.', plan: `# Full Body A
+Leg Press|3|12-15>10-12|90 sec
+Machine Chest Press|3|12-15>10-12|90 sec
+Seated Cable Row>Machine Row|3|12-15>10-12|90 sec
+Seated Leg Curl|2|12-15|60 sec
+Pallof Press|2|10-12 each side|45 sec
+Stationary Bike|1|10 min>15 min|||Easy pace. You should be able to talk the whole time.
+# Full Body B
+Machine Hip Thrust|3|12-15>10-12|90 sec
+Neutral-Grip Lat Pulldown|3|12-15>10-12|90 sec
+Two-Arm Landmine Press|3|12-15>10-12|90 sec
+Cable Pull-Through|2|12-15|75 sec
+Hip Abduction Machine|2|15-20|60 sec
+Face Pull|2|12-15|60 sec
+Elliptical|1|10 min>15 min|||Easy pace. You should be able to talk the whole time.` }
+];
+/** A ready-made program written out week by week. */
+function starterRows(p, weeks = 8) {
+  const out = [];
+  for (let week = 1; week <= weeks; week++) {
+    const late = week > 4, easy = week % 4 === 0; let day = '', first = false;
+    p.plan.split('\n').forEach(l => {
+      if (l.startsWith('# ')) { day = l.slice(2); first = true; return; }
+      const [name, sets, reps, rest, ss, own] = l.split('|'), pick = t => { const o = t.split('>'); return late && o[1] ? o[1] : o[0]; };
+      const ex = pick(name), n = +sets, r = pick(reps), timed = TIMED.test(r), fewer = easy && n > 1;
+      const effort = own || (fewer ? 'Recovery week: same weight, fewer sets.' : timed ? '' : week === 1 ? 'Leave about 3 reps in reserve.' : week === 5 && r !== reps ? 'Fewer reps now, so add a little weight. Leave about 2 in reserve.' : `Leave about ${late ? '1 or 2' : '2'} reps in reserve. Add weight when all sets hit the top number.`);
+      out.push({ week, day, exercise: ex, sets: fewer ? Math.min(n - 1, 2) : n, reps: r, rest: rest || '', ss: ss || '', note: [cuesFor(ex)[0] + '.', first ? 'Warm up with 2 lighter sets first.' : '', effort].filter(Boolean).join(' ') }); first = false;
+    });
+  }
+  return out;
 }
+/** The program after one change. every: in each week that has the exercise, not only this one. */
+function changeRows(rows, x, v, every) {
+  const same = r => r.day === x.day && r.exercise.toLowerCase() === x.exercise.toLowerCase() && (every || r.week === x.week);
+  if (v.remove) return rows.filter(r => !same(r));
+  const up = v.sets - x.sets, cue = cueOf(x.note);
+  return rows.map(r => {
+    if (!same(r)) return r;
+    const o = { ...r, sets: Math.min(20, Math.max(1, r.sets + up)), rest: v.rest !== x.rest ? v.rest : r.rest, ss: v.ss !== x.ss ? v.ss : r.ss };
+    if (r.reps === x.reps) o.reps = v.reps; // other weeks can have their own reps
+    if (r.note === x.note) o.note = v.note;
+    if (v.to) { o.exercise = v.to; const c = cueOf(o.note); if (c && (v.note === x.note || c === cue)) o.note = [cuesFor(v.to)[0] + '.', o.note.slice(c.length).trim()].filter(Boolean).join(' '); }
+    return o;
+  });
+}
+const weeksOf = rows => [...new Set(rows.map(x => x.week))].sort((a, b) => a - b);
+/** One program on its own screen: look through it, change it, give it to a client or keep it. */
+function planScreen() {
+  const p = S.saved, live = clients.filter(c => c.status === 'Active'), c = clients.find(c => c.id === (S.client || p.to)), gs = groups(p.rows), weeks = weeksOf(p.rows), first = c && esc(firstName(c));
+  if (!weeks.includes(p.week)) p.week = weeks[0];
+  const now = gs.filter(g => g.week === p.week), at = weeks.indexOf(p.week), t = c && c.profile && c.profile.training;
+  const care = t ? [t.pain && t.pain.length ? 'Problem areas: ' + t.pain.join(', ') : '', t.painNote, t.avoid ? 'Wants to avoid: ' + t.avoid : '', t.equipment && t.equipment.length ? 'Has: ' + t.equipment.join(', ') : ''].filter(Boolean) : [];
+  const left = c && c.summary && c.summary.total ? c.summary.total - c.summary.done : 0, move = x => { const i = p.rows.indexOf(x); return `<div class="move">${demoButton(x.exercise, 'thumb') || `<span class="thumb nopic">${icon('train')}</span>`}<b>${esc(x.exercise)}</b><p class="dose">${esc(dose(x))}${x.rest ? `<span class="mute">, rest ${esc(x.rest)}</span>` : ''}</p>${x.note ? `<p class="small mute">${esc(x.note)}</p>` : ''}<button class="swap" data-a="planEdit" data-v="${i}" aria-label="Change ${esc(x.exercise)}">Edit</button></div>`; };
+  return header(`<button class="icon" data-a="planBack" aria-label="Back">${icon('back')}</button>`) + `<div class="stack big"><div><h1 style="overflow-wrap:anywhere">${esc(p.name)}</h1><p class="mute" style="margin-top:6px">${plural(Math.round(gs.length / weeks.length), 'day')} a week, ${plural(weeks.length, 'week')}. ${esc(p.about || '')}</p></div>
+    <form class="card stack" data-f="usePlan"><h2>${S.client ? `Give it to ${first}` : 'Give it to a client'}</h2>
+      ${S.client ? '' : `<label>Client<select name="to" data-to><option value="">Choose a client</option>${live.map(x => `<option value="${esc(x.id)}" ${c && x.id === c.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>`}
+      ${care.length ? `<div class="flagnote small"><b>Check this suits ${first}</b><ul>${care.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${weeks.length > 4 ? `<label>How long<select name="weeks"><option value="">All ${weeks.length} weeks</option><option value="4">First 4 weeks</option></select></label>` : ''}
+      ${left > 0 ? `<label>Their current program<select name="mode"><option value="append">Keep it, and add this after</option><option value="replace">Replace workouts not started yet</option></select></label>` : ''}
+      <p class="small mute">${p.changed ? 'Your changes go with it. ' : ''}You can still edit it on their Program tab afterwards.</p><button class="btn main" ${c ? '' : 'disabled'}>${c ? 'Give it to ' + first : 'Choose a client first'}</button></form>
+    ${p.changed ? `<section class="note stack"><p><b>You changed this program.</b> Keep the changes if you want to use it this way again.</p><div class="row wrap">${p.id ? '<button class="btn slim main" data-a="planSave">Save changes</button>' : ''}<button class="btn slim ${p.id ? '' : 'main'}" data-a="planKeep">Save as a new program</button></div></section>` : ''}
+    <section class="stack"><div class="sec"><h2>Week ${p.week}</h2><span class="small mute">${plural(now.reduce((n, g) => n + g.items.reduce((m, x) => m + x.sets, 0), 0), 'set')}${p.starter && p.week % 4 === 0 ? ', lighter week' : ''}</span></div>
+      ${weeks.length > 1 ? `<div class="weekpick" role="group" aria-label="Week">${weeks.map(w => `<button data-a="planWeek" data-v="${w}" aria-current="${w === p.week}" aria-label="Week ${w}">${w}</button>`).join('')}</div>` : ''}
+      <div class="days">${now.map((g, i) => `<section class="card day"><h3>${esc(g.day)}</h3>${blocks(g.items).map(b => b.items.length > 1 ? `<div class="super"><p class="superhead"><b class="tag">Superset</b></p>${b.items.map(move).join('')}</div>` : move(b.items[0])).join('')}<div class="row wrap" style="margin-top:8px"><button class="btn slim" data-a="planAdd" data-v="${i}">Add exercise</button>${now.length > 1 ? `<button class="btn slim" data-a="planDrop" data-v="${i}">Remove day</button>` : ''}</div></section>`).join('')}</div></section>
+    ${p.id ? '<button class="btn" data-a="dropSaved">Delete this saved program</button>' : ''}</div>`;
+}
+/** The form for one exercise in a program, or for a new one. */
+function planForm(x, g) {
+  const p = S.saved, taken = new Set(g.items.map(y => nameKey(y.exercise))), ideas = x ? swapIdeas(x.exercise, taken) : [], ws = x ? weeksOf(p.rows.filter(r => r.day === x.day && r.exercise.toLowerCase() === x.exercise.toLowerCase())) : weeksOf(p.rows), v = x || { sets: 3, reps: '10-12', rest: '60 sec', note: '', ss: '' };
+  modal(x ? `Edit ${esc(x.exercise)}` : `Add to ${esc(g.day)}`, `<form class="stack" data-f="planEdit"><input type="hidden" name="at" value="${x ? p.rows.indexOf(x) : ''}"><input type="hidden" name="day" value="${esc(g.day)}">
+    ${ideas.length ? `<div class="optset"><p>Swap it for</p><div class="picks" role="group" aria-label="Exercises that do the same job">${ideas.map(n => `<label class="pick"><input type="radio" name="kind" value="${esc(n)}"><span>${art(demoFor(n), 1)}${esc(n)}</span></label>`).join('')}</div></div>` : ''}
+    <label>${x ? (ideas.length ? 'Or type another' : 'Swap it for (optional)') : 'Exercise'}<input name="other" maxlength="120" list="moves" autocomplete="off" ${x ? '' : 'required'}></label><datalist id="moves">${[...new Set(SWAPS.flatMap(g => g.list))].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="fields"><label>Sets<input name="sets" type="number" min="1" max="20" required value="${v.sets}"></label><label>Reps<input name="reps" maxlength="40" value="${esc(v.reps)}"></label><label>Rest<input name="rest" maxlength="40" value="${esc(v.rest)}"></label><label>Superset<select name="ss"><option value="">None</option>${[...'ABCDEFGH'].map(l => `<option ${v.ss === l ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+    <label>Note<textarea name="note" maxlength="500" style="min-height:84px">${esc(v.note)}</textarea></label>
+    ${ws.length > 1 ? `<div class="optset"><p>Where?</p><div class="chips2" role="group" aria-label="Where?"><label class="chip"><input type="radio" name="every" value="1" checked><span>${cap(weekSpan(ws))}</span></label><label class="chip"><input type="radio" name="every" value=""><span>Only week ${p.week}</span></label></div></div>${x ? `<p class="small mute">Sets go up or down by the same number in each week, so lighter weeks stay lighter. New reps go to every week that had ${esc(x.reps || 'the same')}.</p>` : ''}` : '<input type="hidden" name="every" value="1">'}
+    <button class="btn main">${x ? 'Save change' : 'Add exercise'}</button>${x && g.items.length > 1 ? '<button type="button" class="btn" data-a="planRemove">Remove this exercise</button>' : ''}</form>`);
+}
+const planGroup = i => groups(S.saved.rows).filter(g => g.week === S.saved.week)[i];
 const ADMIN = {
   review() {
     const q = detail.request, gs = groups(q.rows), weeks = [...new Set(gs.map(g => g.week))];
@@ -1943,9 +2129,9 @@ const ADMIN = {
   program(c, d) {
     const gs = groups(d.workouts), weeks = [...new Set(gs.map(g => g.week))], n = gs.find(g => !g.done);
     const tr = c.profile && c.profile.training;
-    return requestCard(detail.request) + `<section class="card stack"><div class="row between wrap"><h2>Training details</h2><button class="btn slim" data-a="editTraining">${tr ? 'Edit' : 'Fill in'}</button></div>${tr ? `<dl class="kv">${trainingLines(tr).map(l => `<dt>${l[0]}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl>` : `<p class="mute">Not filled in yet. ${c.profile && c.profile.ask && c.profile.ask.training === false ? 'This client is not asked, so fill it in here if you want it in the prompt.' : 'Your client is asked on their Today screen, or you can fill it in here.'} The answers go into the Build with AI prompt.</p>`}</section>` + `<div class="row wrap"><button class="btn main" data-a="build">Build with AI</button><button class="btn" data-a="savedPrograms">Use a saved program</button><button class="btn" data-a="exercise">Add exercise</button>${d.workouts.length ? '<button class="btn" data-a="saveProgram">Save this program</button>' : ''}</div>${swapCard(c)}` + (weeks.map(w => `<details ${!n || n.week === w ? 'open' : ''}><summary>Week ${w}</summary><div class="stack">${gs.filter(g => g.week === w).map(g => `<section class="card"><div class="row between wrap"><h3>${esc(g.day)}</h3><span class="small mute">${g.done ? `Finished ${nice(g.done)}, ${fmt(g.items.reduce((s, x) => s + volume(x.log), 0))} ${settings.units}${logged(g)}` : ''}</span></div>
+    return requestCard(detail.request) + `<section class="card stack"><div class="row between wrap"><h2>Training details</h2><button class="btn slim" data-a="editTraining">${tr ? 'Edit' : 'Fill in'}</button></div>${tr ? `<dl class="kv">${trainingLines(tr).map(l => `<dt>${l[0]}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl>` : `<p class="mute">Not filled in yet. ${c.profile && c.profile.ask && c.profile.ask.training === false ? 'This client is not asked, so fill it in here if you want it in the prompt.' : 'Your client is asked on their Today screen, or you can fill it in here.'} The answers go into the Build with AI prompt.</p>`}</section>` + `<div class="row wrap"><button class="btn main" data-a="savedPrograms">Ready-made programs</button><button class="btn" data-a="build">Build with AI</button><button class="btn" data-a="exercise">Add exercise</button>${d.workouts.length ? '<button class="btn" data-a="saveProgram">Save this program</button>' : ''}</div>${swapCard(c)}` + (weeks.map(w => `<details ${!n || n.week === w ? 'open' : ''}><summary>Week ${w}</summary><div class="stack">${gs.filter(g => g.week === w).map(g => `<section class="card"><div class="row between wrap"><h3>${esc(g.day)}</h3><span class="small mute">${g.done ? `Finished ${nice(g.done)}, ${fmt(g.items.reduce((s, x) => s + volume(x.log), 0))} ${settings.units}${logged(g)}` : ''}</span></div>
       <div class="scroll"><table><thead><tr><th></th><th>Exercise</th><th>Sets</th><th>Reps</th><th>Logged</th><th>Volume</th><th>RPE</th><th>Notes</th><th></th></tr></thead><tbody>${g.items.map(x => `<tr><td>${demoButton(x.exercise, 'thumb')}</td><td class="w"><b>${esc(x.exercise)}</b>${x.ss ? ` <span class="tag">Superset ${x.ss}</span>` : ''}</td><td>${x.sets}</td><td>${esc(x.reps)}</td><td>${showLog(x.log)}</td><td>${x.log ? fmt(volume(x.log)) : ''}</td><td>${x.rpe}</td><td class="w">${esc(x.note)}${x.clientNote ? `<div class="cue" style="margin-top:4px">“${esc(x.clientNote)}”</div>` : ''}</td><td><button class="btn slim" data-a="exercise" data-v="${x.row}">Edit</button></td></tr>`).join('')}</tbody></table></div></section>`).join('')}
-      <div><button class="btn slim" data-a="copyWeek" data-v="${w}">Copy week ${w} to a new week</button></div></div></details>`).join('') || '<p class="card empty">No program yet. Describe one and let AI fill it in, or add exercises yourself.</p>');
+      <div><button class="btn slim" data-a="copyWeek" data-v="${w}">Copy week ${w} to a new week</button></div></div></details>`).join('') || '<p class="card empty">No program yet. Start from a ready-made one, let AI build one, or add exercises yourself.</p>');
   },
   macros(c, d) {
     const g = d.goals, days = [...new Set(d.meals.map(m => m.date))].sort().reverse().slice(0, 30);
@@ -2197,7 +2383,7 @@ function build(list, dx = 0, dy = 16, grow = 1, wait = 0) {
   jobs.forEach(([el, delay, x, y, s, duration]) => el.animate([{ opacity: 0, transform: `translate(${x}px, ${y}px) scale(${s})` }, { opacity: 1, transform: 'none' }], { duration, delay, easing: EASE, fill: 'backwards' }));
 }
 /** Where we are, so a screen comes in from the side it sits on, and a deeper one comes forward. */
-const place = () => S.gate ? [0, 0] : client ? [Math.max(0, ['home', 'train', 'macros', 'body', 'you'].indexOf(S.tab)), S.open || S.tab === 'chat' ? 1 : 0] : [0, S.client ? 2 : S.view ? 1 : 0];
+const place = () => S.gate ? [0, 0] : client ? [Math.max(0, ['home', 'train', 'macros', 'body', 'you'].indexOf(S.tab)), S.open || S.tab === 'chat' ? 1 : 0] : [0, S.view === 'plan' ? 3 : S.client ? 2 : S.view ? 1 : 0];
 let lastPlace = null;
 /** After a screen is drawn: it builds itself, rings draw themselves and headline numbers count up. Only on a
  *  change of screen (true) or of the tab inside a client's page ('sub'), never when something is saved. */
@@ -2257,8 +2443,8 @@ function render(top) {
 function draw(top) {
   if (S.gate) { stopRest(); document.body.classList.remove('admin'); $('#nav').innerHTML = ''; $('#app').innerHTML = gateView(); if (top) scrollTo(0, 0); return; }
   const admin = !client; document.body.classList.toggle('admin', admin);
-  $('#app').innerHTML = admin ? (S.client ? adminClient() : adminHome()) : VIEWS[S.tab]();
-  const reviewing = admin && !!S.client && S.sub === 'review' && draftReady(); document.body.classList.toggle('reviewing', reviewing);
+  $('#app').innerHTML = admin ? (S.view === 'plan' && S.saved ? planScreen() : S.client ? adminClient() : adminHome()) : VIEWS[S.tab]();
+  const reviewing = admin && !!S.client && S.view !== 'plan' && S.sub === 'review' && draftReady(); document.body.classList.toggle('reviewing', reviewing);
   if (!S.open) S.folds = null;
   const tabs = [['home', 'Today', 'home'], ['train', 'Workouts', 'train'], ['macros', 'Macros', 'food'], ['body', 'Progress', 'body'], ['you', 'Settings', 'gear']], at = tabs.findIndex(t => t[0] === S.tab);
   if (admin) $('#nav').innerHTML = reviewing ? reviewBar : ''; else if (!$('#nav').firstElementChild) $('#nav').innerHTML = `<nav class="tabs"><i class="pill"></i>${tabs.map(t => `<button data-a="tab" data-v="${t[0]}" aria-current="${S.tab === t[0]}">${icon(t[2])}${t[1]}</button>`).join('')}</nav>`;
@@ -2376,9 +2562,23 @@ const ACTIONS = {
     const ws = [...new Set(detail.data.workouts.map(x => x.week))].sort((a, b) => a - b), a = ws[0], z = ws[ws.length - 1], opt = on => ws.map(w => `<option ${w === on ? 'selected' : ''}>${w}</option>`).join('');
     modal('Save this program', `<form class="stack" data-f="saveProgram"><p class="mute">Keep it to give to other clients. Only the exercises, sets, reps, rest and your notes are saved. Nothing ${esc(firstName(current()))} logged or wrote goes along.</p><label>Name<input name="name" maxlength="80" required placeholder="Upper/lower, 4 days, 8 weeks"></label>${ws.length > 1 ? `<div class="fields"><label>From week<select name="from">${opt(a)}</select></label><label>To week<select name="to">${opt(z)}</select></label></div>` : ''}<button class="btn main">Save program</button></form>`);
   },
-  savedPrograms() { modal('Saved programs', savedList.length ? `<div class="list">${savedList.map(p => `<button data-a="openSaved" data-v="${esc(p.id)}"><span class="grow"><b>${esc(p.name)}</b><br><span class="small mute">${plural(p.weeks, 'week')}, ${plural(p.workouts, 'workout')}, saved ${nice(p.date)}</span></span>${icon('go')}</button>`).join('')}</div>` : '<p class="mute">None yet. Open a client with a program you like, go to their Program tab and choose Save this program.</p>'); },
-  openSaved: async (b, v) => { const r = await busy(b, () => call('openSaved', { savedId: v })); if (r) { S.saved = r.saved; savedPop(S.client || ''); } },
-  dropSaved() { const p = S.saved; ask('Delete this saved program?', `${esc(p.name)} comes off your list. Clients who already have it keep it.`, 'Delete', y => send(y, 'deleteSaved', { savedId: p.id }, 'Deleted')); },
+  savedPrograms() {
+    const c = S.client ? current() : null, t = c && c.profile && c.profile.training, days = t && +t.days, row = (id, name, sub, fits) => `<button data-a="openSaved" data-v="${esc(id)}"><span class="grow"><b>${esc(name)}</b>${fits ? ` <span class="tag">${days} days, like ${esc(firstName(c))} asked</span>` : ''}<br><span class="small mute">${sub}</span></span>${icon('go')}</button>`;
+    modal('Programs', `<div class="stack">${savedList.length ? `<h3>Yours</h3><div class="list">${savedList.map(p => row(p.id, p.name, `${plural(p.weeks, 'week')}, ${plural(p.workouts, 'workout')}, saved ${nice(p.date)}`)).join('')}</div>` : ''}<h3>Ready-made</h3><div class="list">${STARTERS.map(p => row(p.id, p.name, `${p.days} days a week. ${esc(p.about)}`, days === p.days)).join('')}</div><p class="small mute">Look through any of them and change what you like before you give it to a client. None of this uses the AI. To add one of your own, open a client's Program tab and choose Save this program.</p></div>`);
+  },
+  openSaved: async (b, v) => {
+    const own = STARTERS.find(p => p.id === v), r = own ? { saved: { name: own.name, about: own.about, starter: true, rows: starterRows(own) } } : await busy(b, () => call('openSaved', { savedId: v })); if (!r) return;
+    S.saved = r.saved; S.view = 'plan'; closeModal(); render(true);
+  },
+  planBack() { const out = () => { S.view = S.saved = null; closeModal(); render(true); }; if (!S.saved.changed) return out(); ask('Leave without saving?', 'The changes you made to this program are not saved.', 'Leave', async () => { out(); }); },
+  planWeek(b, v) { S.saved.week = +v; render(); },
+  planEdit(b, v) { const x = S.saved.rows[+v]; planForm(x, groups(S.saved.rows).find(g => g.items.includes(x))); },
+  planAdd(b, v) { planForm(null, planGroup(+v)); },
+  planRemove(b) { const f = b.form, x = S.saved.rows[+f.at.value], every = !!new FormData(f).get('every'); S.saved.rows = changeRows(S.saved.rows, x, { remove: true }, every); S.saved.changed = true; closeModal(); render(); toast(`${x.exercise} removed`); },
+  planDrop(b, v) { const g = planGroup(+v); ask(`Remove ${esc(g.day)}?`, 'It comes out of every week of this program. Clients who already have the program keep it.', 'Remove day', async () => { S.saved.rows = S.saved.rows.filter(x => x.day !== g.day); S.saved.changed = true; closeModal(); render(); }); },
+  planSave: async b => { const p = S.saved, r = await send(b, 'keepSaved', { savedId: p.id, rows: p.rows }, 'Changes saved'); if (r) { p.id = r.savedId; p.changed = false; render(); } },
+  planKeep() { modal('Save as a new program', `<form class="stack" data-f="planKeep"><label>Name<input name="name" maxlength="80" required value="${esc((S.saved.name + ' (mine)').slice(0, 80))}"></label><p class="small mute">It goes in your list, ready to give to any client. ${S.saved.starter ? 'The ready-made one stays as it was.' : 'The one you started from stays as it was.'}</p><button class="btn main">Save program</button></form>`); },
+  dropSaved() { const p = S.saved; ask('Delete this saved program?', `${esc(p.name)} comes off your list. Clients who already have it keep it.`, 'Delete', async y => { const r = await send(y, 'deleteSaved', { savedId: p.id }, 'Deleted'); if (r) { S.view = S.saved = null; render(true); } return r; }); },
   todo(b, v) { const t = data.todos.find(t => t.id === v); send(b, 'toggleTodo', { id: v, done: !t.done }); },
   dropShot() { S.shot = ''; render(); },
   foodSearch() { modal('Find a food', '<div class="stack"><input id="foodq" type="search" placeholder="Chicken, rice, yogurt" aria-label="Search foods" autocomplete="off" enterkeyhint="search"><div id="foodlist"></div></div>'); foodList(); $('#foodq').focus(); },
@@ -2479,7 +2679,7 @@ const ACTIONS = {
 };
 /* In the forms with choices and a box to type in, the last one used is the one that counts. */
 document.addEventListener('input', e => {
-  const t = e.target, f = t.form; if (!f || !['swap', 'activity'].includes(f.dataset.f)) return;
+  const t = e.target, f = t.form; if (!f || !['swap', 'activity', 'planEdit'].includes(f.dataset.f)) return;
   if (t.name === 'kind') f.other.value = ''; else if (t.name === 'other' && t.value.trim()) f.querySelectorAll('[name=kind]').forEach(r => { r.checked = false; });
 });
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) ACTIONS[b.dataset.a](b, b.dataset.v); });
@@ -2502,7 +2702,7 @@ document.addEventListener('change', async e => {
   if (!$('#dlg').open) return;
   if (code) foodByCode(code); else scanAsk('That barcode could not be read.');
 });
-document.addEventListener('change', e => { if (e.target.dataset.to !== undefined) savedPop(e.target.value); });
+document.addEventListener('change', e => { if (e.target.dataset.to !== undefined) { S.saved.to = e.target.value; render(); } });
 document.addEventListener('focusin', e => { const t = e.target; if (t.dataset.k === 'r') t.dataset.had = t.value; });
 // Reps typed with the weight left on its gray suggestion: that weight is what was lifted, so it is saved too, not 0.
 document.addEventListener('focusout', e => {
@@ -2571,11 +2771,23 @@ document.addEventListener('submit', async e => {
   }
   if (kind === 'nudge') { const c = clients.find(c => c.id === v.id); r = await send(b, 'reply', { clientId: v.id, text: v.text }, 'Sent'); if (r && c) { S.sent = { ...S.sent, [sentKey(c)]: true }; render(); } }
   if (kind === 'saveProgram') r = await adminSend(b, 'saveProgram', { name: v.name, from: +v.from || '', to: +v.to || '' }, 'Program saved');
-  if (kind === 'useSaved') {
-    if (!v.to) return toast('Choose a client.');
-    r = await busy(b, () => call('useSaved', { clientId: v.to, savedId: S.saved.id, mode: v.mode }));
-    if (r) { take(r); S.client = v.to; S.sub = 'program'; render(true); toast('Added to the program'); }
+  if (kind === 'usePlan') {
+    const to = S.client || v.to, p = S.saved, cut = +v.weeks ? weeksOf(p.rows)[+v.weeks] : 0; if (!to) return toast('Choose a client.');
+    r = await busy(b, () => call('useSaved', { clientId: to, rows: cut ? p.rows.filter(x => x.week < cut) : p.rows, mode: v.mode || 'append' }));
+    if (r) { take(r); S.client = to; S.sub = 'program'; S.view = S.saved = null; render(true); toast(`${firstName(current())} has the program`); }
+    return;
   }
+  if (kind === 'planEdit') {
+    const p = S.saved, x = v.at === '' ? null : p.rows[+v.at], to = (v.other || '').trim() || v.kind || '', sets = Math.round(+v.sets) || 1, every = !!v.every;
+    if (!x && !to) return toast('Type an exercise.');
+    const where = p.rows.filter(r => r.day === v.day && (every || r.week === p.week));
+    if (to && where.some(r => nameKey(r.exercise) === nameKey(to) && !(x && nameKey(x.exercise) === nameKey(to)))) return toast('That day already has ' + to + '.');
+    const next = { sets, reps: v.reps.trim(), rest: v.rest.trim(), ss: v.ss, note: v.note.trim(), to: to && x && to.toLowerCase() === x.exercise.toLowerCase() ? '' : to };
+    if (x) p.rows = changeRows(p.rows, x, next, every);
+    else { const { to: exercise, ...rest } = next, ws = weeksOf(where), out = []; p.rows.forEach((r, i) => { out.push(r); const n = p.rows[i + 1]; if (r.day === v.day && ws.includes(r.week) && !(n && n.day === r.day && n.week === r.week)) out.push({ week: r.week, day: r.day, exercise, ...rest }); }); p.rows = out; }
+    p.changed = true; closeModal(); render(); return toast(x ? 'Changed' : `${to} added`);
+  }
+  if (kind === 'planKeep') { const p = S.saved; r = await send(b, 'keepSaved', { name: v.name, rows: p.rows }, 'Program saved'); if (r) { S.saved = { ...p, id: r.savedId, name: v.name.trim(), about: '', starter: false, changed: false }; render(); } }
   if (kind === 'revise') { if (!v.feedback.trim()) return toast('Say what should change.'); r = await adminSend(b, 'reviseRequest', { feedback: v.feedback }, 'Sent back to Claude'); }
   if (kind === 'training') r = client ? await send(b, 'training', readTraining(v), 'Saved. Your coach can see it.') : await adminSend(b, 'training', readTraining(v), 'Training details saved');
   if (kind === 'newPin') {
