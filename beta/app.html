@@ -333,6 +333,12 @@ body.resting #app { padding-bottom: calc(190px + var(--sb)); } body.resting:not(
 
 /* A day with something of their own on it, but no program workout */
 :root .week .moved i { border: 1.5px solid var(--i1); color: var(--mark); } .week .moved svg.i { stroke-width: 2.2; }
+/* A dot marks a planned workout. Days still to come can be tapped. */
+.week button { display: grid; justify-items: center; align-content: start; width: 100%; padding: 0; } .week .plan i { position: relative; } .week .plan i::after { content: ''; position: absolute; bottom: 13%; width: 5px; height: 5px; border-radius: 50%; background: var(--mark); }
+.weekinfo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: -10px; } .weekinfo p { min-width: 0; } .weekinfo button { flex: none; }
+.next .later { color: inherit; font-weight: 600; min-height: 44px; margin: -6px 0 -8px; text-decoration: underline; text-underline-offset: 4px; }
+.daypick { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; } .daypick label { position: relative; display: block; margin: 0; } .daypick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.daypick span { display: grid; place-items: center; min-height: 48px; border-radius: 12px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); font-size: clamp(11px, 3.4vw, 13px); letter-spacing: -.01em; font-weight: 600; } .daypick input:checked + span { background: var(--accent); color: var(--on); box-shadow: none; } :root .daypick input:checked + span { background: var(--igrad); color: var(--ion); } .daypick input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
 .addact { display: flex; align-items: center; gap: 13px; width: 100%; text-align: left; } .addact > .i { color: var(--mark); } .addact .icon { background: none; box-shadow: none; }
 .sec .btn { align-self: center; }
 
@@ -466,7 +472,7 @@ body.reviewing #app { padding-bottom: calc(120px + var(--sb)); } body.reviewing 
 :root[data-look=paper] .week { gap: 2px; } :root[data-look=paper] .week span { gap: 4px; font: 500 11px var(--ui); letter-spacing: .06em; text-transform: uppercase; }
 :root[data-look=paper] .week i { background: none; border-color: transparent; font: 400 21px var(--head); color: var(--mute); box-shadow: none; max-width: 40px; }
 :root[data-look=paper] .week .today i { border: 1px solid var(--ink); color: var(--ink); box-shadow: none; }
-:root[data-look=paper] .week .done i { background: none; color: var(--mark); } :root[data-look=paper] .week .done svg.i { stroke-width: 2.4; } :root[data-look=paper] .week .done.today i { border-color: var(--ink); } :root[data-look=paper] .week .moved i { border: 1px solid var(--mark); color: var(--mark); }
+:root[data-look=paper] .week .done i { background: none; color: var(--mark); } :root[data-look=paper] .week .done svg.i { stroke-width: 2.4; } :root[data-look=paper] .week .done.today i { border-color: var(--ink); } :root[data-look=paper] .week .moved i { border: 1px solid var(--mark); color: var(--mark); } :root[data-look=paper] .week .plan i::after { bottom: -8px; }
 :root[data-look=paper] .next { background: var(--card); border-radius: 14px; box-shadow: none; } :root[data-look=paper] .next h2 { font-size: 37px; font-weight: 400; line-height: 1.02; margin: 10px 0 14px; } :root[data-look=paper] .next .hero { border: 1px solid var(--line); border-radius: 10px; }
 :root[data-look=paper] :is(.chips span, .next .chips span) { background: none; font-size: 12.5px; color: var(--mute); border-radius: 99px; }
 :root[data-look=paper] .tag { background: none; box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; color: var(--mute); border-radius: 99px; } :root[data-look=paper] .tag.warn { box-shadow: none; background: var(--warnbg); color: var(--warn); } :root[data-look=paper] .superhead .tag { background: var(--ink); color: var(--bg); box-shadow: none; }
@@ -1796,8 +1802,9 @@ const HELP = {
     <h3>Swapping an exercise</h3><p>Machine taken, or something hurts? Tap <b>Swap</b> under the exercise, say why, and pick one that does the same job. You can swap it for this workout or from now on, and swap back until you log a set. Your coach sees what you changed and why.</p>
     <h3>Macros</h3><p>Eat it again lists what you log most. One tap adds it to the day you are looking at.</p><p>Search foods finds common foods and packaged products, and works out the macros for the amount you had. Scan a barcode takes a photo of the barcode on a package and looks it up. Packaged products come from a free public database, so check them against the label.</p><p>Or add what you eat with its protein, carbs and fat. Calories fill in by themselves. The bars show how close you are to your daily goal.</p><p>You can also add a photo of your meal. Your coach sees it. A photo by itself is fine if you don't know the numbers.</p>
     <h3>Recipes</h3><p>On the Macros page, tap <b>Make a recipe</b>. Type or paste the ingredients, one on each line, and check the list it makes. Then say how many servings the recipe makes, like 14 slices, and you get the macros for each one. Save it, and next time you only pick how many you had.</p><p>If an ingredient is not right, tap its name to pick another, scan its barcode or type in the label.</p>${app.ai ? '<p>You can also send a photo, a screenshot or a PDF of a recipe. An AI (Claude) reads it, along with any typed lines the app cannot work out by itself. It can misread things, so check the amounts. You can do this 15 times a day.</p>' : ''}<h3>Measurements</h3><p>Open the Progress tab and choose Body. Once a week, enter whatever you measured. You don't have to fill in every box.</p>
-    <h3>Ask your coach</h3><p>Tap the speech bubble on the Today screen to send a question. Replies show up there, with a dot on the bubble when there's a new one. Messages marked Auto are sent by the app, for example when your program is ready or you missed a day. If you saved an email in Settings, you get them by email too. For anything urgent, contact your coach directly.</p>
+    <h3>Ask your coach</h3><p>Tap the speech bubble on the Today screen to send a question. Replies show up there, with a dot on the bubble when there's a new one. Messages marked Auto are sent by the app, for example when your program is ready or your week is getting short. If you saved an email in Settings, you get them by email too. For anything urgent, contact your coach directly.</p>
     <h3>Form checks</h3><p>Not sure you are doing an exercise right? Tap <b>Form help</b> under it for quick form cues. If you are still unsure, send a short video from there. Your coach sees it as a flip-through of frames and replies under Ask your coach.</p>
+    <h3>Your week and rest days</h3><p>Only the week counts, not the days. Tap <b>Pick days</b> on the Today screen to choose when you usually train. A dot marks each planned workout.</p><p>Cannot train today? Tap <b>Rest today</b>, or tap any day ahead in your week and rest it. The workout moves to the next free day and your other days stay where they are. Forgot to tap anything? It moves by itself. You can also train early on a rest day.</p><p>The line under your week shows how many rest days you have left. If a workout does not fit by Sunday, it is first up on Monday, so nothing is lost.</p>
     <h3>Finishing a workout</h3><p>If some sets are not logged when you tap Finish, you are shown what is missing first. You are also asked before starting a second workout on the same day. Your next workout carries on from the last one you finished, and any you passed over are marked Skipped.</p>
     <h3>Your own activities</h3><p>Went for a walk, took a class or played a game? Tap <b>Add an activity</b> on the Today screen or the Workouts tab. It marks the day in your week and your coach sees it. It does not replace a program workout, and it does not add calories to your daily goal.</p>
     <h3>Settings</h3><p>The Settings tab lets you pick a style (Aurora, Paper or Original), light or dark, your color, text size, and whether the rest timer starts by itself, and whether to see a daily tip for your goal.</p>
@@ -1823,13 +1830,14 @@ const HELP = {
     <h3>Programs written by Claude</h3><ul><li>In Build with AI, describe the program and choose Have Claude write it. A draft usually takes less than an hour, and you are told when it is ready.</li><li>The client's card then says Program draft ready. Open it and choose the Review draft tab. You see the builder's notes and one week at a time, with anything that changed from the week before. To change one exercise, tap <b>Swap</b> beside it. For anything bigger, ask for changes. Then approve it, or discard it.</li><li>Nothing reaches the client until you approve.</li></ul>
     <h3>Skipping the intake forms</h3><p>When you add or edit a client, turn off the nutrition or training questions for someone you already know. They are not asked, and you can still fill in either one yourself.</p>
     <h3>Training details</h3><p>Clients answer a short form about their equipment, schedule, problem areas and focus areas. You see the answers on the Program tab and can edit them. Build with AI adds them to the prompt, along with your own standing rules.</p>
+    <h3>Workout days and rest days</h3><p>Clients pick their usual days, or you set them with Edit on their page. If they rest or miss a day, the workout moves to the next free day, so 3 workouts by Sunday is a full week whichever days they land on. Anything that does not fit is first up on Monday. The weekly summary shows their days and how many rest days they have left.</p>
     <h3>Their own activities</h3><p>Clients can add a walk, a class or a game themselves. You see these on their Overview tab, and on their card as activities in the last 7 days. They do not count as program workouts. Someone who did something of their own yesterday is not sent a missed-workout message that morning.</p>
     <h3>Honest logging</h3><p>Clients are warned when they finish with sets missing, and before a second workout in a day. On the Program tab each finished workout shows how many sets were logged and how long logging took. A client card is flagged when the last workout had under half its sets logged, or was typed in within 5 minutes.</p>
     <h3>Automatic macros</h3><ul><li>Clients answer a short intake on their Today screen, which sets their starting macros. You can also fill it in on their Macros tab.</li><li>Every two weeks they do a check-in. Macros then change by themselves in small steps, and only if they logged enough weigh-ins and food and were hitting their current goal.</li><li>Each change shows on their Macros tab with the reason and an Undo. Typing a goal yourself restarts the two-week clock.</li><li>A client with a health answer that needs you is never changed automatically. Their card says Macros need you.</li></ul>
     <h3>Inviting a client</h3><p>On their Overview tab, Copy invite gives you a ready-to-send text or email. The link opens a welcome page with the home-screen steps for their phone and what to do first, and See their welcome page shows it to you. The first steps change with the questions you chose to ask them. You can edit the message before copying.</p>
     <h3>PINs</h3><p>Clients create a PIN the first time they open their link. Reset it from their Overview tab. After 10 wrong tries in a row a PIN locks until you reset it, and the client's card says so. Sign out on this device, in Settings, makes a shared computer forget your dashboard. Set your own dashboard PIN in Settings.</p>
     <h3>Email notifications</h3><p>You get an email for new messages, intakes, check-ins, clients who have gone quiet, and programs about to run out. Clients with an email saved get one when you reply and for automatic messages. You can also turn on notifications for a phone or computer, in Settings.</p>
-    <h3>Automatic messages</h3><p>The app writes to clients for you, marked Auto in the chat:</p><ul><li>When you add a program or change their daily targets</li><li>The morning after a missed day. Workout and food are combined in one message if both were missed.</li><li>When a check-in is due, or their questions are not answered</li><li>When they finish every workout in a week</li></ul><p>A missed workout is judged by how many workouts a week the program has. With 3 to 5 a week, that is 4 days since the last one. Reminders stop after 3 with no change, and you are told. Clients who reported an eating disorder are never reminded about food. Turn any kind off in Settings, or all of them for one client under Edit.</p>`
+    <h3>Automatic messages</h3><p>The app writes to clients for you, marked Auto in the chat:</p><ul><li>When you add a program or change their daily targets</li><li>When every day left is needed to finish the week, and on Monday if the week ended short. The morning after a day with no food logged. It is one message if both apply.</li><li>When a check-in is due, or their questions are not answered</li><li>When they finish every workout in a week</li></ul><p>A day without a workout is not a missed one, because clients can move workouts around in their week. Reminders stop after 3 with no change, and you are told. Clients who reported an eating disorder are never reminded about food. Turn any kind off in Settings, or all of them for one client under Edit.</p>`
 };
 
 /* ---------- Client screens ---------- */
@@ -1847,6 +1855,47 @@ function plan() {
   return { gs, next, skipped: open.filter(g => gs.indexOf(g) < at && g !== next), today: gs.filter(g => g.done === t) };
 }
 const next = () => plan().next;
+/**
+ * The calendar week, Monday to Sunday: workouts done, workouts left, rest days left, and what each day is for.
+ * Only the week has to work out, not the days. This function is the same, letter for letter, in Code.gs and Index.html.
+ * list: the program's workouts in order, { week, done }. plan: { days: usual days, Monday is 0; rests: dates marked as rest }.
+ * since: when the program was added, so a week that starts late asks for less.
+ */
+function weekPlan_(list, plan, since, today) {
+  const num = function (d) { const p = String(d).split('-'); return Date.UTC(+p[0], p[1] - 1, +p[2]) / 864e5; };
+  const t = num(today), mon = t - (t + 3) % 7, end = mon + 7, trained = {}, rested = {};
+  let last = -1, inWeek = -1, did = 0, first = end;
+  list.forEach(function (g, i) {
+    if (!g.done) return;
+    if (last < 0 || g.done >= list[last].done) last = i;
+    const d = num(g.done);
+    if (d >= mon && d <= t) { did++; trained[d] = true; first = Math.min(first, d); if (inWeek < 0 || g.done >= list[inWeek].done) inWeek = i; }
+  });
+  const ahead = list.filter(function (g, i) { return i > last && !g.done; });
+  const at = inWeek >= 0 ? list[inWeek] : ahead[0];
+  if (!at) return null;
+  const size = Math.min(7, list.filter(function (g) { return g.week === at.week; }).length);
+  const added = since ? num(since) : 0, fresh = added > mon && added <= t && first >= added, from = fresh ? added : mon;
+  const all = ((plan && plan.days) || []).slice().sort(), picked = all.length >= size, days = all.slice(0, size);
+  ((plan && plan.rests) || []).forEach(function (d) { rested[num(d)] = true; });
+  // How many workouts this week asks for. Never more than the program has left.
+  let per = !fresh ? size : Math.max(1, picked ? days.filter(function (d) { return mon + d >= from; }).length : Math.ceil(size * (end - from) / 7));
+  per = Math.min(per, did + ahead.length);
+  const left = Math.max(0, per - did), free = [];
+  for (let d = t; d < end; d++) if (!trained[d] && !rested[d]) free.push(d);
+  const room = free.length, on = {};
+  if (picked) {
+    // The days already used up are the earliest ones. A usual day that is gone moves to the next free day, and the others stay put.
+    const usual = left ? days.map(function (d) { return mon + d; }).filter(function (d) { return d >= from; }).slice(-left) : [];
+    let late = left - usual.length;
+    usual.forEach(function (d) { if (free.indexOf(d) >= 0) on[d] = true; else late++; });
+    free.forEach(function (d) { if (late > 0 && !on[d]) { on[d] = true; late--; } });
+  } else if (left && room <= left) free.forEach(function (d) { on[d] = true; });
+  const each = [];
+  for (let d = mon; d < end; d++) each.push(trained[d] ? 'done' : rested[d] ? 'rested' : d < t ? '' : on[d] ? 'train' : !left || picked ? 'rest' : 'open');
+  return { size: size, per: per, did: did, left: left, room: room, spare: Math.max(0, room - left), picked: picked, fresh: fresh, days: each, now: t - mon, today: each[t - mon] };
+}
+const weekNow = pl => weekPlan_((pl || plan()).gs, profile.sched, profile.since, today());
 /* ---------- Tips, matched to the goal from the nutrition profile ---------- */
 /* f lose fat, r leaner at the same weight, m stay the same, g build muscle (newer), e build muscle (experienced) */
 const TIPS = [
@@ -1990,11 +2039,12 @@ function newMessage() {
   return `<button class="card install" data-a="chat" style="text-align:left"><span class="grow"><b>${m.from === 'auto' ? 'New message' : 'Your coach replied'}</b><span class="small mute" style="display:block;margin-top:2px">${esc(m.text.length > 140 ? m.text.slice(0, 137) + '...' : m.text)}</span></span>${icon('go')}</button>`;
 }
 const asks = k => !profile.ask || profile.ask[k] !== false;
+const offToday = () => { const sp = weekNow(); return !!sp && (!sp.left || sp.today === 'rest' || sp.today === 'rested'); };
 function todoList() {
   const n = next(), t = today(), out = [];
   const trained = groups(data.workouts).find(g => g.done === t);
   if (trained) out.push({ label: `Train: ${trained.day}`, done: true, a: 'openWorkout', v: trained.key });
-  else if (n) out.push({ label: `Train: ${n.day}`, a: 'openWorkout', v: n.key });
+  else if (n && (begun(n) || !offToday())) out.push({ label: `Train: ${n.day}`, a: 'openWorkout', v: n.key });
   acts().filter(a => a.date === t).forEach(a => out.push({ label: `${a.activity}, ${a.minutes} min`, done: true, a: 'tab', v: 'train' }));
   if (!profile.done && asks('nutrition')) out.push({ label: 'Set up your nutrition targets', a: 'intake' });
   if (!profile.training && asks('training')) out.push({ label: 'Tell your coach about your training', a: 'training' });
@@ -2016,19 +2066,55 @@ const acts = () => data.activities || [];
 const actCount = n => n + (n === 1 ? ' activity' : ' activities');
 const actLine = (a, when) => [a.minutes + ' min', a.effort && a.effort.toLowerCase(), when && nice(a.date)].filter(Boolean).join(', ');
 const actButton = `<button class="card addact" data-a="activity">${icon('move')}<span class="grow"><b>Add an activity</b><br><span class="small mute">A walk, a class, a game with friends. It counts.</span></span>${icon('go')}</button>`;
-/** One line under the week: what has been done since Monday, once something of their own is in it. */
+/** One line under the week: anything of their own since Monday. */
 function weekLine(from) {
-  const mine = acts().filter(a => a.date >= from && a.date <= today()), done = groups(data.workouts).filter(g => g.done >= from && g.done <= today()).length;
-  return mine.length ? `<p class="small mute" style="margin-top:-12px;text-align:center">This week: ${done ? plural(done, 'workout') + ' and ' : ''}${actCount(mine.length)} (${mine.reduce((t, a) => t + a.minutes, 0)} min)</p>` : '';
+  const mine = acts().filter(a => a.date >= from && a.date <= today());
+  return mine.length ? `<p class="small mute" style="margin-top:-12px;text-align:center">${weekNow() ? 'Plus' : 'This week:'} ${actCount(mine.length)} of your own (${mine.reduce((t, a) => t + a.minutes, 0)} min)</p>` : '';
 }
-function weekStrip() {
-  const done = new Set(groups(data.workouts).map(g => g.done)), own = new Set(acts().map(a => a.date)), now = asDate(today()), mon = new Date(now);
-  mon.setDate(now.getDate() - (now.getDay() + 6) % 7);
-  return `<div class="week" role="list" aria-label="This week">${[0, 1, 2, 3, 4, 5, 6].map(i => {
-    const d = new Date(mon); d.setDate(mon.getDate() + i);
-    const k = iso(d), on = done.has(k), mv = !on && own.has(k);
-    return `<span role="listitem" class="${on ? 'done' : mv ? 'moved' : ''} ${k === today() ? 'today' : ''}" aria-label="${d.toLocaleDateString(undefined, { weekday: 'long' })}${on ? ', trained' : mv ? ', active' : ''}">${d.toLocaleDateString(undefined, { weekday: 'narrow' })}<i>${on ? icon('check') : mv ? icon('move') : d.getDate()}</i></span>`;
-  }).join('')}</div>` + weekLine(iso(mon));
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const monday = () => addDay(today(), -((asDate(today()).getDay() + 6) % 7));
+function weekStrip(sp) {
+  const done = new Set(groups(data.workouts).map(g => g.done)), own = new Set(acts().map(a => a.date)), mon = monday();
+  return `<div class="week" role="list" aria-label="This week">${DAYS.map((name, i) => {
+    const k = addDay(mon, i), on = done.has(k), mv = !on && own.has(k), is = sp ? sp.days[i] : '', tap = sp && k >= today() && !on && (sp.left > 0 || is === 'rested');
+    const face = `<i>${on ? icon('check') : mv ? icon('move') : asDate(k).getDate()}</i>`, say = name + (on ? ', trained' : mv ? ', active' : '') + (is === 'train' ? ', workout planned' : is === 'rested' || (is === 'rest' && sp.picked) ? ', rest day' : '');
+    return `<span role="listitem" class="${on ? 'done' : mv ? 'moved' : ''} ${is === 'train' ? 'plan' : ''} ${k === today() ? 'today' : ''}" ${tap ? '' : `aria-label="${say}"`}>${name[0]}${tap ? `<button data-a="day" data-v="${k}" aria-label="${say}">${face}</button>` : face}</span>`;
+  }).join('')}</div>` + weekInfo(sp) + weekLine(mon);
+}
+/** Where the week stands: workouts done and rest days left, or the choice of days if it is not made yet. */
+function weekInfo(sp) {
+  if (!sp) return '';
+  const togo = plural(sp.left, 'workout'), days = sp.room ? plural(sp.room, 'day') : 'no days';
+  const line = !sp.left ? `<b>${sp.did > 1 ? `All ${sp.did} workouts` : 'Your workout is'} done this week</b>`
+    : `<b>${sp.did} of ${plural(sp.per, 'workout')} done.</b> ` + (sp.room < sp.left ? `${cap(togo)} and ${days} left. What does not fit carries over to Monday.` : !sp.spare ? `${cap(togo)} and ${days} left, so train every day to finish the week.` : `${plural(sp.spare, 'rest day')} left.`);
+  return sp.picked ? `<div class="weekinfo"><p class="small mute">${line}</p><button class="btn slim" data-a="pickDays">My days</button></div>`
+    : `<section class="card install"><span class="grow"><b>Pick your workout days</b><p class="small mute">You have ${plural(sp.size, 'workout')} a week. Choose the days that suit you. You can still move them any time.</p><p class="small mute" style="margin-top:6px">${line}</p></span><button class="btn slim main" data-a="pickDays">Pick days</button></section>`;
+}
+/** The day the next workout falls on, after today: "Wednesday", or a usual day next week. */
+function nextOn(sp) {
+  if (!sp) return '';
+  const i = sp.days.findIndex((d, i) => i > sp.now && d === 'train');
+  if (i >= 0) return i === sp.now + 1 ? 'tomorrow' : 'on ' + DAYS[i];
+  return !sp.picked ? '' : (sp.now === 6 && profile.sched.days[0] === 0 ? 'tomorrow' : `next ${DAYS[profile.sched.days[0]]}`);
+}
+/** The card for a day with no workout in it. */
+function restCard(n, sp) {
+  const free = sp.today !== 'rested' && !sp.left, on = nextOn(sp), over = sp.left > sp.room;
+  return `<section class="card stack"><div><p class="eyebrow">${free ? 'Week complete' : 'Rest day'}</p><h2 style="margin-top:4px">${free ? (sp.did > 1 ? `You did all ${sp.did} workouts` : 'You did your workout') : sp.today === 'rested' ? 'You are resting today' : 'Nothing planned today'}</h2><p class="small mute" style="margin-top:6px">Next up: ${esc(n.day)}${on ? ', ' + on : ''}.${over ? ` You will not fit all ${sp.per} in this week. What is left carries over.` : ''}</p></div>
+    ${!free && sp.today === 'rested' ? `<button class="btn wide" data-a="restDay" data-v="${today()}" data-k="off">I can train after all</button>` : `<button class="btn wide" data-a="openWorkout" data-v="${esc(n.key)}">${free ? 'Look at the next workout' : 'Train today instead'}</button>`}</section>`;
+}
+const dayPick = on => `<div class="daypick" role="group" aria-label="Workout days">${DAYS.map((d, i) => `<label><input type="checkbox" name="d${i}" aria-label="${d}" ${(on || []).includes(i) ? 'checked' : ''}><span aria-hidden="true">${d.slice(0, 3)}</span></label>`).join('')}</div>`;
+const pickedDays = v => DAYS.map((d, i) => i).filter(i => v['d' + i]);
+const dayNames = on => (on || []).map(i => DAYS[i].slice(0, 3)).join(', ');
+/** Marks a day as rest, or takes that back, and says where the workout went. */
+async function setRest(b, date, on) {
+  const n = next();
+  const r = await busy(b, () => call('schedule', { rest: date, on })); if (!r) return false;
+  profile.sched = r.sched; const now = weekNow(); if ($('#dlg').open) closeModal(); render();
+  if (!on) return toast('Changed back'), true;
+  const moved = nextOn(now);
+  toast(now && now.left > now.room ? 'Rest day set. What does not fit this week carries over.' : n && moved && date === today() ? `Rest day set. ${n.day} is now ${moved}.` : now && now.picked ? 'Rest day set. The dots show your new days.' : 'Rest day set');
+  return true;
 }
 function heroArt(g) { const x = g.items.find(x => demoFor(x.exercise)); return x ? `<div class="art hero">${art(demoFor(x.exercise), 1)}</div>` : ''; }
 
@@ -2049,7 +2135,7 @@ function againList() {
 const RKEY = PKEY.replace('-p-', '-r-');
 function recapOf(w) {
   const gs = groups(data.workouts), inn = d => !!d && d >= w.from && d <= w.to, units = settings.units, done = gs.filter(g => inn(g.done)).sort((a, b) => a.done < b.done ? -1 : 1), pl = plan();
-  const at = done[done.length - 1] || (w.last ? gs.filter(g => g.done && g.done < w.from).pop() : null) || pl.next, per = at ? gs.filter(g => g.week === at.week).length : 0;
+  const at = done[done.length - 1] || (w.last ? gs.filter(g => g.done && g.done < w.from).pop() : null) || pl.next, part = weekPlan_(gs, profile.sched, profile.since, w.to > today() ? today() : w.to), per = part && part.fresh ? part.per : at ? gs.filter(g => g.week === at.week).length : 0;
   const bests = lifts(data.workouts).flatMap(l => l.times.filter(t => t.best && inn(t.date)).map(t => ({ name: l.name, best: t.best, was: t.was })));
   const weights = data.body.filter(b => b.weight > 0).sort((a, b) => a.date < b.date ? -1 : 1), now = weights.filter(b => inn(b.date)), z = now[now.length - 1], before = weights.filter(b => b.date < w.from && b.date >= addDay(w.from, -28)).pop() || (now.length > 1 ? now[0] : null);
   const meals = data.meals.filter(m => inn(m.date)), days = [...new Set(meals.map(m => m.date))], real = days.filter(d => macroSum(d).calories > 0), mine = acts().filter(a => inn(a.date)), items = done.flatMap(g => g.items);
@@ -2094,7 +2180,7 @@ function recapBody(which) {
 
 const VIEWS = {
   home() {
-    const pl = plan(), n = pl.next, did = pl.today[pl.today.length - 1], rest = did && !(n && begun(n)), todo = todoList(), left = todo.filter(x => !x.done).length, sets = n ? n.items.reduce((t, x) => t + x.sets, 0) : 0;
+    const pl = plan(), n = pl.next, did = pl.today[pl.today.length - 1], rest = did && !(n && begun(n)), todo = todoList(), left = todo.filter(x => !x.done).length, sp = weekNow(pl), off = !!(sp && n && !rest && !begun(n) && !pl.today.length && (!sp.left || sp.today === 'rest' || sp.today === 'rested')), sets = n ? n.items.reduce((t, x) => t + x.sets, 0) : 0;
     return header(brand(), refresh + `<button class="icon ${msgs.some(m => m.from !== 'client' && !m.read) ? 'dot' : ''}" data-a="chat" aria-label="Ask your coach">${icon('chat')}</button>` + helpButton) + `<div class="stack big">
       <div class="hello"><div class="grow"><p class="eyebrow">${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</p><h1>Hi ${esc(client.name.split(' ')[0])}</h1><p class="mute" style="margin-top:6px">${left ? plural(left, 'thing') + ' left to do today' : 'Everything is done for today'}</p></div>
         ${ring(68, 8, todo.length - left, todo.length, `<b class="num" style="font-size:17px">${todo.length - left}/${todo.length}</b>`)}</div>
@@ -2102,8 +2188,8 @@ const VIEWS = {
       ${installed() || peek ? '' : `<section class="card install"><span class="grow"><b>Add this to your home screen</b><p class="small mute">Open your program like an app, in one tap.</p></span><button class="btn slim main" data-a="install">Show me how</button><button class="icon" data-a="installDone" aria-label="Hide this tip">${icon('x')}</button></section>`}
       ${newMessage()}
       ${profile.done || !asks('nutrition') ? '' : intakeCard}
-      ${weekStrip()}
-      ${rest ? `<section class="card stack"><div class="row"><span class="tick on">${icon('check')}</span><div class="grow"><b>${esc(did.day)} is done for today</b><p class="small mute">${n ? `Next up: ${esc(n.day)}, week ${n.week}. Recover today and come back for it.` : 'That was the last workout in your program.'}</p></div></div>${n ? `<button class="btn wide" data-a="openWorkout" data-v="${esc(n.key)}">Look at the next workout</button>` : ''}</section>` : n ? `<section class="next"><div class="head"><div class="grow"><p class="eyebrow">Next up, week ${n.week}</p><h2>${esc(n.day)}</h2><div class="chips"><span>${plural(n.items.length, 'exercise')}</span><span>${plural(sets, 'set')}</span></div></div>${heroArt(n)}</div><button class="btn wide" data-a="openWorkout" data-v="${esc(n.key)}">${n.items.some(x => x.log) ? 'Continue workout' : 'Start workout'}${icon('go')}</button></section>`
+      ${weekStrip(sp)}
+      ${rest ? `<section class="card stack"><div class="row"><span class="tick on">${icon('check')}</span><div class="grow"><b>${esc(did.day)} is done for today</b><p class="small mute">${n ? sp && !sp.left ? `That is every workout for this week. ${esc(n.day)} is next${sp.picked ? ', ' + nextOn(sp) : ''}.` : `Next up: ${esc(n.day)}${nextOn(sp) ? ', ' + nextOn(sp) : `, week ${n.week}`}. Recover today and come back for it.` : 'That was the last workout in your program.'}</p></div></div>${n ? `<button class="btn wide" data-a="openWorkout" data-v="${esc(n.key)}">Look at the next workout</button>` : ''}</section>` : off ? restCard(n, sp) : n ? `<section class="next"><div class="head"><div class="grow"><p class="eyebrow">Next up, week ${n.week}</p><h2>${esc(n.day)}</h2><div class="chips"><span>${plural(n.items.length, 'exercise')}</span><span>${plural(sets, 'set')}</span></div></div>${heroArt(n)}</div><button class="btn wide" data-a="openWorkout" data-v="${esc(n.key)}">${n.items.some(x => x.log) ? 'Continue workout' : 'Start workout'}${icon('go')}</button>${sp && sp.left && !begun(n) ? `${sp.size < 4 && sp.now && sp.days[sp.now - 1] === 'done' ? '<p class="small">You trained yesterday too, so go a little lighter if you are still sore.</p>' : ''}<button class="later" data-a="restDay" data-v="${today()}">Rest today</button>` : ''}</section>`
         : `<p class="card empty">${data.workouts.length ? 'You finished every workout in your program. Your coach will add more.' : 'Your coach is putting your program together. It will show up here.'}</p>`}
       ${pl.skipped.length ? `<button class="note small" data-a="tab" data-v="train" style="text-align:left">You skipped ${plural(pl.skipped.length, 'workout')} earlier in your program: ${esc(pl.skipped.slice(0, 3).map(g => g.day + ', week ' + g.week).join('; '))}. Open Workouts to do ${pl.skipped.length > 1 ? 'them' : 'it'}.</button>` : ''}
       ${bellCard()}
@@ -2192,7 +2278,7 @@ function workout(gs, g) {
       return `<section class="card ex ${open ? 'open' : ''} ${n >= x.sets ? 'full' : ''}" data-x="${i}"><h2 class="exh"><button class="exhead" data-a="fold" aria-expanded="${open}"><span class="idx"><b>${++num}</b>${icon('check')}</span><span class="grow"><span class="exname">${esc(x.exercise)}</span><span class="exsum">${x.sets}${x.reps ? ` × ${esc(x.reps)}` : ' sets'}, <span class="excount">${n} of ${x.draft.length} done</span><span class="foldvol">${volText(x) && ', ' + volText(x)}</span></span></span>${icon('down')}</button></h2>
         <div class="exbody" ${open ? '' : 'inert'}><div>${demoButton(x.exercise, 'demo')}${sw ? `<p class="swapped">Swapped from ${esc(sw.from)}.${n || g.done ? '' : ` <button data-a="unswapMine" data-v="${esc(sw.id)}">Swap back</button>`}</p>` : ''}${x.note ? `<p class="excue">${esc(x.note)}</p>` : ''}${aimBox(x.aim)}
         <div class="sets"><span></span><span class="h">Weight (${settings.units})</span><span class="h">${timed ? 'Time' : 'Reps'}</span><span class="h">Done</span>${x.draft.map((s, n) => setRow(x, s, n)).join('')}</div>
-        <div class="tools"><button class="btn slim" data-a="addSet">Add set</button><button class="btn slim dropset" data-a="dropSet" ${x.draft.length > x.sets ? '' : 'hidden'}>Remove set</button>${then ? `<span class="then">Then straight to ${esc(then.exercise)}</span>` : `<button class="btn slim" data-a="rest" data-v="${restSecs(x.rest) || 90}" aria-label="Start the rest timer">${icon('clock')}${x.rest ? 'Rest ' + esc(x.rest) : 'Rest timer'}</button>`}</div>
+        <div class="tools"><button class="btn slim" data-a="addSet">Add set</button><button class="btn slim dropset" data-a="dropSet" ${x.draft.length > x.sets ? '' : 'hidden'}>Remove set</button>${then ? `<span class="then">Then straight to ${esc(then.exercise)}</span>` : `<button class="btn slim" data-a="restDay" data-v="${restSecs(x.rest) || 90}" aria-label="Start the rest timer">${icon('clock')}${x.rest ? 'Rest ' + esc(x.rest) : 'Rest timer'}</button>`}</div>
         <p class="newbest" role="status" ${line ? '' : 'hidden'}>${line}</p>
         <p class="exvol"><span class="volnow">${volLine(x)}</span>${prev ? `<span>Last time ${esc(volume(prev.log) && !timed ? `${fmt(volume(prev.log))} ${settings.units}` : showLog(prev.log))}${prev.rpe ? `, RPE ${prev.rpe}` : ''}</span>` : ''}</p>
         <div class="rpe" role="group" aria-label="Effort, RPE" ${n || x.rpe ? '' : 'hidden'}><span>How hard was your hardest set? (RPE)</span><div>${[5, 6, 7, 8, 9, 10].map(n => `<button data-a="rpe" data-v="${n}" aria-pressed="${x.rpe === n}">${n}</button>`).join('')}</div></div>
@@ -2367,8 +2453,10 @@ function weekOf(c, w) {
   const s = c.summary || {}, inn = d => d >= w.from && d <= w.to, did = (s.dates || []).filter(inn).length, per = s.per || 0, ws = s.weights || [], now = ws.filter(x => inn(x[0])), before = ws.filter(x => x[0] < w.from), z = now[now.length - 1], a = before[before.length - 1] || (now.length > 1 ? now[0] : null);
   const o = { did, per, bests: (s.bests || []).filter(x => inn(x[0])), move: z && a ? Math.round((z[1] - a[1]) * 10) / 10 : null, weighed: !!z, food: (s.food || []).filter(inn).length, acts: (s.acts || []).filter(inn).length };
   // How many of the days left could still hold a workout: today is used up once they have trained.
-  const room = w.left - ((s.dates || []).includes(today()) ? 1 : 0);
-  o.group = c.started > w.to && !did ? 'after' : !s.total ? 'none' : per && did >= per ? 'great' : c.started >= w.from && c.started <= w.to ? 'new' : s.left === 0 && !did ? 'none' : !w.last ? (per - did > room ? 'slip' : 'close') : did < per / 2 || !did ? 'slip' : 'close';
+  // Days they marked as rest are used up too.
+  const sched = (c.profile || {}).sched || {}, gone = new Set([...(s.dates || []), ...(sched.rests || [])].filter(d => d >= today() && d <= w.to)), room = Math.max(0, w.left - gone.size);
+  o.togo = Math.max(0, Math.min(per - did, s.left ?? per)); o.spare = room - o.togo; o.days = dayNames(sched.days);
+  o.group = c.started > w.to && !did ? 'after' : !s.total ? 'none' : per && did >= per ? 'great' : c.started >= w.from && c.started <= w.to ? 'new' : s.left === 0 && !did ? 'none' : !w.last ? (o.togo > room ? 'slip' : 'close') : did < per / 2 || !did ? 'slip' : 'close';
   return o;
 }
 const GROUPS = w => [['great', 'Great job', 'Did every workout planned'], ['slip', 'Slipping', w.last ? 'Did less than half' : 'Not enough days left to do them all'], ['close', w.last ? 'Almost there' : 'On track', w.last ? 'Missed a workout or two' : 'Can still do every workout'], ['new', 'Just started', 'Their first week'], ['none', 'Needs a program', 'Nothing to train right now']];
@@ -2381,7 +2469,7 @@ function nudgeText(c, k) {
 const sentKey = c => c.id + weekRange(S.week).from;
 function weekCard(c, w) {
   const o = weekOf(c, w), k = o.group === 'great' ? 'great' : 'check', sent = (S.sent || {})[sentKey(c)];
-  const bits = [o.per ? (o.did > o.per ? `${plural(o.did, 'workout')}, ${o.per} planned` : `${o.did} of ${plural(o.per, 'workout')}`) : '', o.move !== null ? (o.move ? `${o.move > 0 ? 'Up' : 'Down'} ${fmt(Math.abs(o.move))} ${settings.units}` : 'Weight the same') : o.weighed ? 'Weighed in' : '', `Food logged ${o.food ? plural(o.food, 'day') : 'never'}`.replace('logged never', 'not logged'), o.acts ? actCount(o.acts) : ''].filter(Boolean);
+  const bits = [o.per ? (o.did > o.per ? `${plural(o.did, 'workout')}, ${o.per} planned` : `${o.did} of ${plural(o.per, 'workout')}`) : '', o.move !== null ? (o.move ? `${o.move > 0 ? 'Up' : 'Down'} ${fmt(Math.abs(o.move))} ${settings.units}` : 'Weight the same') : o.weighed ? 'Weighed in' : '', `Food logged ${o.food ? plural(o.food, 'day') : 'never'}`.replace('logged never', 'not logged'), o.acts ? actCount(o.acts) : '', !w.last && o.togo && o.group === 'close' ? (o.spare > 0 ? `${plural(o.spare, 'rest day')} left` : 'No rest days left') : '', o.days ? 'Trains ' + o.days : ''].filter(Boolean);
   return `<section class="card wk"><div class="row"><span class="who">${initials(c.name)}</span><h3 class="grow">${esc(c.name)}</h3></div><div class="chips">${bits.map(b => `<span>${esc(b)}</span>`).join('')}</div>
     ${o.bests.length ? `<div>${o.bests.slice(-3).reverse().map(b => `<p class="bestline">${icon('cup')}<span>New best: ${esc(bestSay(b))}</span></p>`).join('')}${o.bests.length > 3 ? `<p class="small mute">and ${o.bests.length - 3} more</p>` : ''}</div>` : ''}
     <div class="row wrap">${o.group === 'none' ? '' : `<button class="btn slim ${sent ? '' : 'main'}" data-a="nudge" data-v="${c.id}" data-k="${k}" ${sent ? 'disabled' : ''}>${sent ? 'Sent' : k === 'great' ? 'Say great job' : 'Check in'}</button>`}<button class="btn slim" data-a="goClient" data-v="${c.id}" data-k="${o.group === 'none' ? 'program' : 'overview'}">Open</button></div></section>`;
@@ -2729,7 +2817,7 @@ const ADMIN = {
   program(c, d) {
     const gs = groups(d.workouts), weeks = [...new Set(gs.map(g => g.week))], n = gs.find(g => !g.done);
     const tr = c.profile && c.profile.training;
-    return requestCard(detail.request) + `<section class="card stack"><div class="row between wrap"><h2>Training details</h2><button class="btn slim" data-a="editTraining">${tr ? 'Edit' : 'Fill in'}</button></div>${tr ? `<dl class="kv">${trainingLines(tr).map(l => `<dt>${l[0]}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl>` : `<p class="mute">Not filled in yet. ${c.profile && c.profile.ask && c.profile.ask.training === false ? 'This client is not asked, so fill it in here if you want it in the prompt.' : 'Your client is asked on their Today screen, or you can fill it in here.'} The answers go into the Build with AI prompt.</p>`}</section>` + `<div class="row wrap"><button class="btn main" data-a="savedPrograms">Ready-made programs</button><button class="btn" data-a="build">Build with AI</button><button class="btn" data-a="exercise">Add exercise</button>${d.workouts.length ? '<button class="btn" data-a="saveProgram">Save this program</button>' : ''}</div>${swapCard(c)}` + (weeks.map(w => `<details ${!n || n.week === w ? 'open' : ''}><summary>Week ${w}</summary><div class="stack">${gs.filter(g => g.week === w).map(g => `<section class="card"><div class="row between wrap"><h3>${esc(g.day)}</h3><span class="small mute">${g.done ? `Finished ${nice(g.done)}, ${fmt(g.items.reduce((s, x) => s + volume(x.log), 0))} ${settings.units}${logged(g)}` : ''}</span></div>
+    return requestCard(detail.request) + `<section class="card stack"><div class="row between wrap"><h2>Training details</h2><button class="btn slim" data-a="editTraining">${tr ? 'Edit' : 'Fill in'}</button></div><p class="small mute">${dayNames(((c.profile || {}).sched || {}).days) ? `Usual workout days: ${dayNames(c.profile.sched.days)}.` : 'No usual workout days picked yet.'} You can set them with Edit at the top.</p>${tr ? `<dl class="kv">${trainingLines(tr).map(l => `<dt>${l[0]}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl>` : `<p class="mute">Not filled in yet. ${c.profile && c.profile.ask && c.profile.ask.training === false ? 'This client is not asked, so fill it in here if you want it in the prompt.' : 'Your client is asked on their Today screen, or you can fill it in here.'} The answers go into the Build with AI prompt.</p>`}</section>` + `<div class="row wrap"><button class="btn main" data-a="savedPrograms">Ready-made programs</button><button class="btn" data-a="build">Build with AI</button><button class="btn" data-a="exercise">Add exercise</button>${d.workouts.length ? '<button class="btn" data-a="saveProgram">Save this program</button>' : ''}</div>${swapCard(c)}` + (weeks.map(w => `<details ${!n || n.week === w ? 'open' : ''}><summary>Week ${w}</summary><div class="stack">${gs.filter(g => g.week === w).map(g => `<section class="card"><div class="row between wrap"><h3>${esc(g.day)}</h3><span class="small mute">${g.done ? `Finished ${nice(g.done)}, ${fmt(g.items.reduce((s, x) => s + volume(x.log), 0))} ${settings.units}${logged(g)}` : ''}</span></div>
       <div class="scroll"><table><thead><tr><th></th><th>Exercise</th><th>Sets</th><th>Reps</th><th>Logged</th><th>Volume</th><th>RPE</th><th>Notes</th><th></th></tr></thead><tbody>${g.items.map(x => `<tr><td>${demoButton(x.exercise, 'thumb')}</td><td class="w"><b>${esc(x.exercise)}</b>${x.ss ? ` <span class="tag">Superset ${x.ss}</span>` : ''}</td><td>${x.sets}</td><td>${esc(x.reps)}</td><td>${showLog(x.log)}</td><td>${x.log ? fmt(volume(x.log)) : ''}</td><td>${x.rpe}</td><td class="w">${esc(x.note)}${x.clientNote ? `<div class="cue" style="margin-top:4px">“${esc(x.clientNote)}”</div>` : ''}</td><td><button class="btn slim" data-a="exercise" data-v="${x.row}">Edit</button></td></tr>`).join('')}</tbody></table></div></section>`).join('')}
       <div><button class="btn slim" data-a="copyWeek" data-v="${w}">Copy week ${w} to a new week</button></div></div></details>`).join('') || '<p class="card empty">No program yet. Start from a ready-made one, let AI build one, or add exercises yourself.</p>');
   },
@@ -2757,10 +2845,10 @@ document.addEventListener('change', e => {
 let confirmed = null;
 function ask(title, text, label, job) { confirmed = job; modal(title, `<p style="margin-bottom:18px">${text}</p><div class="row"><button class="btn main" data-a="yes">${label}</button><button class="btn" data-a="close">Cancel</button></div>`); }
 /* Kinds of automatic message, in the order Settings lists them. The keys match AUTO_KINDS in Code.gs. */
-const AUTO = [['program', 'Program and target updates', 'When you add a program or change their macros'], ['miss', 'Missed workouts and food', 'The morning after, in one message if both were missed'], ['remind', 'Check-ins and questions', 'When a check-in is due or questions are unanswered'], ['week', 'Week finished', 'When every workout in a week is done']];
+const AUTO = [['program', 'Program and target updates', 'When you add a program or change their macros'], ['miss', 'Missed workouts and food', 'When every day left is needed to finish the week, or a week ended short. Food the morning after'], ['remind', 'Check-ins and questions', 'When a check-in is due or questions are unanswered'], ['week', 'Week finished', 'When every workout in a week is done']];
 function clientForm(c, lead) {
   modal(c ? 'Edit client' : 'Add client', `<form class="stack" data-f="client">${lead ? `<input type="hidden" name="ref" value="${esc(lead.id)}">${lead.contact.includes('@') ? '' : `<p class="note small">Their number is ${esc(lead.contact)}. Write it down to text them their link.</p>`}` : ''}<label>Name<input name="name" maxlength="80" required value="${esc((c || lead || {}).name)}"></label><label>Goal (your client can see this)<input name="goal" maxlength="200" placeholder="Build muscle, 4 days a week" value="${esc(((c || lead || {}).goal || '').slice(0, 200))}"></label>
-    <label>Client's email (optional)<input name="email" type="email" maxlength="120" value="${esc(c ? c.email : lead && lead.contact.includes('@') ? lead.contact : '')}"></label><p class="small mute">Your replies and automatic messages are emailed here. Without it they only show in the app. Ask them to check spam for the first one and mark it Not spam.</p>${c ? `<label>Status<select name="active"><option value="1">Active</option><option value="" ${c.status === 'Active' ? '' : 'selected'}>Archived (link stops working)</option></select></label>` : ''}<div class="optset"><p>Ask this client to fill in</p><label class="check"><input type="checkbox" name="askNutrition" ${c && c.profile && c.profile.ask && c.profile.ask.nutrition === false ? '' : 'checked'}><span><b>Nutrition questions</b><br><span class="small mute">Sets their starting macros</span></span></label><label class="check"><input type="checkbox" name="askTraining" ${c && c.profile && c.profile.ask && c.profile.ask.training === false ? '' : 'checked'}><span><b>Training questions</b><br><span class="small mute">Equipment, schedule, pain and focus areas</span></span></label><p class="small mute" style="font-weight:400">Turn these off for someone you already know well. You can still fill in either one yourself.</p></div><label class="check"><input type="checkbox" name="auto" ${c && c.profile && c.profile.auto && c.profile.auto.off ? '' : 'checked'}><span><b>Automatic messages</b><br><span class="small mute">Program updates, reminders and missed days</span></span></label><label class="check"><input type="checkbox" name="suggest" ${c && c.profile && c.profile.suggest === false ? '' : 'checked'}><span><b>Weight suggestions</b><br><span class="small mute">Tells them when to add weight, stay or go lighter</span></span></label><button class="btn main">${c ? 'Save' : 'Add client'}</button></form>`);
+    <label>Client's email (optional)<input name="email" type="email" maxlength="120" value="${esc(c ? c.email : lead && lead.contact.includes('@') ? lead.contact : '')}"></label><p class="small mute">Your replies and automatic messages are emailed here. Without it they only show in the app. Ask them to check spam for the first one and mark it Not spam.</p>${c ? `<label>Status<select name="active"><option value="1">Active</option><option value="" ${c.status === 'Active' ? '' : 'selected'}>Archived (link stops working)</option></select></label>` : ''}<div class="optset"><p>Usual workout days (optional)</p>${dayPick(c && c.profile && c.profile.sched && c.profile.sched.days)}<p class="small mute" style="font-weight:400">Leave empty and the client picks their own. They can change these too.</p></div><div class="optset"><p>Ask this client to fill in</p><label class="check"><input type="checkbox" name="askNutrition" ${c && c.profile && c.profile.ask && c.profile.ask.nutrition === false ? '' : 'checked'}><span><b>Nutrition questions</b><br><span class="small mute">Sets their starting macros</span></span></label><label class="check"><input type="checkbox" name="askTraining" ${c && c.profile && c.profile.ask && c.profile.ask.training === false ? '' : 'checked'}><span><b>Training questions</b><br><span class="small mute">Equipment, schedule, pain and focus areas</span></span></label><p class="small mute" style="font-weight:400">Turn these off for someone you already know well. You can still fill in either one yourself.</p></div><label class="check"><input type="checkbox" name="auto" ${c && c.profile && c.profile.auto && c.profile.auto.off ? '' : 'checked'}><span><b>Automatic messages</b><br><span class="small mute">Program updates, reminders and missed days</span></span></label><label class="check"><input type="checkbox" name="suggest" ${c && c.profile && c.profile.suggest === false ? '' : 'checked'}><span><b>Weight suggestions</b><br><span class="small mute">Tells them when to add weight, stay or go lighter</span></span></label><button class="btn main">${c ? 'Save' : 'Add client'}</button></form>`);
 }
 function exerciseForm(x) {
   const last = groups(detail.data.workouts).pop() || { week: 1, day: 'Day 1' }, v = x || { week: last.week, day: last.day, sets: 3 };
@@ -3067,6 +3155,22 @@ const ACTIONS = {
     if (pl.today.length) return ask('Second workout today?', `You already finished <b>${esc(pl.today[0].day)}</b> today. Recovery is part of the program, so one workout a day is the plan unless your coach said otherwise.`, 'Open it anyway', go);
     if (mid) return ask('Finish the other one first?', `<b>${esc(mid.day)}</b> is started but not finished. Finish it, or carry on to this one.`, 'Open this one', go);
     go();
+  },
+  day(b, v) {
+    const sp = weekNow(), i = Math.round((asDate(v) - asDate(monday())) / 864e5), is = sp && sp.days[i], n = next(); if (!sp) return;
+    // The next workout goes on the first planned day, the one after it on the second, and so on.
+    const pl = plan(), at = pl.gs.indexOf(n), queue = pl.gs.filter((g, j) => !g.done && j >= at), nth = sp.days.slice(sp.now, i).filter(d => d === 'train').length, g = is === 'train' && queue[nth];
+    const text = is === 'rested' ? 'You marked this as a rest day.' : g ? `<b>${esc(g.day)}</b> is planned.` : is === 'rest' ? 'This is a rest day. Nothing is planned.' : 'Nothing is planned yet. You can train or rest.';
+    modal(v === today() ? 'Today' : DAYS[i], `<div class="stack"><p>${text}</p>${is === 'rested' ? `<button class="btn main wide" data-a="restDay" data-v="${v}" data-k="off">Take the rest day back</button>` : is === 'rest' ? '' : `<button class="btn main wide" data-a="restDay" data-v="${v}">Rest this day</button>`}<button class="btn wide" data-a="pickDays">Change my usual days</button></div>`);
+  },
+  restDay(b, v) {
+    const on = b.dataset.k !== 'off', sp = weekNow(), i = Math.round((asDate(v) - asDate(monday())) / 864e5);
+    if (on && sp && sp.left && !sp.spare && sp.days[i] !== 'rested') return ask('No rest days left', `You have ${plural(sp.left, 'workout')} and ${plural(sp.room, 'day')} left this week. If you rest, what does not fit carries over to next week. Nothing is lost.`, 'Rest anyway', y => setRest(y, v, true));
+    setRest(b, v, on);
+  },
+  pickDays() {
+    const sp = weekNow(), k = sp ? sp.size : 0;
+    modal('Your workout days', `<form class="stack" data-f="days"><p>${k ? `Pick ${plural(k, 'day')}. Your program has ${plural(k, 'workout')} a week.` : 'Pick the days you usually train.'}</p>${dayPick(profile.sched && profile.sched.days)}<p class="small mute">These are only your usual days. If you miss one or rest, the workout moves to the next free day. All that counts is getting them in by Sunday.</p><button class="btn main">Save my days</button></form>`);
   },
   training() { modal('Your training', trainingForm(profile.training, true, profile.trainingDays)); },
   editTraining() { const p = current().profile || {}; modal('Training details', trainingForm(p.training, false, p.trainingDays)); },
@@ -3463,6 +3567,11 @@ document.addEventListener('submit', async e => {
     if (g) { TOKEN = g.t || ''; saveToken(); closeModal(); toast('PIN changed'); }
     return;
   }
+  if (kind === 'days') {
+    const days = pickedDays(v), sp = weekNow(), k = sp ? sp.size : 0;
+    if (k ? days.length !== k : !days.length) return toast(k ? `Pick ${plural(k, 'day')}. You have ${days.length}.` : 'Pick at least one day.');
+    const g = await busy(b, () => call('schedule', { days })); if (g) { profile.sched = g.sched; closeModal(); render(); toast('Days saved'); } return;
+  }
   if (kind === 'email') { if (await busy(b, () => call('prefs', { ...prefs, email: v.email }))) { profile.email = v.email; toast(v.email ? 'Email saved' : 'Email removed'); } return; }
   if (kind === 'pin') {
     if (S.gate === 'create' && v.pin !== v.pin2) return toast('The two PINs do not match.');
@@ -3477,7 +3586,7 @@ document.addEventListener('submit', async e => {
   if (kind === 'intake') { r = await send(b, 'intake', readProfile(v)); if (r) toast(profile.last && profile.last.action === 'START' ? 'Your targets are set' : 'Thanks. Your coach will set your targets.'); }
   if (kind === 'checkin') { if (await send(b, 'checkIn', { weight: number(v.weight), waist: number(v.waist), fat: number(v.fat), muscle: number(v.muscle), concern: toBool(v.concern) })) modal('Check-in done', `<div class="note">${planText(profile.last)}</div><button class="btn main wide" data-a="close" style="margin-top:14px">OK</button>`); return; }
   if (kind === 'profile') r = await adminSend(b, 'profile', { ...readProfile(v), paused: !!v.paused, concern: !!v.concern, recalc: !!v.recalc }, 'Profile saved');
-  if (kind === 'client') { if (S.client) r = await adminSend(b, 'updateClient', { ...v, active: !!v.active, askNutrition: !!v.askNutrition, askTraining: !!v.askTraining, auto: !!v.auto, suggest: !!v.suggest }); else { r = await send(b, 'addClient', { ...v, askNutrition: !!v.askNutrition, askTraining: !!v.askTraining, auto: !!v.auto, suggest: !!v.suggest }); if (r) ACTIONS.openClient(null, r.id); } }
+  if (kind === 'client') { if (S.client) r = await adminSend(b, 'updateClient', { ...v, active: !!v.active, askNutrition: !!v.askNutrition, askTraining: !!v.askTraining, auto: !!v.auto, suggest: !!v.suggest, days: dayNames(pickedDays(v)) === dayNames(((current().profile || {}).sched || {}).days) ? undefined : pickedDays(v) }); else { r = await send(b, 'addClient', { ...v, askNutrition: !!v.askNutrition, askTraining: !!v.askTraining, auto: !!v.auto, suggest: !!v.suggest, days: pickedDays(v) }); if (r) ACTIONS.openClient(null, r.id); } }
   if (kind === 'exercise') {
     const was = detail.data.workouts.find(x => x.row === +f.dataset.row), k = nameKey(v.exercise), t = v.demo.trim().toLowerCase();
     const pick = !t ? '' : t === 'no picture' ? 'none' : (DEMOS.find(d => d[1].toLowerCase() === t) || [])[0];
