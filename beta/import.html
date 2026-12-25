@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<title>Move to the new app</title>
+<script src="config.js"></script>
+<style>
+  :root { --bg: #F2F1F8; --ink: #16152B; --mute: #5F5D7C; --line: #16152B26; color-scheme: light dark; } @media (prefers-color-scheme: dark) { :root { --bg: #07070F; --ink: #F3F2FB; --mute: #A3A1C0; --line: #FFFFFF2E; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; } main { max-width: 480px; margin: 0 auto; padding: 32px 18px; display: grid; gap: 16px; } h1 { margin: 0; font-size: 26px; } p { margin: 0; color: var(--mute); }
+  label { display: grid; gap: 6px; font-weight: 600; } input { font: inherit; min-height: 46px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: none; color: inherit; min-width: 0; } button { font: inherit; font-weight: 600; min-height: 50px; border: 0; border-radius: 99px; background: linear-gradient(100deg, #9D8DFF, #5AD8FF); color: #0B0B18; } button:disabled { opacity: .5; }
+</style>
+</head>
+<body><main>
+  <h1>Move to the new app</h1>
+  <p>Brings over every client, program, log, photo and message from the Google version. It only works while this app is still empty. Nothing in the Google version changes.</p>
+  <form style="display:grid;gap:16px">
+    <label>Dashboard link of this new app<input id="link" type="password" autocomplete="off" required></label>
+    <label>The file you saved from your coach sheet<input id="file" type="file" accept="application/json,.json" required></label>
+    <button>Bring everything over</button>
+  </form>
+  <p id="say" role="status"></p>
+</main>
+<script>
+  const $ = id => document.getElementById(id), say = t => { $('say').textContent = t; };
+  document.querySelector('form').onsubmit = async e => {
+    e.preventDefault(); const b = document.querySelector('button'); b.disabled = true;
+    try {
+      const key = ($('link').value.match(/[?&]k=([A-Za-z0-9]+)/) || [])[1]; if (!key) throw new Error('That is not a dashboard link.');
+      const m = JSON.parse(await $('file').files[0].text()), ask = async (op, v) => { const r = await (await fetch(window.TALLY_API, { method: 'POST', body: JSON.stringify({ op, key, ...v }) })).json(); if (r.error) throw new Error(r.error); return r.ok; };
+      say('Starting'); await ask('importStart', { master: m.master });
+      for (const [i, c] of m.clients.entries()) {
+        say(`Client ${i + 1} of ${m.clients.length}`); await ask('importClient', { id: c.id, goals: c.goals, tabs: c.tabs });
+        const p = Object.entries(c.photos || {}); for (let k = 0; k < p.length; k += 10) await ask('importPhotos', { id: c.id, photos: Object.fromEntries(p.slice(k, k + 10)) });
+      }
+      const r = await ask('importEnd', { settings: m.settings });
+      try { localStorage.setItem('tally2-k', r.key); } catch (x) {}
+      say('Done. Everything is here. Delete the file now, because it holds private links. '); const a = document.createElement('a'); a.href = 'app.html'; a.textContent = 'Open the dashboard'; $('say').append(a); $('link').value = '';
+    } catch (x) { say(x.message || 'That did not work.'); b.disabled = false; }
+  };
+</script>
+</body></html>
