@@ -568,6 +568,15 @@ body.reviewing #app { padding-bottom: calc(120px + var(--sb)); } body.reviewing 
 .sess .row.wrap { margin-top: 10px; } .gone b { text-decoration: line-through; opacity: .6; } .alerts { display: grid; gap: 8px; } .alerts p { margin: 0; } .bad { background: var(--warnbg) !important; }
 .totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; text-align: center; } .totals b { display: block; font: 500 20px var(--head); font-variant-numeric: tabular-nums; }
 dialog .optset { grid-template-columns: minmax(0, 1fr); } dialog h2 { min-width: 0; overflow-wrap: anywhere; } .optset > .btn.slim { white-space: normal; min-width: 0; padding-top: 8px; padding-bottom: 8px; }
+.mgroup { gap: 10px; } .mrow { padding: 14px 16px !important; } .mtop { display: flex; align-items: center; gap: 12px; } .mname { flex: 1; min-width: 0; text-align: left; display: grid; gap: 3px; min-height: 48px; align-content: center; overflow-wrap: anywhere; } .mname b { font-weight: 600; font-size: 17px; } .mbody { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line); } .stars { color: var(--mark, var(--ink)); }
+.how { margin: 0; padding-left: 22px; display: grid; gap: 8px; } .steps3, .sub.two { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .sub.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sub.two button { white-space: normal; padding: 9px 6px; }
+.steps3 button { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 4px; font-size: clamp(13px, 3.7vw, 15px); } .steps3 i { flex: none; width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--ui); background: var(--faint); color: var(--ink); } .steps3 i.ok { background: var(--igrad); color: var(--ion); } .steps3 i svg { width: 13px; height: 13px; }
+.bar { height: 7px; border-radius: 9px; background: var(--faint); overflow: hidden; } .bar i { display: block; height: 100%; background: var(--igrad); transition: width .25s; } .shoptop { gap: 10px; }
+.ticks > button { min-height: 54px; } .box { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--mute); display: grid; place-items: center; } .box svg { width: 16px; height: 16px; opacity: 0; } .ticks [aria-checked=true] .box { background: var(--igrad); border-color: transparent; color: var(--ion); } .ticks [aria-checked=true] .box svg { opacity: 1; } .ticks [aria-checked=true] .grow, .ticks .got .grow { text-decoration: line-through; color: var(--mute); } .warnt { color: var(--warn); }
+.way { display: flex; gap: 14px; align-items: center; cursor: pointer; padding: 14px 16px !important; } .way input { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; accent-color: var(--i1); } .way:has(:checked) { border-color: var(--i1); }
+.five { border: 0; margin: 0; padding: 0; min-width: 0; } .five legend { padding: 0; margin-bottom: 8px; font-weight: 600; } .five > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .five .chip span { text-align: center; min-height: 44px; display: grid; place-items: center; padding: 0; } .five p { margin: 6px 0 0; }
+.said { padding: 10px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .said:first-child { border: 0; padding-top: 0; } .meal.did { opacity: .8; }
+@media (max-width: 350px) { .steps3 button { gap: 4px; font-size: 12px; } .steps3 i { width: 17px; height: 17px; font-size: 11px; } .steps3 i svg { width: 11px; height: 11px; } }
 </style>
 </head>
 <body>
@@ -3642,7 +3651,7 @@ function moreCards() {
   const s = mySessions(), n = s.list.find(x => x.status !== 'cancelled'), f = app.food || {}, off = s.list.filter(x => x.status === 'cancelled').length, rows = [];
   if (n) rows.push(row('sessions', 'cal', at12(n, s.today), n.status === 'requested' ? `Waiting for ${coachName()} to confirm` : `Session with ${coachName()}${n.place ? ', ' + n.place : ''}`));
   else if (s.mode !== 'off' || off) rows.push(row('sessions', 'cal', s.mode !== 'off' ? 'Book a session' : 'Your sessions', off ? 'A session was cancelled' : `In person with ${coachName()}`));
-  if (f.active) rows.push(row('meals', 'food', "Today's meals", f.active.days[(asDate(today()).getDay() + 6) % 7].meals.map(m => f.active.meals[m.id].name).slice(0, 2).join(', ') + ' and more'));
+  if (f.active) rows.push(row('meals', 'food', ...mealStep(f.active)));
   return `${f.on && !f.answers ? `<section class="card install"><span class="grow"><b>Food questionnaire</b><p class="small mute">About 3 minutes. Your coach uses it to plan meals you like that fit your macros.</p></span><button class="btn slim main" data-a="foodForm">Start</button></section>` : ''}${rows.length ? `<div class="list">${rows.join('')}</div>` : ''}`;
 }
 VIEWS.sessions = () => {
@@ -3663,29 +3672,157 @@ VIEWS.sessions = () => {
 
 /* ---------- Food plan: what both sides see ---------- */
 const mealLine = m => `${fmt(m.calories)} cal: ${m.protein} protein, ${m.carbs} carbs, ${m.fat} fat`;
-/** which: '' for the client, 'draft' or 'active' for the coach. */
-function weekPlan(w, which) {
-  const wd = (asDate(today()).getDay() + 6) % 7; if (S.mday === undefined || !w.days[S.mday]) S.mday = wd;
-  const d = w.days[S.mday], mine = !which, tab = S.mtab === 'shop' ? 'shop' : 'days';
-  const names = mine && S.mday === wd ? data.meals.filter(m => m.date === today()).map(m => m.meal) : [];
-  const card = (m, i) => { const r = w.meals[m.id]; return `<section class="card stack meal"><div><div class="row between"><p class="eyebrow">${m.slot}</p>${names.includes(r.name) ? '<span class="tag">Logged today</span>' : m.left ? '<span class="tag">From last night</span>' : ''}</div><h3 style="margin-top:4px">${esc(r.name)}</h3><p class="small mute" style="margin-top:2px">${mealLine(m)}</p></div>
-    <ul class="eat">${m.foods.map(f => `<li><b>${esc(f.a)}</b> ${esc(f.b)}${f.g ? ` <span class="small mute">${f.g}</span>` : ''}</li>`).join('')}</ul>
-    <details class="fold"><summary>How to make it (${r.minutes} min)</summary><ol>${r.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${r.extras ? `<p class="small mute">Season with: ${esc(r.extras)}.</p>` : ''}</details>
-    <div class="row wrap">${mine ? `<button class="btn slim main" data-a="mLog" data-v="${i}">Log it</button>` : ''}<button class="btn slim" data-a="mSwap" data-v="${i}" data-w="${which}">Swap</button></div></section>`; };
-  return `<div class="sub"><button data-a="mTab" data-v="days" aria-current="${tab === 'days'}">Meals</button><button data-a="mTab" data-v="shop" aria-current="${tab === 'shop'}">Shopping list</button></div>
-    ${tab === 'shop' ? `<p class="small mute">Everything for one full week. Weights are for food before cooking, except where it says cooked.</p>${w.shop.map(s => `<section class="stack"><h3>${esc(s.aisle)}</h3><div class="card"><ul class="eat">${s.items.map(x => `<li><b>${esc(x.a)}</b> ${esc(x.b)}</li>`).join('')}</ul></div></section>`).join('')}`
-      : `<div class="weekpick seven" role="group" aria-label="Day">${DAYS.map((n, i) => `<button data-a="mDay" data-v="${i}" class="${i === wd ? 'now' : ''}" aria-current="${i === S.mday}" aria-label="${n}">${n.slice(0, 3)}</button>`).join('')}</div>
-      <div class="card"><div class="totals">${[['calories', 'cal'], ['protein', 'protein'], ['carbs', 'carbs'], ['fat', 'fat']].map(([k, l]) => `<span><b>${fmt(d.total[k])}</b><span class="small mute">of ${fmt(w.goal[k])} ${l}</span></span>`).join('')}</div></div>${d.meals.map(card).join('')}`}`;
+const SLOTS = [['b', 'Breakfast'], ['m', 'Lunch and dinner'], ['s', 'Snacks']], wdOf = d => (asDate(d).getDay() + 6) % 7, addDays = (d, n) => { const x = asDate(d); x.setDate(x.getDate() + n); return iso(x); };
+const onDays = (at, first = 0) => { const d = [...new Set(at.map(x => x[0]))].sort((a, b) => (a - first + 7) % 7 - (b - first + 7) % 7); return d.length === 7 ? 'Every day' : d.map(i => DAYS[i].slice(0, 3)).join(', '); };
+const longDay = d => asDate(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+/** The date a day of the plan falls on, once the meals are set. */
+const dateOf = (w, d) => addDays(w.from, (d - wdOf(w.from) + 7) % 7);
+const ended = w => !!w && today() > addDays(w.from, 6);
+const atePlan = (date, name) => data.meals.some(m => m.date === date && m.meal === name);
+/** Made: ticked as cooked, or already logged on its day. */
+const madeIt = (p, [d, i]) => !!(p.w && (p.w.made[`${d}-${i}`] || client && atePlan(dateOf(p.w, d), p.meals[p.days[d].meals[i].id].name)));
+const rateLine = (id, f) => { const c = (f.crowd || {})[id], m = (f.mine || {})[id]; return [c ? `★ ${c.taste} from ${c.n} members` : '', m ? `${client ? 'You' : 'They'} gave it ${m.taste} of 5` : ''].filter(Boolean).join('. '); };
+
+/* Shopping. Ticks are kept on the phone first, so the list works in a store with no signal. */
+const SQKEY = 'tally2-shop-' + KEY.slice(0, 10);
+let shopQ = {}; try { shopQ = JSON.parse(localStorage.getItem(SQKEY)) || {}; } catch (e) {}
+const keepQ = () => { try { if (Object.keys(shopQ).length) localStorage.setItem(SQKEY, JSON.stringify(shopQ)); else localStorage.removeItem(SQKEY); } catch (e) {} };
+const gotOf = w => client && !peek ? { ...w.got, ...shopQ } : w.got;
+const inCart = (got, x) => got[x.f] > 0 && got[x.f] >= x.g * .9;
+const shopCount = p => { const all = p.shop.flatMap(s => s.items), got = p.w ? gotOf(p.w) : {}; return [all.filter(x => inCart(got, x)).length, all.length]; };
+const shopDone = p => { const [n, of] = shopCount(p); return !!p.w && (p.w.shopped || n === of); };
+async function sendShop() {
+  clearTimeout(sendShop.t); const sent = { ...shopQ }; if (!client || peek || !Object.keys(sent).length) return;
+  try {
+    const r = await op('mealGot', { key: KEY, t: TOKEN, got: sent }); for (const k in sent) if (shopQ[k] === sent[k]) delete shopQ[k]; keepQ(); app.food = r;
+  } catch (e) { if (/^No connection/.test(e.message)) { sendShop.t = setTimeout(sendShop, 15000); return; } shopQ = {}; keepQ(); toast(e.message); render(); }
 }
-/** On the Macros page. */
+addEventListener('online', () => sendShop());
+
+/** What to do next, for the Today screen and the Macros page: [title, words under it]. */
+function mealStep(p) {
+  const w = p.w; if (!w) return ['Pick your meals for the week', 'Look through them and swap any you do not want'];
+  if (ended(w)) return ['Plan your next week of meals', 'This week of meals is done'];
+  if (!shopDone(p)) { const [n, of] = shopCount(p); return ['Shopping list', n ? `${n} of ${of} checked off` : `${of} things for your week`]; }
+  if (w.how === 'prep') { const i = prepNow(p), left = i < 0 ? [] : p.prep[i].ahead.filter(x => !x.at.every(a => madeIt(p, a))); if (left.length) return [`Meal prep ${i + 1}`, `${plural(left.length, 'meal')} to make, for ${prepDays(p.prep[i])}`]; }
+  const n = comingUp(p)[0]; return n ? [`Next: ${p.meals[n.m.id].name}`, `${n.m.slot}, ${dayOf(n.date, today()).replace(/^To/, 'to')}`] : ['Your meal plan', 'Everything is made'];
+}
+const prepDays = s => `${DAYS[s.days[0]].slice(0, 3)} to ${DAYS[s.days[s.days.length - 1]].slice(0, 3)}`;
+/** The cooking day to show first: the one these days belong to, or the next with something left to make. */
+function prepNow(p) { const n = Math.floor(gap(p.w.from, today()) / 4), open = i => p.prep[i].ahead.some(x => !x.at.every(a => madeIt(p, a))); return n < 1 && open(0) ? 0 : open(1) ? 1 : n >= 1 ? -1 : open(0) ? 0 : -1; }
+/** What is still to be made, soonest first. Lunch from last night's dinner is made along with it. */
+function comingUp(p) {
+  const out = [], start = p.w.from > today() ? p.w.from : today();
+  for (let k = 0; k < 7; k++) { const date = addDays(start, k); if (date > addDays(p.w.from, 6)) break; const d = wdOf(date); [...p.days[d].meals.entries()].sort((a, b) => EAT.indexOf(a[1].slot) - EAT.indexOf(b[1].slot)).forEach(([i, m]) => { if (!madeIt(p, [d, i]) && !(m.left && d !== wdOf(p.w.from))) out.push({ m, d, i, date }); }); }
+  return out;
+}
+const EAT = ['Breakfast', 'Snack 1', 'Lunch', 'Snack', 'Snack 2', 'Extra meal', 'Dinner', 'Snack 3'];
+
+const eatList = list => `<ul class="eat">${list.map(f => `<li><b>${esc(f.a)}</b> ${esc(f.b)}${f.g ? ` <span class="small mute">${f.g}</span>` : ''}</li>`).join('')}</ul>`;
+const howTo = r => `<ol class="how">${r.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${r.extras ? `<p class="small mute">Season with: ${esc(r.extras)}.</p>` : ''}`;
+/** Every meal of the week once, like the exercises of a program. */
+function mealList(p, which, f) {
+  return SLOTS.map(([k, title]) => {
+    const l = Object.entries(p.meals).filter(([, m]) => m.slot === k); if (!l.length) return '';
+    return `<section class="stack mgroup"><div class="sec"><h2>${title}</h2><span class="small mute">${plural(l.length, 'meal')}</span></div>${l.map(([id, m]) => {
+      const open = S.mopen === id, [d, i] = m.at[0], said = rateLine(id, f);
+      return `<div class="card mrow ${open ? 'open' : ''}"><div class="mtop"><button class="mname" data-a="mOpen" data-v="${esc(id)}" aria-expanded="${open}"><b>${esc(m.name)}</b><span class="small mute">${onDays(m.at)}. ${m.minutes} min, about ${fmt(m.calories)} cal, ${m.protein} g protein</span>${said ? `<span class="small stars">${said}</span>` : ''}</button><button class="btn slim" data-a="mSwap" data-id="${esc(id)}" data-w="${which}">Swap</button></div>${open ? `<div class="stack mbody"><p class="small mute">One portion (${DAYS[d]})</p>${eatList(p.days[d].meals[i].foods)}<h3>How to make it</h3>${howTo(m)}</div>` : ''}</div>`;
+    }).join('')}</section>`;
+  }).join('');
+}
+function mealDays(w, which) {
+  const wd = wdOf(today()); if (S.mday === undefined || !w.days[S.mday]) S.mday = wd;
+  const d = w.days[S.mday], mine = !which, names = mine && S.mday === wd ? data.meals.filter(m => m.date === today()).map(m => m.meal) : [];
+  const card = (m, i) => { const r = w.meals[m.id]; return `<section class="card stack meal"><div><div class="row between"><p class="eyebrow">${m.slot}</p>${names.includes(r.name) ? '<span class="tag">Logged today</span>' : m.left ? '<span class="tag">From last night</span>' : ''}</div><h3 style="margin-top:4px">${esc(r.name)}</h3><p class="small mute" style="margin-top:2px">${mealLine(m)}</p></div>
+    ${eatList(m.foods)}<details class="fold"><summary>How to make it (${r.minutes} min)</summary>${howTo(r)}</details>
+    <div class="row wrap">${mine ? `<button class="btn slim main" data-a="mLog" data-v="${i}">Log it</button>` : ''}<button class="btn slim" data-a="mSwap" data-v="${i}" data-w="${which}">Swap</button></div></section>`; };
+  return `<div class="weekpick seven" role="group" aria-label="Day">${DAYS.map((n, i) => `<button data-a="mDay" data-v="${i}" class="${i === wd ? 'now' : ''}" aria-current="${i === S.mday}" aria-label="${n}">${n.slice(0, 3)}</button>`).join('')}</div>
+    <div class="card"><div class="totals">${[['calories', 'cal'], ['protein', 'protein'], ['carbs', 'carbs'], ['fat', 'fat']].map(([k, l]) => `<span><b>${fmt(d.total[k])}</b><span class="small mute">of ${fmt(w.goal[k])} ${l}</span></span>`).join('')}</div></div>${d.meals.map(card).join('')}`;
+}
+const viewPick = () => `<div class="row between vpick"><button class="btn slim" data-a="mView" data-v="${S.mview === 'days' ? 'list' : 'days'}">${S.mview === 'days' ? 'See the list of meals' : 'See it day by day'}</button></div>`;
+/** tick: the client's own list, which can be checked off. */
+function shopList(p, tick) {
+  const got = p.w ? gotOf(p.w) : {}, [n, of] = shopCount(p);
+  return `<div class="card stack shoptop"><div class="row between"><b>${n} of ${of} checked off</b>${tick ? '<button class="btn slim" data-a="mCopy">Copy the list</button>' : ''}</div><div class="bar" aria-hidden="true"><i style="width:${of ? Math.round(n / of * 100) : 0}%"></i></div></div>
+    <p class="small mute">Everything for 7 days. Weights are before cooking, except where it says cooked. Freeze raw meat and fish you will not cook within 2 days, and move it to the fridge the day before you need it.</p>
+    ${p.shop.map(s => { const left = s.items.filter(x => !inCart(got, x)).length; return `<section class="stack"><div class="sec"><h3>${esc(s.aisle)}</h3><span class="small mute">${left ? left + ' left' : 'Done'}</span></div>${s.note ? `<p class="small mute">${esc(s.note)}</p>` : ''}<div class="list ticks">${s.items.map(x => { const on = inCart(got, x), more = !on && got[x.f] > 0, words = `<span class="grow">${x.a ? `<b>${esc(x.a)}</b> ` : ''}${esc(x.b)}${more ? '<br><span class="small warnt">You need more of this after your swap</span>' : ''}</span>`; return tick ? `<button data-a="mGot" data-v="${esc(x.f)}" data-g="${x.g}" role="checkbox" aria-checked="${on}"><i class="box">${icon('check')}</i>${words}</button>` : `<div class="${on ? 'got' : ''}">${words}${on ? '<span class="small mute">Got it</span>' : ''}</div>`; }).join('')}</div></section>`; }).join('')}`;
+}
+/** For the coach. which: 'draft' or 'active'. */
+function weekPlan(w, which, f) {
+  const tab = S.mtab === 'shop' ? 'shop' : 'list';
+  return `<div class="sub"><button data-a="mTab" data-v="list" aria-current="${tab === 'list'}">Meals</button><button data-a="mTab" data-v="shop" aria-current="${tab === 'shop'}">Shopping list</button></div>
+    ${tab === 'shop' ? shopList(w, false) : viewPick() + (S.mview === 'days' ? mealDays(w, which) : mealList(w, which, f))}`;
+}
+/** Where the client is with their week, in a line for the coach. */
+function mealState(p) {
+  const w = p.w; if (!w) return 'They are looking through the meals. Portions follow their macro goals.';
+  const [n, of] = shopCount(p), all = p.days.flatMap((d, i) => d.meals.map((m, j) => [i, j])), made = all.filter(a => madeIt(p, a) && w.made[a.join('-')] !== 2).length;
+  return `Set for ${longDay(w.from)} to ${longDay(addDays(w.from, 6))}, ${w.how === 'prep' ? 'cooking ahead' : 'one recipe at a time'}. Shopping: ${w.shopped ? 'done' : `${n} of ${of}`}. ${made ? `${made} of ${all.length} meals made.` : ''}`;
+}
+const ratedList = mine => { const l = Object.values(mine); return l.length ? `<section class="card stack"><h2>What they thought</h2><div>${l.slice(0, 12).map(r => `<div class="said"><b>${esc(r.name)}</b><br><span class="small mute">${[`Taste ${r.taste}`, r.ease && `easy to make ${r.ease}`, r.filling && `filling ${r.filling}`, r.keeps && `kept well ${r.keeps}`].filter(Boolean).join(', ')} of 5${r.again === false ? '. Would not make it again' : r.again ? '. Would make it again' : ''}</span>${r.note ? `<br><span class="small">${esc(r.note)}</span>` : ''}</div>`).join('')}</div></section>` : ''; };
+
+/* ---------- Food plan, for the client ---------- */
+/** On the Macros page: the plan, and the meals planned for the day being looked at, ready to log. */
 function foodCard() {
   const f = app.food || {}; if (!f.on) return '';
-  return `<div class="list">${f.active ? row('meals', 'food', 'Your meal plan', 'This week, the shopping list and how to make it') : f.answers ? row('foodForm', 'food', 'Food questionnaire filled in', 'Your coach is planning your meals. Tap to change your answers.') : row('foodForm', 'food', 'Food questionnaire', 'About 3 minutes, then your coach plans your meals')}</div>`;
+  if (!f.active) return `<div class="list">${f.answers ? row('foodForm', 'food', 'Food questionnaire filled in', 'Your coach is planning your meals. Tap to change your answers.') : row('foodForm', 'food', 'Food questionnaire', 'About 3 minutes, then your coach plans your meals')}</div>`;
+  const p = f.active, d = wdOf(S.day), step = mealStep(p);
+  return `<section class="stack"><div class="sec"><h2>From your meal plan</h2><span class="small mute">One tap adds it</span></div><div class="list">${p.days[d].meals.map((m, i) => { const r = p.meals[m.id], on = atePlan(S.day, r.name); return `<button data-a="${on ? 'mRate' : 'mLogDay'}" data-v="${on ? esc(m.id) : i}" aria-label="${on ? `${esc(r.name)} is logged. ${(f.mine || {})[m.id] ? 'Change your rating' : 'Rate it'}` : `Add ${esc(r.name)}, ${fmt(m.calories)} calories`}"><span class="grow"><span class="small mute">${m.slot}</span><br><b>${esc(r.name)}</b><br><span class="small mute">${mealLine(m)}</span></span>${on ? `<span class="tag">${(f.mine || {})[m.id] ? 'Logged' : 'Rate it'}</span>` : `<span class="plus">${icon('plus')}</span>`}</button>`; }).join('')}</div><div class="list">${row('meals', 'food', 'Your meal plan', step[0])}</div></section>`;
 }
+const stepNow = p => !p.w || ended(p.w) ? 'list' : !shopDone(p) ? 'shop' : 'cook';
+const firstSet = '<section class="card stack"><h2>Set your meals first</h2><p class="mute">Then this fits exactly what you are making.</p><div><button class="btn main" data-a="mTab" data-v="list">Look at my meals</button></div></section>';
 VIEWS.meals = () => {
-  const f = app.food || {}; if (!f.active) return header(backTo('tab', 'macros'), refresh) + `<div class="stack big"><h1>Food</h1>${foodCard() || '<p class="card empty">There is no meal plan right now.</p>'}</div>`;
-  return header(backTo('tab', 'macros'), refresh) + `<div class="stack big"><div><h1>Your meal plan</h1><p class="mute">Portions fit your macro goals and change with them.</p></div>${weekPlan(f.active, '')}<button class="btn wide" data-a="foodForm">Change my food answers</button><p class="small mute">A general meal plan, not medical advice. Always check labels for anything you are allergic to.</p></div>`;
+  const f = app.food || {}, p = f.active; if (!p) return header(backTo('tab', 'macros'), refresh) + `<div class="stack big"><h1>Food</h1>${foodCard() || '<p class="card empty">There is no meal plan right now.</p>'}</div>`;
+  const w = p.w, over = ended(w), tab = S.mtab || (S.mtab = stepNow(p)), done = { list: !!w && !over, shop: !!w && !over && shopDone(p), cook: false };
+  const steps = [['list', 'Meals'], ['shop', 'Shopping'], ['cook', w && w.how === 'prep' ? 'Meal prep' : 'Cook']];
+  return header(backTo('tab', 'macros'), refresh) + `<div class="stack big"><div><h1>Your meal plan</h1><p class="mute">${w ? `${longDay(w.from)} to ${longDay(addDays(w.from, 6))}` : 'Portions fit your macro goals and change with them.'}</p></div>
+    <div class="sub steps3">${steps.map(([v, l], i) => `<button data-a="mTab" data-v="${v}" aria-current="${tab === v}"><i class="${done[v] ? 'ok' : ''}">${done[v] ? icon('check') : i + 1}</i>${l}</button>`).join('')}</div>
+    ${over ? '<section class="card install"><span class="grow"><b>That week is done</b><p class="small mute">Start the next one with these meals. You can swap any of them first.</p></span><button class="btn slim main" data-a="mAgain">Start</button></section>' : ''}
+    ${tab === 'list' ? pickStep(p, f) : !w ? firstSet : tab === 'shop' ? shopStep(p) : cookStep(p, f)}
+    <p class="small mute">A general meal plan, not medical advice. Always check labels for anything you are allergic to.</p></div>`;
 };
+function pickStep(p, f) {
+  const w = p.w;
+  return `${w ? '' : '<p class="note small">Look through your meals. Tap one to see what is in it, and swap any you would not enjoy. When you are happy, set them to get your shopping list.</p>'}${viewPick()}${S.mview === 'days' ? mealDays(p, '') : mealList(p, '', f)}
+    <div class="stack">${w ? `<button class="btn wide" data-a="mSetForm">Change days or how I cook</button>${ended(w) ? '' : '<button class="btn wide" data-a="mAgain">Start a new week</button>'}` : '<button class="btn main wide" data-a="mSetForm">Set my meals</button>'}<button class="btn wide" data-a="foodForm">Change my food answers</button></div>`;
+}
+function shopStep(p) {
+  const all = shopDone(p), [n] = shopCount(p);
+  return shopList(p, true) + `<div class="stack">${all ? '<button class="btn main wide" data-a="mTab" data-v="cook">Start cooking</button>' : '<button class="btn main wide" data-a="mShopped">I have everything</button>'}${n ? '<button class="btn wide" data-a="mUncheck">Uncheck everything</button>' : ''}</div>`;
+}
+const rateBtn = (id, f) => `<button class="btn slim" data-a="mRate" data-v="${esc(id)}">${(f.mine || {})[id] ? 'Change my rating' : 'Rate it'}</button>`;
+function cookStep(p, f) {
+  const w = p.w, warn = shopDone(p) ? '' : '<p class="note small">Your shopping list still has things on it.</p>', other = `<button class="btn wide" data-a="mSetForm">${w.how === 'prep' ? 'Cook one recipe at a time instead' : 'Cook ahead instead'}</button>`;
+  const rate = Object.entries(p.meals).filter(([id, m]) => !(f.mine || {})[id] && m.at.some(a => dateOf(w, a[0]) <= today() && w.made[a.join('-')] !== 2 && madeIt(p, a) || w.made[a.join('-')] === 1) && !m.at.every(a => w.made[a.join('-')] === 2)).map(([id]) => id);
+  const toRate = rate.length ? `<section class="stack"><h2>How were these?</h2><div class="list">${rate.map(id => `<button data-a="mRate" data-v="${esc(id)}"><span class="grow"><b>${esc(p.meals[id].name)}</b></span><span class="tag">Rate it</span></button>`).join('')}</div></section>` : '';
+  if (w.how !== 'prep') {
+    const l = comingUp(p), n = l[0]; if (!n) return `${warn}<p class="card empty">Everything in this week is made.</p>${toRate}${other}`;
+    const r = p.meals[n.m.id];
+    return `${warn}<section class="card stack meal"><div><p class="eyebrow">Next: ${n.m.slot}, ${esc(dayOf(n.date, today()))}</p><h2 style="margin-top:6px">${esc(r.name)}</h2><p class="small mute" style="margin-top:4px">${r.minutes} min. ${mealLine(n.m)}</p></div>${n.m.both ? '<p class="note small">Make two portions. One is for lunch tomorrow, and the amounts below cover both.</p>' : ''}${eatList(n.m.both || n.m.foods)}<h3>Steps</h3>${howTo(r)}<button class="btn main wide" data-a="mMade" data-id="${esc(n.m.id)}" data-v="${madeWith(p, n)}">I made it</button><button class="btn wide" data-a="mSkip" data-v="${n.d}-${n.i}">Skip this one</button></section>${toRate}
+      ${l.length > 1 ? `<section class="stack"><h2>After that</h2><div class="list">${l.slice(1, 6).map(x => `<button data-a="mShow" data-v="${x.d}-${x.i}"><span class="grow"><b>${esc(p.meals[x.m.id].name)}</b><br><span class="small mute">${x.m.slot}, ${esc(dayOf(x.date, today()).replace(/^To/, 'to'))}. ${p.meals[x.m.id].minutes} min</span></span>${icon('go')}</button>`).join('')}</div></section>` : ''}${other}`;
+  }
+  const now = prepNow(p), at = S.prep === undefined ? Math.max(0, now) : S.prep, s = p.prep[at], by = [w.from, addDays(w.from, 4)][at];
+  return `${warn}<div class="sub two">${p.prep.map((x, i) => `<button data-a="mPrep" data-v="${i}" aria-current="${i === at}">Prep ${i + 1}: ${prepDays(x)}</button>`).join('')}</div>
+    <p class="mute">${by === today() ? 'Cook this today.' : `Cook this on ${esc(longDay(by))}, or the evening before.`} Start at the top, with what takes longest.</p>
+    ${s.once.length ? `<section class="card stack"><h2>Cook these once</h2><p class="small mute">More than one meal uses them. The amounts are already counted in the recipes below.</p><ul class="eat">${s.once.map(x => `<li><b>${esc(x.a)}</b> ${esc(x.b)}<br><span class="small mute">For ${esc(x.for.join(', ').replace(/, ([^,]*)$/, x.for.length > 1 && !/,/.test(x.for[x.for.length - 1]) ? ' and $1' : ', $1'))}</span></li>`).join('')}</ul></section>` : ''}
+    ${s.ahead.map((x, i) => { const r = p.meals[x.id], made = x.at.every(a => madeIt(p, a)); return `<section class="card stack meal ${made ? 'did' : ''}"><div><div class="row between"><p class="eyebrow">Recipe ${i + 1} of ${s.ahead.length}</p>${made ? '<span class="tag">Made</span>' : ''}</div><h2 style="margin-top:6px">${esc(r.name)}</h2><p class="small mute" style="margin-top:4px">Makes ${plural(x.at.length, 'portion')}: ${onDays(x.at, s.days[0])}. About ${r.minutes} min</p></div>${made ? `<div class="row wrap">${rateBtn(x.id, f)}<button class="btn slim" data-a="mUnmade" data-v="${x.at.map(a => a.join('-')).join(',')}">Not made yet</button></div>` : `${eatList(x.foods)}<h3>Steps</h3>${howTo(r)}<button class="btn main wide" data-a="mMade" data-id="${esc(x.id)}" data-v="${x.at.map(a => a.join('-')).join(',')}">I made it</button>`}</section>`; }).join('')}
+    ${s.fresh.length ? `<section class="stack"><h2>Make these on the day</h2><div class="list">${s.fresh.map(x => `<button data-a="mShow" data-v="${x.at[0].join('-')}"><span class="grow"><b>${esc(p.meals[x.id].name)}</b><br><span class="small mute">${onDays(x.at, s.days[0])}. ${p.meals[x.id].minutes} min</span></span>${icon('go')}</button>`).join('')}</div></section>` : ''}
+    <p class="note small">Put cooked food in the fridge within 2 hours, in shallow containers. It keeps 3 to 4 days, which is why there are two cooking days. Reheat until steaming hot.</p>${toRate}${other}`;
+}
+/** The places one round of cooking fills: a dinner that is also the next lunch counts for both. */
+const madeWith = (p, n) => [[n.d, n.i], ...(n.m.both ? [[n.d + 1, p.days[n.d + 1].meals.findIndex(m => m.left)]] : [])].map(a => a.join('-')).join(',');
+function setForm() {
+  const w = app.food.active.w, t = today(), days = [0, 1, 2, 3, 4, 5, 6].map(n => addDays(t, n)), from = w && !ended(w) ? w.from : t; if (!days.includes(from)) days.unshift(from);
+  const how = (v, title, sub) => `<label class="card way"><input type="radio" name="how" value="${v}" ${(w ? w.how : 'prep') === v ? 'checked' : ''}><span><b>${title}</b><br><span class="small mute">${sub}</span></span></label>`;
+  modal(w ? 'Days and cooking' : 'Set my meals', `<form class="stack" data-m="setMeals"><div class="optset"><p>How do you want to cook?</p><div class="stack">${how('prep', 'Meal prep', 'Two cooking days a week, several meals at once')}${how('cook', 'One recipe at a time', 'The next recipe is always ready when you are')}</div></div>${opt('First day of these meals', pickOne('from', days.map(d => [d, dayOf(d, t)]), from))}<button class="btn main">${w ? 'Save' : 'Set them and see my list'}</button><p class="small mute">You can still swap meals later.</p></form>`);
+}
+const five = (name, title, low, high, on) => `<fieldset class="five"><legend>${title}</legend><div>${[1, 2, 3, 4, 5].map(n => `<label class="chip"><input type="radio" name="${name}" value="${n}" ${on === n ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div><p class="small mute row between"><span>${low}</span><span>${high}</span></p></fieldset>`;
+/** log: a place in today's plan that can go on today's food at the same time. */
+function rateForm(id, log) {
+  const f = app.food, p = f.active, m = p && p.meals[id], r = (f.mine || {})[id] || {}; if (!m) return;
+  modal(`How was it?`, `<form class="stack" data-m="rate" data-id="${esc(id)}" data-log="${log || ''}"><p class="mute">${esc(m.name)}</p>${log ? swch('log', true, "Add it to today's food") : ''}${five('taste', 'Taste', 'Not for me', 'Loved it', r.taste)}${five('ease', 'Easy to make', 'A lot of work', 'Very easy', r.ease)}${five('filling', 'Filling', 'Still hungry', 'Full for hours', r.filling)}${m.pack > 0 ? five('keeps', 'Good as leftovers', 'Best fresh', 'Just as good', r.keeps) : ''}
+    ${opt('Would you make it again?', pickOne('again', [['yes', 'Yes'], ['no', 'No']], r.again === true ? 'yes' : r.again === false ? 'no' : ''))}<label>Note for your coach (optional)<input name="note" maxlength="300" value="${esc(r.note || '')}"></label><div class="row"><button type="submit" name="go" value="later" class="btn" formnovalidate>Later</button><button type="submit" name="go" value="save" class="btn main grow">Save my rating</button></div><p class="small mute">Your ratings shape your next plans. They also count toward the top meals, without your name.</p></form>`);
+}
 const DIET = [['any', 'Anything'], ['fish', 'Fish, no meat'], ['vegetarian', 'Vegetarian'], ['vegan', 'Vegan']], RULE = [['halal', 'Halal'], ['kosher', 'Kosher'], ['gluten', 'No gluten'], ['dairy', 'No dairy']];
 const ALLERGY = [['peanut', 'Peanuts'], ['nut', 'Tree nuts'], ['dairy', 'Milk'], ['egg', 'Eggs'], ['gluten', 'Wheat or gluten'], ['soy', 'Soy'], ['fish', 'Fish'], ['shellfish', 'Shellfish'], ['sesame', 'Sesame']];
 const LIKED = ['Chicken', 'Turkey', 'Beef', 'Pork', 'Fish', 'Shrimp', 'Eggs', 'Yogurt', 'Tofu', 'Beans', 'Rice', 'Pasta', 'Potatoes', 'Bread and wraps', 'Oats', 'Smoothies'];
@@ -3730,9 +3867,9 @@ ADMIN.meals = c => {
   const notes = f.warnings.length ? `<div class="alerts">${f.warnings.map(w => `<p class="note small ${w.serious ? 'bad' : ''}">${esc(w.text)}</p>`).join('')}</div>` : '', serious = f.warnings.some(w => w.serious);
   const draft = !d ? '' : writing ? `<section class="card stack"><h2>Claude is writing new meals</h2><p class="mute">This usually takes less than an hour, and you are told when it is ready.</p><div><button class="btn slim" data-a="mealDrop" data-v="draft">Cancel</button></div></section>`
     : d.status === 'failed' ? `<section class="card stack"><h2>That plan could not be written</h2><p class="mute">Use a mix from the app, or ask Claude again.</p><div class="row wrap"><button class="btn slim" data-a="mealDrop" data-v="draft">OK</button></div></section>`
-    : d.week ? `<section class="stack big"><div><h2>Plan to check</h2><p class="mute" style="margin-top:4px">${d.by === 'claude' ? 'Written by Claude. ' : ''}${esc(firstName(c))} sees nothing until you approve it.</p></div>${d.note ? `<p class="note small">${esc(d.note)}</p>` : ''}${notes}${serious ? `<label class="check"><input type="checkbox" id="mok" ${S.mok ? 'checked' : ''}><span><b>I checked these notes</b></span></label>` : ''}<div class="row wrap"><button class="btn main" data-a="mealOk">Approve and send</button><button class="btn" data-a="mealDrop" data-v="draft">Delete</button></div>${tools}${weekPlan(d.week, 'draft')}</section>` : '';
-  const active = f.active ? (d && d.week && !writing ? `<details class="fold"><summary>The plan ${esc(firstName(c))} has now</summary><p class="mute">Delete or approve the plan above to change this one.</p><div class="list">${Object.values(f.active.meals).map(m => `<div><span class="grow">${esc(m.name)}</span></div>`).join('')}</div></details>` : `<section class="stack big"><div><h2>Their meal plan</h2><p class="mute" style="margin-top:4px">In use now. Portions follow their macro goals.</p></div>${tools}${weekPlan(f.active, 'active')}<div><button class="btn slim" data-a="mealDrop" data-v="active">Take this plan down</button></div></section>`) : '';
-  return draft + active + (!d && !f.active ? `<section class="card stack"><h2>No plan yet</h2>${tools}</section>` : '') + answers + `<div>${off}</div>`;
+    : d.week ? `<section class="stack big"><div><h2>Plan to check</h2><p class="mute" style="margin-top:4px">${d.by === 'claude' ? 'Written by Claude. ' : ''}${esc(firstName(c))} sees nothing until you approve it.</p></div>${d.note ? `<p class="note small">${esc(d.note)}</p>` : ''}${notes}${serious ? `<label class="check"><input type="checkbox" id="mok" ${S.mok ? 'checked' : ''}><span><b>I checked these notes</b></span></label>` : ''}<div class="row wrap"><button class="btn main" data-a="mealOk">Approve and send</button><button class="btn" data-a="mealDrop" data-v="draft">Delete</button></div>${tools}${weekPlan(d.week, 'draft', f)}</section>` : '';
+  const active = f.active ? (d && d.week && !writing ? `<details class="fold"><summary>The plan ${esc(firstName(c))} has now</summary><p class="mute">Delete or approve the plan above to change this one.</p><div class="list">${Object.values(f.active.meals).map(m => `<div><span class="grow">${esc(m.name)}</span></div>`).join('')}</div></details>` : `<section class="stack big"><div><h2>Their meal plan</h2><p class="mute" style="margin-top:4px">${esc(mealState(f.active))}</p></div>${tools}${weekPlan(f.active, 'active', f)}<div><button class="btn slim" data-a="mealDrop" data-v="active">Take this plan down</button></div></section>`) : '';
+  return draft + active + (!d && !f.active ? `<section class="card stack"><h2>No plan yet</h2>${tools}</section>` : '') + ratedList(f.mine || {}) + answers + `<div>${off}</div>`;
 };
 
 /* ---------- Sessions, for the coach ---------- */
@@ -3747,9 +3884,15 @@ function sessionPanel() {
 }
 function moreRows() {
   const b = book(), n = b.list.find(x => !x.past && x.status === 'booked'), live = clients.some(c => c.status === 'Active');
-  return (live || b.list.length ? row('schedule', 'cal', 'Schedule', n ? `Next: ${n.client}, ${at12(n, b.today)}` : b.ready ? 'Nothing booked' : 'In-person sessions. Set your hours to let clients book') : '') + (app.owner ? row('trainers', 'team', 'Trainers', app.trainers ? `${plural(app.trainers, 'trainer')} with their own clients` : 'Give other trainers their own account') : '');
+  return (live || b.list.length ? row('schedule', 'cal', 'Schedule', n ? `Next: ${n.client}, ${at12(n, b.today)}` : b.ready ? 'Nothing booked' : 'In-person sessions. Set your hours to let clients book') : '') + (app.owner ? row('trainers', 'team', 'Trainers', app.trainers ? `${plural(app.trainers, 'trainer')} with their own clients` : 'Give other trainers their own account') : '') + (app.rated ? row('topmeals', 'food', 'Top meals', `${plural(app.rated, 'meal')} rated by clients`) : '');
 }
 const PAGES = {
+  topmeals() {
+    const k = S.topFor || 'all', l = S.top && S.top.filter(m => k === 'all' || (k === 'prep' ? m.pack > 0 && m.slot !== 's' : m.slot === k));
+    return header(backTo('home'), refresh) + `<div class="stack big"><div><h1>Top meals</h1><p class="mute">Rated by clients after they made them. No names are shown.</p></div>${!l ? waiting('Loading the ratings') : `<div class="sub">${[['all', 'All'], ['prep', 'Meal prep'], ['b', 'Breakfast'], ['m', 'Mains'], ['s', 'Snacks']].map(([v, t]) => `<button data-a="topFor" data-v="${v}" aria-current="${v === k}">${t}</button>`).join('')}</div>
+      ${l.length ? `<div class="list">${l.map((m, i) => `<div><span class="who">${i + 1}</span><span class="grow"><b>${esc(m.name)}</b><br><span class="small mute">${plural(m.n, 'rating')}. ${[`Taste ${m.taste}`, m.ease && `easy ${m.ease}`, m.filling && `filling ${m.filling}`, m.keeps && `leftovers ${m.keeps}`].filter(Boolean).join(', ')}${m.again === null ? '' : `. ${m.again}% would make it again`}${m.claude ? '. Written by Claude' : ''}</span></span></div>`).join('')}</div>` : '<p class="card empty">No ratings here yet.</p>'}
+      <p class="small mute">Taste counts most. A meal with only a few ratings is held back until more come in, so one happy cook cannot put it at the top.</p>`}</div>`;
+  },
   schedule() {
     const b = book(), up = b.list.filter(x => !x.past), old = b.list.filter(x => x.past && x.status === 'booked').reverse(), days = [...new Set(up.map(x => x.date))], bk = b.booking;
     return header(backTo('home'), refresh) + `<div class="stack big"><div class="row between wrap"><h1>Schedule</h1><div class="row wrap"><button class="btn slim" data-a="hours">Hours and rules</button><button class="btn slim main" data-a="sNew">Book a session</button></div></div>
@@ -3816,27 +3959,44 @@ function moveForm(list, from) {
 
 /* ---------- Taps ---------- */
 const goPage = (v, b) => { S.view = v; S.client = null; render(true); };
-const planDay = w => w.days[S.mday];
+/** Puts a planned meal on a day's food. */
+const logPlanned = (b, date, d, i) => { const p = app.food.active, m = p.days[d].meals[i]; return send(b, 'addMeal', { meal: p.meals[m.id].name, protein: m.protein, carbs: m.carbs, fat: m.fat, calories: m.calories, date, photo: '' }, date === today() ? 'Added to today' : 'Added'); };
 Object.assign(ACTIONS, {
   sessions() { S.tab = 'sessions'; S.open = null; S.sday = S.stime = S.smove = ''; S.moreDays = false; render(true); },
   sDay(b, v) { S.sday = v; S.stime = ''; render(); }, sTime(b, v) { S.stime = v; render(); }, sMore() { S.moreDays = true; render(); },
   sMove(b, v) { if (!client) return sessForm(book().list.find(x => x.id === v)); S.smove = v; S.sday = S.stime = ''; render(); const e = $('#book'); if (v && e) e.scrollIntoView({ block: 'start' }); },
   sCancel(b, v) { const s = mySessions(), x = s.list.find(x => x.id === v); ask('Cancel this session?', `${esc(at12(x, s.today))}. Your coach is told.`, 'Cancel it', async bb => { const r = await act(bb, 'sessionCancel', { id: v }, 'Cancelled'); if (r) { closeModal(); setSessions(r); } }); },
-  meals() { S.tab = 'meals'; S.open = null; S.mday = undefined; S.mtab = 'days'; render(true); },
-  mDay(b, v) { S.mday = +v; render(); }, mTab(b, v) { S.mtab = v; render(); },
-  mLog(b, v) { const w = app.food.active, m = planDay(w).meals[+v]; send(b, 'addMeal', { meal: w.meals[m.id].name, protein: m.protein, carbs: m.carbs, fat: m.fat, calories: m.calories, date: today(), photo: '' }, 'Added to today'); },
+  meals() { S.tab = 'meals'; S.open = null; S.mday = S.mopen = S.mtab = undefined; S.mview = 'list'; S.prep = undefined; render(true); },
+  mDay(b, v) { S.mday = +v; render(); }, mTab(b, v) { S.mtab = v; render(true); },
+  mView(b, v) { S.mview = v; render(); }, mOpen(b, v) { S.mopen = S.mopen === v ? '' : v; render(); }, mPrep(b, v) { S.prep = +v; render(true); },
+  mLog(b, v) { logPlanned(b, today(), S.mday, +v); }, mLogDay(b, v) { logPlanned(b, S.day, wdOf(S.day), +v); },
+  mSetForm() { setForm(); },
+  mAgain() { ask('Start a new week?', 'Your meals stay the same, and you can swap any of them. The shopping list starts over.', 'Start it', async b => { const r = await act(b, 'mealAgain', {}); if (r) { shopQ = {}; keepQ(); app.food = r; S.mtab = 'list'; S.prep = undefined; closeModal(); render(true); } }); },
+  mGot(b, v) { const p = app.food.active, on = b.getAttribute('aria-checked') !== 'true', was = shopDone(p); shopQ[v] = on ? +b.dataset.g : 0; keepQ(); render(); clearTimeout(sendShop.t); sendShop.t = setTimeout(sendShop, 700); if (!was && shopDone(p)) toast('That is everything'); },
+  async mShopped(b) { await sendShop(); const r = await act(b, 'mealGot', { done: true }); if (r) { app.food = r; S.mtab = 'cook'; render(true); } },
+  mUncheck() { ask('Uncheck everything?', 'Your shopping list starts over.', 'Uncheck', async b => { clearTimeout(sendShop.t); const r = await act(b, 'mealGot', { clear: true }); if (r) { shopQ = {}; keepQ(); app.food = r; closeModal(); render(); } }); },
+  mCopy() { const p = app.food.active, got = gotOf(p.w); copy(p.shop.map(s => { const l = s.items.filter(x => !inCart(got, x)); return l.length ? s.aisle + '\n' + l.map(x => `- ${x.a ? x.a + ' ' : ''}${x.b}`).join('\n') : ''; }).filter(Boolean).join('\n\n') || 'Everything is checked off.', 'List copied'); },
+  mShow(b, v) { const p = app.food.active, [d, i] = v.split('-').map(Number), m = p.days[d].meals[i], r = p.meals[m.id]; modal(esc(r.name), `<div class="stack meal"><p class="small mute">${m.slot}, ${DAYS[d]}. ${r.minutes} min. ${mealLine(m)}</p>${m.both ? '<p class="note small">Make two portions. One is for lunch the next day, and the amounts below cover both.</p>' : ''}${eatList(m.both || m.foods)}<h3>Steps</h3>${howTo(r)}<button class="btn main" data-a="mMade" data-id="${esc(m.id)}" data-v="${madeWith(p, { m, d, i })}">I made it</button></div>`); },
+  async mMade(b, v) {
+    const id = b.dataset.id, at = v.split(',').map(x => x.split('-').map(Number)), r = await act(b, 'mealMade', { at }); if (!r) return; app.food = r; const p = r.active, t = wdOf(today()), log = p && p.w && p.w.how === 'cook' && p.w.from <= today() ? at.find(([d]) => d === t && !atePlan(today(), p.meals[id].name)) : null; render();
+    if (!(r.mine || {})[id] || log) rateForm(id, log ? log.join('-') : ''); else { if ($('#dlg').open) closeModal(); toast('Marked as made'); }
+  },
+  async mSkip(b, v) { const r = await act(b, 'mealMade', { at: [v.split('-').map(Number)], skip: true }, 'Skipped'); if (r) { app.food = r; render(true); } },
+  async mUnmade(b, v) { const r = await act(b, 'mealMade', { at: v.split(',').map(x => x.split('-').map(Number)), on: false }); if (r) { app.food = r; render(); } },
+  mRate(b, v) { rateForm(v); },
+  async topmeals() { goPage('topmeals'); const r = await act(null, 'mealTop', {}); if (r) { S.top = r.meals; if (S.view === 'topmeals') render(); } }, topFor(b, v) { S.topFor = v; render(); },
   async mSwap(b, v) {
-    const which = b.dataset.w, day = S.mday, at = +v, id = S.client, r = await act(b, 'mealSwap', { clientId: id || undefined, which, day, at }); if (!r) return;
-    const w = client ? app.food.active : which === 'draft' ? foods[id].draft.week : foods[id].active, m = w.days[day].meals[at], n = w.days.flatMap(d => d.meals).filter(x => x.id === m.id).length;
+    const which = b.dataset.w, id = S.client, w = client ? app.food.active : which === 'draft' ? foods[id].draft.week : foods[id].active, every = !!b.dataset.id, [day, at] = every ? w.meals[b.dataset.id].at[0] : [S.mday, +v], m = w.days[day].meals[at], n = w.meals[m.id].at.length;
+    const r = await act(b, 'mealSwap', { clientId: id || undefined, which, day, at, all: every }); if (!r) return;
     if (!r.options.length) return toast('Nothing else fits the answers here.');
-    modal('Swap ' + esc(w.meals[m.id].name), `<form class="stack" data-m="swap" data-w="${which}" data-day="${day}" data-at="${at}">${n > 1 ? swch('all', true, `Everywhere this week (${n} times)`) : ''}<div class="list">${r.options.map(o => `<button type="submit" name="to" value="${o.id}"><span class="grow"><b>${esc(o.name)}</b><br><span class="small mute">${o.minutes} min. ${mealLine(o)}</span></span>${icon('go')}</button>`).join('')}</div><p class="small mute">Portions are fitted to the rest of the day.</p></form>`);
+    modal('Swap ' + esc(w.meals[m.id].name), `<form class="stack" data-m="swap" data-w="${which}" data-day="${day}" data-at="${at}">${every ? `<input type="hidden" name="all" value="1">${n > 1 ? `<p class="small mute">Changes all ${n} times it is in your week.</p>`.replace('your week', client ? 'your week' : 'the week') : ''}` : n > 1 ? swch('all', true, `Everywhere this week (${n} times)`) : ''}<div class="list">${r.options.map(o => `<button type="submit" name="to" value="${o.id}"><span class="grow"><b>${esc(o.name)}</b><br><span class="small mute">${o.minutes} min. ${mealLine(o)}</span>${o.crowd || o.mine ? `<br><span class="small stars">${rateLine(o.id, { crowd: { [o.id]: o.crowd }, mine: o.mine ? { [o.id]: { taste: o.mine } } : {} })}</span>` : ''}</span>${icon('go')}</button>`).join('')}</div><p class="small mute">Portions are fitted to the rest of the day.</p></form>`);
   },
   foodForm() { const c = !client && current(); foodForm(c ? (foods[c.id] || {}).answers : (app.food || {}).answers, c ? firstName(c) : ''); },
   fStep(b, v) { const f = b.form, at = [...f.querySelectorAll('.fstep')].findIndex(e => !e.hidden); showStep(f, Math.min(3, Math.max(0, at + +v))); },
   async foodOn(b) { const id = S.client; if (await foodSwitch(b, id, true)) { toast('They were sent the food questionnaire'); render(); } },
   foodOff() { const c = current(); ask('Turn off the food planner?', `${esc(firstName(c))} no longer sees it. The answers and plan are kept in case you turn it back on.`, 'Turn it off', async b => { if (await foodSwitch(b, c.id, false)) { closeModal(); render(); } }); },
   mealMix: b => { const id = S.client; act(b, 'mealNew', { clientId: id }, 'New mix ready').then(r => { if (r) { S.mok = false; setFood(id, r); render(); } }); },
-  mealAsk() { modal('Have Claude write meals', `<form class="stack" data-m="wish"><p class="mute">Claude writes new meals from the answers. The app does the portions and leaves out anything they cannot have. It costs a few cents, and you check it before they see it. Their name is not sent.</p><label>Anything special? (optional)<textarea name="wish" maxlength="400" placeholder="More Mexican food, big breakfasts, one meal prep day"></textarea></label><button class="btn main">Write it</button></form>`); },
+  mealAsk() { modal('Have Claude write meals', `<form class="stack" data-m="wish"><p class="mute">Claude writes new meals from the answers. The app does the portions and leaves out anything they cannot have. It costs about 10 to 25 cents, and you check it before they see it. Their name is not sent.</p><label>Anything special? (optional)<textarea name="wish" maxlength="400" placeholder="More Mexican food, big breakfasts, one meal prep day"></textarea></label><button class="btn main">Write it</button></form>`); },
   async mealOk(b) { const id = S.client, box = $('#mok'); if (box && !box.checked) return toast('Read the notes above, then turn on the switch.'); const r = await act(b, 'mealApprove', { clientId: id, checked: !!box }, 'Sent to your client'); if (r) { S.mok = false; setFood(id, r); render(true); } },
   mealDrop(b, v) { const id = S.client, go = async bb => { const r = await act(bb, 'mealDrop', { clientId: id, which: v }); if (r) { if ($('#dlg').open) closeModal(); setFood(id, r); render(); } }; if (v === 'active') return ask('Take this plan down?', 'Your client no longer sees it.', 'Take it down', go); go(b); },
   schedule() { goPage('schedule'); }, sNew(b, v) { sessForm(null, v || S.client); }, hours() { hoursForm(); },
@@ -3864,17 +4024,17 @@ Object.assign(ACTIONS, {
 });
 {
   const home = ACTIONS.home, sub = ACTIONS.sub, open = ACTIONS.openClient, again = ACTIONS.refresh;
-  ACTIONS.home = (b, v) => { if (S.view === 'schedule' || S.view === 'trainers') S.view = ''; home(b, v); };
+  ACTIONS.home = (b, v) => { if (['schedule', 'trainers', 'topmeals'].includes(S.view)) S.view = ''; home(b, v); };
   ACTIONS.sub = (b, v) => { sub(b, v); if (v === 'meals') loadFood(S.client); };
-  ACTIONS.openClient = async (b, v) => { S.mok = false; S.mday = undefined; S.mtab = 'days'; await open(b, v); if (S.sub === 'meals') loadFood(v); };
-  ACTIONS.refresh = async b => { await again(b); if (!client && S.view === 'trainers') act(null, 'trainers', {}).then(setPeople); };
+  ACTIONS.openClient = async (b, v) => { S.mok = false; S.mday = S.mopen = undefined; S.mtab = S.mview = 'list'; await open(b, v); if (S.sub === 'meals') loadFood(v); };
+  ACTIONS.refresh = async b => { await again(b); if (!client && S.view === 'trainers') act(null, 'trainers', {}).then(setPeople); if (!client && S.view === 'topmeals') ACTIONS.topmeals(); };
 }
 RANK.splice(4, 0, 'Meal plan');
-LOOKING.push('sessions', 'sDay', 'sTime', 'sMore', 'meals', 'mDay', 'mTab', 'foodForm', 'fStep');
+LOOKING.push('sessions', 'sDay', 'sTime', 'sMore', 'meals', 'mDay', 'mTab', 'mView', 'mOpen', 'mPrep', 'mShow', 'mCopy', 'foodForm', 'fStep');
 {
   const c = HELP.client, a = HELP.admin;
-  HELP.client = () => c() + (mySessions().mode !== 'off' || mySessions().list.length ? '<h3>Sessions with your coach</h3><p>Open the session card on the Today screen to see what is booked. If your coach has open hours, pick a day and a time there. You can move or cancel until the time your coach set, and you get a reminder the day before.</p>' : '') + ((app.food || {}).on ? '<h3>Your meal plan</h3><p>Fill in the food questionnaire and your coach plans your week. On the Macros page, open <b>Your meal plan</b> to see each day, the shopping list and how to make it. Tap <b>Log it</b> to add a meal to today, or <b>Swap</b> to pick another that fits. Change your food answers any time. Always check labels for allergies.</p>' : '');
-  HELP.admin = () => a() + '<h3>In-person sessions</h3><p>Open Schedule. Set your hours to let clients book, or book for them yourself, once or every week. You choose whether they book right away or ask first. You both get a message when something changes, and clients get a reminder the day before.</p><h3>Food planner</h3><p>Turn it on for a client on their Meals tab, or when you add them. They fill in a food questionnaire. The app then makes a week of meals from their answers and macro goals, and you check it before they see it. That part is free. If you want something different, Claude can write new meals.</p>' + (app.owner ? '<h3>Trainers</h3><p>Add a trainer and send them their link. They get their own dashboard, clients, hours and settings, and nobody sees anyone else\'s clients. You can pause an account, turn Claude off for it, make a new link, or move a client from one trainer to another.</p>' : '');
+  HELP.client = () => c() + (mySessions().mode !== 'off' || mySessions().list.length ? '<h3>Sessions with your coach</h3><p>Open the session card on the Today screen to see what is booked. If your coach has open hours, pick a day and a time there. You can move or cancel until the time your coach set, and you get a reminder the day before.</p>' : '') + ((app.food || {}).on ? '<h3>Your meal plan</h3><p>Fill in the food questionnaire and your coach plans your week. On the Macros page, open <b>Your meal plan</b>.</p><p>1. Look through your meals. Tap <b>Swap</b> on any you would not enjoy, then <b>Set my meals</b>.</p><p>2. Check things off your shopping list. It works without a signal and saves when you are back online.</p><p>3. Cook. Meal prep gives you two cooking days with amounts for several meals at once. Cooking as you go shows your next recipe.</p><p>Each day\'s meals are ready on the Macros page, so one tap logs them. Rate what you make: your ratings shape your next plans, and they count toward the top meals without your name.</p><p>You can still swap a meal after you set them. Always check labels for allergies.</p>' : '');
+  HELP.admin = () => a() + '<h3>In-person sessions</h3><p>Open Schedule. Set your hours to let clients book, or book for them yourself, once or every week. You choose whether they book right away or ask first. You both get a message when something changes, and clients get a reminder the day before.</p><h3>Food planner</h3><p>Turn it on for a client on their Meals tab, or when you add them. They fill in a food questionnaire. The app then makes a week of meals from their answers and macro goals, and you check it before they see it. That part is free. If you want something different, Claude can write new meals.</p><p>Once you approve, they swap what they do not like, set their meals, shop from a checklist, then follow meal prep steps or one recipe at a time. Their Meals tab shows how far they are and what they thought of each meal.</p>' + (app.owner ? '<h3>Trainers</h3><p>Add a trainer and send them their link. They get their own dashboard, clients, hours and settings, and nobody sees anyone else\'s clients. You can pause an account, turn Claude off for it, make a new link, or move a client from one trainer to another.</p>' : '');
 }
 addEventListener('change', e => { if (e.target.id === 'mok') S.mok = e.target.checked; });
 document.addEventListener('submit', async e => {
@@ -3891,7 +4051,14 @@ document.addEventListener('submit', async e => {
     const a = { ...v, powder: !!v.powder, cheap: !!v.cheap }; for (const k of ['rules', 'allergies', 'likes', 'tools', 'health']) a[k] = d.getAll(k);
     const who = client ? null : S.client, r = await act(b, 'foodSave', { clientId: who || undefined, answers: a }, client ? 'Sent to your coach' : 'Saved'); if (!r) return; closeModal(); if (who) setFood(who, r); else app.food = r; S.mok = false; render(); return;
   }
-  if (kind === 'swap') { const who = client ? null : S.client, r = await act(null, 'mealSwap', { clientId: who || undefined, which: f.dataset.w, day: +f.dataset.day, at: +f.dataset.at, to: b.value, all: !!v.all }, 'Swapped'); if (r) { closeModal(); if (who) setFood(who, r); else app.food = r; render(); } return; }
+  if (kind === 'setMeals') { await sendShop(); const first = !app.food.active.w, r = await act(b, 'mealSet', { from: v.from, how: v.how }, first ? 'Your meals are set' : 'Saved'); if (r) { if (first) { shopQ = {}; keepQ(); } app.food = r; S.prep = undefined; S.mtab = first ? 'shop' : S.mtab; closeModal(); render(true); } return; }
+  if (kind === 'rate') {
+    const later = b.value === 'later'; if (!later && !v.taste) return toast('Pick a number for taste first.');
+    if (v.log && f.dataset.log) { const [x, y] = f.dataset.log.split('-').map(Number); if (!await logPlanned(b, today(), x, y)) return; delete f.dataset.log; }
+    if (!later) { const r = await act(b, 'mealRate', { id, taste: v.taste, ease: v.ease, filling: v.filling, keeps: v.keeps, again: v.again ? v.again === 'yes' : undefined, note: v.note }, 'Thanks, saved'); if (!r) return; app.food = r; }
+    closeModal(); render(); return;
+  }
+  if (kind === 'swap') { const who = client ? null : S.client, r = await act(null, 'mealSwap', { clientId: who || undefined, which: f.dataset.w, day: +f.dataset.day, at: +f.dataset.at, to: b.value, all: !!v.all }, client && app.food.active.w ? 'Swapped. Your shopping list changed too.' : 'Swapped'); if (r) { closeModal(); if (who) setFood(who, r); else app.food = r; render(); } return; }
   if (kind === 'wish') { const who = S.client, r = await act(b, 'mealWrite', { clientId: who, wish: v.wish }, 'Claude is writing it'); if (r) { closeModal(); setFood(who, r); render(); } return; }
   if (kind === 'trainer') {
     const r = await act(b, id ? 'trainerEdit' : 'trainerAdd', { id, name: v.name, email: v.email, ai: !!v.ai, programs: !!v.programs, paused: !!v.paused }, id ? 'Saved' : ''); if (!r) return; setPeople(r); if (id) return closeModal();
