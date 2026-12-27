@@ -560,6 +560,14 @@ body.reviewing #app { padding-bottom: calc(120px + var(--sb)); } body.reviewing 
   :root .week .today i, :root .sets input:focus, :root :is(input, textarea, select):focus { box-shadow: none; }
   :root .amb i:nth-child(3) { display: none; }
 }
+.weekpick.seven { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; } .weekpick.seven button { font-size: clamp(12px, 3.5vw, 15px); padding: 0; } .weekpick.seven button.now { text-decoration: underline; text-underline-offset: 4px; }
+.weekpick.dates { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); } .weekpick.dates button { min-height: 56px; padding: 6px 2px; font-size: 14px; line-height: 1.25; } .weekpick.times { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); } .weekpick.times button { font-size: 15px; }
+.eat { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; } .eat li { overflow-wrap: anywhere; } .eat b { font-weight: 600; } .meal ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; } .meal details p { margin-top: 8px; }
+.parts { display: flex; gap: 6px; } .parts i { flex: 1; height: 5px; border-radius: 9px; background: var(--faint); } .parts i.on { background: var(--igrad); }
+.fstep { display: grid; gap: 18px; } .fstep[hidden] { display: none; } .hours { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; } .hours > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); } .hours .pair2 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; gap: 6px; align-items: center; } .hours input { width: 100%; min-width: 0; padding-left: 8px; padding-right: 4px; font-size: 16px; letter-spacing: -.01em; } .hours input::-webkit-calendar-picker-indicator { display: none; } .hours .icon { background: none; box-shadow: none; }
+.sess .row.wrap { margin-top: 10px; } .gone b { text-decoration: line-through; opacity: .6; } .alerts { display: grid; gap: 8px; } .alerts p { margin: 0; } .bad { background: var(--warnbg) !important; }
+.totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; text-align: center; } .totals b { display: block; font: 500 20px var(--head); font-variant-numeric: tabular-nums; }
+dialog .optset { grid-template-columns: minmax(0, 1fr); } dialog h2 { min-width: 0; overflow-wrap: anywhere; } .optset > .btn.slim { white-space: normal; min-width: 0; padding-top: 8px; padding-bottom: 8px; }
 </style>
 </head>
 <body>
@@ -1615,6 +1623,7 @@ function take(r) {
   const src = r.admin || r;
   if (peek) { if (src.role === 'admin') clients = src.clients; if (r.clientId) detail = r; return; } // an answer from before the coach started looking
   if (r.app) app = r.app;
+  if (r.clientId && r.food) setFood(r.clientId, r.food);
   if (src.settings) { settings = src.settings; theme(); }
   if (src.demos) overrides = src.demos;
   if (Array.isArray(src.saved)) savedList = src.saved;
@@ -2185,6 +2194,7 @@ const VIEWS = {
       <div class="hello"><div class="grow"><p class="eyebrow">${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</p><h1>Hi ${esc(client.name.split(' ')[0])}</h1><p class="mute" style="margin-top:6px">${left ? plural(left, 'thing') + ' left to do today' : 'Everything is done for today'}</p></div>
         ${ring(68, 8, todo.length - left, todo.length, `<b class="num" style="font-size:17px">${todo.length - left}/${todo.length}</b>`)}</div>
       ${recapCard()}
+      ${moreCards()}
       ${installed() || peek ? '' : `<section class="card install"><span class="grow"><b>Add this to your home screen</b><p class="small mute">Open your program like an app, in one tap.</p></span><button class="btn slim main" data-a="install">Show me how</button><button class="icon" data-a="installDone" aria-label="Hide this tip">${icon('x')}</button></section>`}
       ${newMessage()}
       ${profile.done || !asks('nutrition') ? '' : intakeCard}
@@ -2212,7 +2222,7 @@ const VIEWS = {
     const t = macroSum(S.day), list = data.meals.filter(m => m.date === S.day);
     return header('<h1>Macros</h1>', refresh) + `<div class="stack big"><label>Day<input type="date" data-c="day" value="${S.day}" max="${today()}"></label>
       <div class="card">${macroBars(t, data.goals)}</div>${planNote()}
-      ${againList()}${recipeList()}<form class="card fields" data-f="meal"><h2 class="full">Add food</h2><div class="full"><div class="row wrap pick" style="display:flex"><button type="button" class="btn" style="gap:8px" data-a="foodSearch">${icon('search')}Search foods</button>${scanPick('Scan a barcode')}</div><p class="small mute" style="margin-top:6px">Or type it in yourself below.</p></div><label class="full">What was it? (optional)<input name="meal" maxlength="80" placeholder="Breakfast"></label>
+      ${foodCard()}${againList()}${recipeList()}<form class="card fields" data-f="meal"><h2 class="full">Add food</h2><div class="full"><div class="row wrap pick" style="display:flex"><button type="button" class="btn" style="gap:8px" data-a="foodSearch">${icon('search')}Search foods</button>${scanPick('Scan a barcode')}</div><p class="small mute" style="margin-top:6px">Or type it in yourself below.</p></div><label class="full">What was it? (optional)<input name="meal" maxlength="80" placeholder="Breakfast"></label>
         ${['protein', 'carbs', 'fat'].map(k => `<label>${cap(k)} (g)<input name="${k}" inputmode="decimal"></label>`).join('')}
         <label>Calories<input name="calories" inputmode="decimal" placeholder="Auto"></label>
         <div class="full pick"><label class="btn" style="gap:8px"><input type="file" accept="image/*" data-shot>${icon('cam')}${S.shot ? 'Change photo' : 'Add a photo'}</label>${S.shot ? `<img class="shot" src="data:image/jpeg;base64,${S.shot}" alt="Your photo"><button type="button" class="icon" data-a="dropShot" aria-label="Remove photo">${icon('x')}</button>` : '<span class="small mute grow">Optional. A photo alone is fine.</span>'}</div>
@@ -2431,6 +2441,7 @@ function needs(c) {
   if (c.unread && !(hurt && c.unread === 1)) out.push([plural(c.unread, 'new message'), hurt ? '' : c.said || '', 'messages']);
   if (c.pinLocked) out.push(['PIN locked, needs a reset', '', 'overview']);
   if (c.request === 'ready') out.push(['Program draft ready', '', 'review']);
+  out.push(...moreNeeds(c));
   if (p.flags && p.flags.length) out.push(['Macros need you', '', 'macros']);
   if (!s.total) out.push(['Needs a program', '', 'program']);
   else if (s.done === s.total || s.left === 0) out.push(['Program finished', '', 'program']);
@@ -2495,6 +2506,7 @@ function latest(live) {
 }
 function adminHome() {
   if (S.view === 'week') return weekView();
+  if (Object.hasOwn(PAGES, S.view || '')) return PAGES[S.view]();
   const live = clients.filter(c => c.status === 'Active'), old = clients.filter(c => c.status !== 'Active'), w = weekRange('this'), early = 7 - w.left < 2;
   const list = live.map(c => ({ c, n: needs(c) })).filter(o => o.n.length).map(o => ({ c: o.c, n: o.n.sort((a, b) => rankOf(a) - rankOf(b)) })).sort((a, b) => rankOf(a.n[0]) - rankOf(b.n[0]) || a.c.name.localeCompare(b.c.name));
   const show = S.allNeeds ? list : list.slice(0, 5), late = latest(live), count = list.length + leads.length;
@@ -2503,13 +2515,14 @@ function adminHome() {
     ${coach.hasPin ? '' : '<section class="card install"><span class="grow"><b>Set a dashboard PIN</b><p class="small mute">Without one, anyone who gets this link can open every client.</p></span><button class="btn slim main" data-a="settings">Set a PIN</button></section>'}
     ${bellCard()}
     ${live.length || leads.length ? `<div class="dash"><div class="dcol">
+      ${sessionPanel()}
       ${list.length ? `<section class="stack d-need"><h2>Needs you</h2><div class="list need">${show.map(({ c, n }) => `<button data-a="goClient" data-v="${c.id}" data-k="${n[0][2]}"><span class="who">${initials(c.name)}</span><span class="grow"><b>${esc(c.name)}</b><span class="why">${esc(n[0][0])}</span>${n[0][1] ? `<span class="said">${esc(n[0][1])}</span>` : ''}${n.length > 1 ? `<span class="small mute">${esc('Also: ' + n.slice(1, 3).map(x => x[0]).join(', '))}</span>` : ''}</span>${icon('go')}</button>`).join('')}</div>${list.length > show.length ? `<button class="btn wide" data-a="showNeeds">Show all ${list.length}</button>` : ''}</section>` : ''}
       ${leads.length ? `<section class="stack"><div class="sec"><h2>New referrals</h2><span class="small mute">${plural(leads.length, 'person').replace('persons', 'people')}</span></div><div class="grid">${leads.map(l => `<div class="card stack"><div style="overflow-wrap:anywhere"><b>${esc(l.name)}</b><br><a href="${l.contact.includes('@') ? 'mailto:' + esc(l.contact) : 'tel:' + esc(l.contact.replace(/[^\d+]/g, ''))}" target="_top" style="color:inherit">${esc(l.contact)}</a>${l.goal ? `<p>${esc(l.goal)}</p>` : ''}<p class="small mute">${l.by ? 'Invited by ' + esc(l.by) + ', ' : ''}${nice(l.date)}</p></div><div class="row wrap"><button class="btn slim main" data-a="addLead" data-v="${esc(l.id)}">Add as client</button><button class="btn slim" data-a="dropLead" data-v="${esc(l.id)}">Dismiss</button></div></div>`).join('')}</div></section>` : ''}
       ${live.length ? `<section class="stack d-all"><div class="sec"><h2>Your clients</h2><span class="small mute">${plural(live.length, 'client')}</span></div>${live.length > 5 ? `<input type="search" id="cq" placeholder="Find a client" aria-label="Find a client" autocomplete="off" value="${esc(S.cq || '')}">` : ''}<div class="list" id="crows">${[...live].sort((a, b) => a.name.localeCompare(b.name)).map(c => clientRow(c, w)).join('')}</div></section>` : ''}</div>
       <div class="dcol">${live.length ? `<section class="card stack dweek d-week"><div class="sec"><h2>This week</h2><span class="small mute">Since Monday</span></div>${weekStats(live, w)}<button class="btn wide" data-a="week">${early ? 'See how last week went' : 'Open the weekly summary'}</button></section>` : ''}
       ${late.length ? `<section class="stack d-late"><h2>Latest</h2><div class="list">${late.map(o => `<button data-a="goClient" data-v="${o.c.id}" data-k="${/^Weighed/.test(o.text) ? 'body' : /^Finished/.test(o.text) ? 'program' : 'overview'}"><span class="grow"><b>${esc(o.c.name)}</b><br><span class="small mute">${esc(o.text)}</span></span><span class="small mute">${nice(o.date)}</span></button>`).join('')}</div></section>` : ''}
-      <section class="d-saved"><div class="list"><button data-a="savedPrograms">${icon('file')}<span class="grow"><b>Programs</b><br><span class="small mute">${STARTERS.length} ready-made${savedList.length ? ` and ${savedList.length} of yours` : ''}, no AI needed</span></span>${icon('go')}</button></div></section>
-      ${old.length ? `<details class="d-old"><summary>Archived (${old.length})</summary><div class="list">${old.map(c => clientRow(c, w)).join('')}</div></details>` : ''}</div></div>` : `<p class="card empty">Add your first client. You will get a private link to send them.</p>${old.length ? `<details><summary>Archived (${old.length})</summary><div class="list">${old.map(c => clientRow(c, w)).join('')}</div></details>` : ''}`}</div>`;
+      <section class="d-saved"><div class="list">${moreRows()}<button data-a="savedPrograms">${icon('file')}<span class="grow"><b>Programs</b><br><span class="small mute">${STARTERS.length} ready-made${savedList.length ? ` and ${savedList.length} of yours` : ''}, no AI needed</span></span>${icon('go')}</button></div></section>
+      ${old.length ? `<details class="d-old"><summary>Archived (${old.length})</summary><div class="list">${old.map(c => clientRow(c, w)).join('')}</div></details>` : ''}</div></div>` : `<p class="card empty">Add your first client. You will get a private link to send them.</p>${moreRows() ? `<div class="list">${moreRows()}</div>` : ''}${old.length ? `<details><summary>Archived (${old.length})</summary><div class="list">${old.map(c => clientRow(c, w)).join('')}</div></details>` : ''}`}</div>`;
 }
 function clientRow(c, w) {
   const o = weekOf(c, w), s = c.summary || {}, l = s.last, wt = s.weight;
@@ -2521,7 +2534,7 @@ function adminClient() {
   const c = current(), d = detail && detail.clientId === c.id ? detail.data : null;
   if (d && S.sub === 'review' && !draftReady()) S.sub = 'program';
   const early = !d && S.sub === 'review' ? 'program' : S.sub;
-  const tabs = [['overview', 'Overview'], ...(d && draftReady() ? [['review', 'Review draft']] : []), ['program', 'Program'], ['messages', 'Messages' + (c.unread ? ` (${c.unread})` : '')], ['macros', 'Macros'], ['body', 'Progress']];
+  const tabs = [['overview', 'Overview'], ...(d && draftReady() ? [['review', 'Review draft']] : []), ['program', 'Program'], ['messages', 'Messages' + (c.unread ? ` (${c.unread})` : '')], ['macros', 'Macros'], ['meals', 'Meals'], ['body', 'Progress']];
   return header(`<button class="icon" data-a="home" aria-label="All clients">${icon('back')}</button>`, refresh) + `<div class="stack big">
     <div class="row between wrap"><div style="flex:1 1 200px;min-width:0"><h1 style="overflow-wrap:anywhere">${esc(c.name)}</h1><p class="mute">${esc(c.goal || 'No goal set')}${c.status === 'Active' ? '' : ' (archived)'}</p></div><div class="row wrap"><button class="btn slim" data-a="peek">See their app</button><button class="btn slim" data-a="editClient">Edit</button></div></div>
     <div class="sub">${tabs.map(t => `<button data-a="sub" data-v="${t[0]}" aria-current="${early === t[0]}">${t[1]}</button>`).join('')}</div>
@@ -2848,7 +2861,7 @@ function ask(title, text, label, job) { confirmed = job; modal(title, `<p style=
 const AUTO = [['program', 'Program and target updates', 'When you add a program or change their macros'], ['miss', 'Missed workouts and food', 'When every day left is needed to finish the week, or a week ended short. Food the morning after'], ['remind', 'Check-ins and questions', 'When a check-in is due or questions are unanswered'], ['week', 'Week finished', 'When every workout in a week is done']];
 function clientForm(c, lead) {
   modal(c ? 'Edit client' : 'Add client', `<form class="stack" data-f="client">${lead ? `<input type="hidden" name="ref" value="${esc(lead.id)}">${lead.contact.includes('@') ? '' : `<p class="note small">Their number is ${esc(lead.contact)}. Write it down to text them their link.</p>`}` : ''}<label>Name<input name="name" maxlength="80" required value="${esc((c || lead || {}).name)}"></label><label>Goal (your client can see this)<input name="goal" maxlength="200" placeholder="Build muscle, 4 days a week" value="${esc(((c || lead || {}).goal || '').slice(0, 200))}"></label>
-    <label>Client's email (optional)<input name="email" type="email" maxlength="120" value="${esc(c ? c.email : lead && lead.contact.includes('@') ? lead.contact : '')}"></label><p class="small mute">Your replies and automatic messages are emailed here. Without it they only show in the app. Ask them to check spam for the first one and mark it Not spam.</p>${c ? `<label>Status<select name="active"><option value="1">Active</option><option value="" ${c.status === 'Active' ? '' : 'selected'}>Archived (link stops working)</option></select></label>` : ''}<div class="optset"><p>Usual workout days (optional)</p>${dayPick(c && c.profile && c.profile.sched && c.profile.sched.days)}<p class="small mute" style="font-weight:400">Leave empty and the client picks their own. They can change these too.</p></div><div class="optset"><p>Ask this client to fill in</p><label class="check"><input type="checkbox" name="askNutrition" ${c && c.profile && c.profile.ask && c.profile.ask.nutrition === false ? '' : 'checked'}><span><b>Nutrition questions</b><br><span class="small mute">Sets their starting macros</span></span></label><label class="check"><input type="checkbox" name="askTraining" ${c && c.profile && c.profile.ask && c.profile.ask.training === false ? '' : 'checked'}><span><b>Training questions</b><br><span class="small mute">Equipment, schedule, pain and focus areas</span></span></label><p class="small mute" style="font-weight:400">Turn these off for someone you already know well. You can still fill in either one yourself.</p></div><label class="check"><input type="checkbox" name="auto" ${c && c.profile && c.profile.auto && c.profile.auto.off ? '' : 'checked'}><span><b>Automatic messages</b><br><span class="small mute">Program updates, reminders and missed days</span></span></label><label class="check"><input type="checkbox" name="suggest" ${c && c.profile && c.profile.suggest === false ? '' : 'checked'}><span><b>Weight suggestions</b><br><span class="small mute">Tells them when to add weight, stay or go lighter</span></span></label><button class="btn main">${c ? 'Save' : 'Add client'}</button></form>`);
+    <label>Client's email (optional)<input name="email" type="email" maxlength="120" value="${esc(c ? c.email : lead && lead.contact.includes('@') ? lead.contact : '')}"></label><p class="small mute">Your replies and automatic messages are emailed here. Without it they only show in the app. Ask them to check spam for the first one and mark it Not spam.</p>${c ? `<label>Status<select name="active"><option value="1">Active</option><option value="" ${c.status === 'Active' ? '' : 'selected'}>Archived (link stops working)</option></select></label>` : ''}<div class="optset"><p>Usual workout days (optional)</p>${dayPick(c && c.profile && c.profile.sched && c.profile.sched.days)}<p class="small mute" style="font-weight:400">Leave empty and the client picks their own. They can change these too.</p></div><div class="optset"><p>Ask this client to fill in</p><label class="check"><input type="checkbox" name="askNutrition" ${c && c.profile && c.profile.ask && c.profile.ask.nutrition === false ? '' : 'checked'}><span><b>Nutrition questions</b><br><span class="small mute">Sets their starting macros</span></span></label><label class="check"><input type="checkbox" name="askTraining" ${c && c.profile && c.profile.ask && c.profile.ask.training === false ? '' : 'checked'}><span><b>Training questions</b><br><span class="small mute">Equipment, schedule, pain and focus areas</span></span></label><label class="check"><input type="checkbox" name="food" ${c && foodNowOf(c.id).on ? 'checked' : ''}><span><b>Food planner</b><br><span class="small mute">Optional. A food questionnaire, then a week of meals you approve</span></span></label><p class="small mute" style="font-weight:400">Turn these off for someone you already know well. You can still fill in either one yourself.</p></div><label class="check"><input type="checkbox" name="auto" ${c && c.profile && c.profile.auto && c.profile.auto.off ? '' : 'checked'}><span><b>Automatic messages</b><br><span class="small mute">Program updates, reminders and missed days</span></span></label><label class="check"><input type="checkbox" name="suggest" ${c && c.profile && c.profile.suggest === false ? '' : 'checked'}><span><b>Weight suggestions</b><br><span class="small mute">Tells them when to add weight, stay or go lighter</span></span></label><button class="btn main">${c ? 'Save' : 'Add client'}</button></form>`);
 }
 function exerciseForm(x) {
   const last = groups(detail.data.workouts).pop() || { week: 1, day: 'Day 1' }, v = x || { week: last.week, day: last.day, sets: 3 };
@@ -3072,7 +3085,7 @@ function build(list, dx = 0, dy = 16, grow = 1, wait = 0) {
   jobs.forEach(([el, delay, x, y, s, duration]) => el.animate([{ opacity: 0, transform: `translate(${x}px, ${y}px) scale(${s})` }, { opacity: 1, transform: 'none' }], { duration, delay, easing: EASE, fill: 'backwards' }));
 }
 /** Where we are, so a screen comes in from the side it sits on, and a deeper one comes forward. */
-const place = () => S.gate ? [0, 0] : client ? [S.tab === 'recipe' ? 2 : Math.max(0, ['home', 'train', 'macros', 'body', 'you'].indexOf(S.tab)), S.open || S.tab === 'chat' || S.tab === 'recipe' ? 1 : 0] : [0, S.view === 'plan' ? 3 : S.client ? 2 : S.view ? 1 : 0];
+const place = () => S.gate ? [0, 0] : client ? [S.tab === 'recipe' || S.tab === 'meals' ? 2 : Math.max(0, ['home', 'train', 'macros', 'body', 'you'].indexOf(S.tab)), S.open || VIEWS[S.tab] && /^(chat|recipe|meals|sessions)$/.test(S.tab) ? 1 : 0] : [0, S.view === 'plan' ? 3 : S.client ? 2 : S.view ? 1 : 0];
 let lastPlace = null;
 /** After a screen is drawn: it builds itself, rings draw themselves and headline numbers count up. Only on a
  *  change of screen (true) or of the tab inside a client's page ('sub'), never when something is saved. */
@@ -3135,7 +3148,7 @@ function draw(top) {
   $('#app').innerHTML = admin ? (S.view === 'plan' && S.saved ? planScreen() : S.client ? adminClient() : adminHome()) : VIEWS[S.tab]();
   const reviewing = admin && !!S.client && S.view !== 'plan' && S.sub === 'review' && draftReady(); document.body.classList.toggle('reviewing', reviewing);
   if (!S.open) S.folds = null;
-  const tabs = [['home', 'Today', 'home'], ['train', 'Workouts', 'train'], ['macros', 'Macros', 'food'], ['body', 'Progress', 'body'], ['you', 'Settings', 'gear']], at = tabs.findIndex(t => t[0] === (S.tab === 'recipe' ? 'macros' : S.tab));
+  const tabs = [['home', 'Today', 'home'], ['train', 'Workouts', 'train'], ['macros', 'Macros', 'food'], ['body', 'Progress', 'body'], ['you', 'Settings', 'gear']], at = tabs.findIndex(t => t[0] === ({ recipe: 'macros', meals: 'macros' }[S.tab] || S.tab));
   if (admin) $('#nav').innerHTML = reviewing ? reviewBar : ''; else if (!$('#nav').firstElementChild) $('#nav').innerHTML = `<nav class="tabs"><i class="pill"></i>${tabs.map(t => `<button data-a="tab" data-v="${t[0]}" aria-current="${S.tab === t[0]}">${icon(t[2])}${t[1]}</button>`).join('')}</nav>`;
   if (!admin) { $('#nav').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-current', i === at)); const p = $('#nav').querySelector('.pill'); p.style.opacity = at < 0 ? 0 : 1; if (at >= 0) p.style.transform = `translateX(calc(${at} * (100% + 4px)))`; }
   if (S.tab === 'recipe' && client) recMath();
@@ -3412,10 +3425,11 @@ async function peekAt(b, id) {
   const r = await busy(b, () => call('viewAs', { clientId: id })); if (!r || (!peek && S.client !== id)) return false;
   const v = r.view;
   if (!peek) {
-    peek = { id, y: scrollY, was: { S, settings, prefs, starts, pending, msgs, profile } };
+    peek = { id, y: scrollY, was: { S, settings, prefs, starts, pending, msgs, profile, app } };
     S = { tab: 'home', open: null, day: today(), measure: 'weight', sub: 'overview' }; starts = {}; pending = {}; stopRest(); $('#nav').innerHTML = '';
     $('#peek').innerHTML = `<div>${icon('eye')}<p><b>${esc(v.client.name)}</b>This is what they see. View only.</p><button data-a="peekEnd">Exit</button></div>`; $('#peek').hidden = false; document.body.classList.add('peeking');
   }
+  if (v.app) app = { ...app, ...v.app };
   client = v.client; data = v.data; msgs = v.messages || []; profile = v.profile || {}; settings = v.settings; overrides = v.demos || overrides;
   prefs = { mode: 'system', look: '', accent: '', text: 'std', tips: true, rest: true, ...profile.prefs };
   look(true); render(true); return true;
@@ -3423,7 +3437,7 @@ async function peekAt(b, id) {
 /** Puts the coach's own page back. */
 function unpeek() {
   if (!peek) return;
-  ({ S, settings, prefs, starts, pending, msgs, profile } = peek.was); peek = null; client = data = null;
+  ({ S, settings, prefs, starts, pending, msgs, profile, app } = peek.was); peek = null; client = data = null;
   stopRest(); if ($('#dlg').open) closeModal(); $('#nav').innerHTML = ''; $('#peek').hidden = true; document.body.classList.remove('peeking'); look(true);
 }
 const LOOKING = ['tab', 'refresh', 'openWorkout', 'closeWorkout', 'fold', 'nextEx', 'close', 'closeDialog', 'flipPlay', 'nextTip', 'allTips', 'prog', 'measure', 'lift', 'demo', 'shot', 'chat', 'help', 'formCheck', 'note', 'swapMine', 'activity', 'training', 'intake', 'checkIn', 'install', 'refer', 'recap', 'recapDone', 'recipe', 'peekEnd'];
@@ -3586,7 +3600,7 @@ document.addEventListener('submit', async e => {
   if (kind === 'intake') { r = await send(b, 'intake', readProfile(v)); if (r) toast(profile.last && profile.last.action === 'START' ? 'Your targets are set' : 'Thanks. Your coach will set your targets.'); }
   if (kind === 'checkin') { if (await send(b, 'checkIn', { weight: number(v.weight), waist: number(v.waist), fat: number(v.fat), muscle: number(v.muscle), concern: toBool(v.concern) })) modal('Check-in done', `<div class="note">${planText(profile.last)}</div><button class="btn main wide" data-a="close" style="margin-top:14px">OK</button>`); return; }
   if (kind === 'profile') r = await adminSend(b, 'profile', { ...readProfile(v), paused: !!v.paused, concern: !!v.concern, recalc: !!v.recalc }, 'Profile saved');
-  if (kind === 'client') { if (S.client) r = await adminSend(b, 'updateClient', { ...v, active: !!v.active, askNutrition: !!v.askNutrition, askTraining: !!v.askTraining, auto: !!v.auto, suggest: !!v.suggest, days: dayNames(pickedDays(v)) === dayNames(((current().profile || {}).sched || {}).days) ? undefined : pickedDays(v) }); else { r = await send(b, 'addClient', { ...v, askNutrition: !!v.askNutrition, askTraining: !!v.askTraining, auto: !!v.auto, suggest: !!v.suggest, days: pickedDays(v) }); if (r) ACTIONS.openClient(null, r.id); } }
+  if (kind === 'client') { if (S.client) r = await adminSend(b, 'updateClient', { ...v, active: !!v.active, askNutrition: !!v.askNutrition, askTraining: !!v.askTraining, auto: !!v.auto, suggest: !!v.suggest, days: dayNames(pickedDays(v)) === dayNames(((current().profile || {}).sched || {}).days) ? undefined : pickedDays(v) }); if (S.client && r && !!v.food !== !!foodNowOf(S.client).on) await foodSwitch(null, S.client, !!v.food); if (!S.client) { r = await send(b, 'addClient', { ...v, askNutrition: !!v.askNutrition, askTraining: !!v.askTraining, auto: !!v.auto, suggest: !!v.suggest, days: pickedDays(v) }); if (r) { if (v.food) await foodSwitch(null, r.id, true); ACTIONS.openClient(null, r.id); } } }
   if (kind === 'exercise') {
     const was = detail.data.workouts.find(x => x.row === +f.dataset.row), k = nameKey(v.exercise), t = v.demo.trim().toLowerCase();
     const pick = !t ? '' : t === 'no picture' ? 'none' : (DEMOS.find(d => d[1].toLowerCase() === t) || [])[0];
@@ -3603,6 +3617,291 @@ async function freshen() {
   for (const c of list) { try { await call('client', { clientId: c.id }); } catch (e) { return; } }
   const r = await call('init').catch(() => null); if (r && !S.client && !$('#dlg').open && !typesIn(document.activeElement)) { take(r); render(); }
 }
+/* ---------- Trainers, in-person sessions and the food planner. These talk to the server through op(). ---------- */
+Object.assign(ICONS, { cal: '<path d="M4 6h16v14H4zM4 10.500h16M8 3.500v4M16 3.500v4"/>', team: '<circle cx="9" cy="8.500" r="3.500"/><path d="M3 19.500c.5-3.500 2.700-5.500 6-5.500s5.500 2 6 5.500M15.500 5.300a3.500 3.500 0 010 6.400M17.500 14.300c2 .7 3.200 2.500 3.500 5.200"/>' });
+const foods = {}; // by client, for the coach
+let people = null; // the trainers page
+async function act(b, name, body, msg) { return busy(b, async () => { allowed(name); const r = await op(name, { key: KEY, t: TOKEN, ...body }); if (msg && !(r && r.clash)) toast(msg); return r; }); }
+const clock12 = t => { const h = +t.slice(0, 2); return `${h % 12 || 12}${t.slice(2) === ':00' ? '' : t.slice(2)} ${h < 12 ? 'AM' : 'PM'}`; };
+const gap = (a, b) => Math.round((asDate(b) - asDate(a)) / 864e5);
+const dayOf = (d, from) => { const n = gap(from, d); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : asDate(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); };
+const at12 = (x, from) => `${dayOf(x.date, from)} at ${clock12(x.time)}`;
+const mid12 = (x, from) => at12(x, from).replace(/^To/, 'to'); // inside a sentence
+const row = (a, ic, title, sub, v = '') => `<button data-a="${a}" data-v="${esc(v)}">${icon(ic)}<span class="grow"><b>${esc(title)}</b><br><span class="small mute">${esc(sub)}</span></span>${icon('go')}</button>`;
+const backTo = (a, v = '') => `<button class="icon" data-a="${a}" data-v="${v}" aria-label="Back">${icon('back')}</button>`;
+const chipsOf = (name, list, on, type = 'checkbox') => `<div class="chips2">${list.map(([v, l]) => `<label class="chip"><input type="${type}" name="${name}" value="${esc(v)}" ${[].concat(on).map(String).includes(String(v)) ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div>`;
+const pickOne = (name, list, on) => chipsOf(name, list, [on], 'radio');
+const opt = (title, inner) => `<div class="optset"><p>${title}</p>${inner}</div>`;
+const swch = (name, on, title, sub) => `<label class="check"><input type="checkbox" name="${name}" ${on ? 'checked' : ''}><span><b>${title}</b>${sub ? `<br><span class="small mute">${sub}</span>` : ''}</span></label>`;
+
+/* ---------- Sessions, for the client ---------- */
+const mySessions = () => (client && app.sessions) || { list: [], open: {}, mode: 'off' };
+const coachName = () => app.coach || 'your coach';
+/** Rows on the Today screen: the next session and the food plan. */
+function moreCards() {
+  const s = mySessions(), n = s.list.find(x => x.status !== 'cancelled'), f = app.food || {}, off = s.list.filter(x => x.status === 'cancelled').length, rows = [];
+  if (n) rows.push(row('sessions', 'cal', at12(n, s.today), n.status === 'requested' ? `Waiting for ${coachName()} to confirm` : `Session with ${coachName()}${n.place ? ', ' + n.place : ''}`));
+  else if (s.mode !== 'off' || off) rows.push(row('sessions', 'cal', s.mode !== 'off' ? 'Book a session' : 'Your sessions', off ? 'A session was cancelled' : `In person with ${coachName()}`));
+  if (f.active) rows.push(row('meals', 'food', "Today's meals", f.active.days[(asDate(today()).getDay() + 6) % 7].meals.map(m => f.active.meals[m.id].name).slice(0, 2).join(', ') + ' and more'));
+  return `${f.on && !f.answers ? `<section class="card install"><span class="grow"><b>Food questionnaire</b><p class="small mute">About 3 minutes. Your coach uses it to plan meals you like that fit your macros.</p></span><button class="btn slim main" data-a="foodForm">Start</button></section>` : ''}${rows.length ? `<div class="list">${rows.join('')}</div>` : ''}`;
+}
+VIEWS.sessions = () => {
+  const s = mySessions(), mv = S.smove && s.list.find(x => x.id === S.smove), days = Object.keys(s.open).sort(), ask = s.mode === 'ask', many = S.moreDays ? days.length : 12;
+  if (S.sday && !s.open[S.sday]) S.sday = S.stime = '';
+  if (S.stime && !(s.open[S.sday] || []).includes(S.stime)) S.stime = '';
+  const one = x => `<div class="sess ${x.status === 'cancelled' ? 'gone' : ''}"><span class="grow"><b>${esc(at12(x, s.today))}</b><br><span class="small mute">${plural(x.minutes, 'minute')}${x.place ? ', ' + esc(x.place) : ''}</span>${x.note ? `<br><span class="small">${esc(x.note)}</span>` : ''}
+    ${x.status === 'cancelled' ? '<br><span class="tag warn">Cancelled by your coach</span>' : x.status === 'requested' ? '<br><span class="tag">Waiting for a yes</span>' : x.move ? `<br><span class="tag">You asked for ${esc(mid12(x.move, s.today))}</span>` : ''}
+    ${x.status === 'cancelled' ? '' : x.late && x.status === 'booked' ? `<br><span class="small mute">Too close to change here. Message your coach.</span>` : `<span class="row wrap">${s.mode === 'off' ? '' : `<button class="btn slim" data-a="sMove" data-v="${x.id}">Move</button>`}<button class="btn slim" data-a="sCancel" data-v="${x.id}">Cancel</button></span>`}</span></div>`;
+  return header(backTo('tab', 'home'), refresh) + `<div class="stack big"><div><h1>Sessions</h1><p class="mute">In person with ${esc(coachName())}.${s.mode !== 'off' && s.cancel ? ` You can move or cancel up to ${plural(s.cancel, 'hour')} before.` : ''}</p></div>
+    ${s.list.length ? `<section class="stack"><h2>Coming up</h2><div class="list">${s.list.slice(0, 3).map(one).join('')}</div>${s.list.length > 3 ? `<details class="fold" ${mv ? 'open' : ''}><summary>Later (${s.list.length - 3})</summary><div class="list">${s.list.slice(3).map(one).join('')}</div></details>` : ''}</section>` : ''}
+    ${s.mode === 'off' ? (s.list.length ? '' : '<p class="card empty">Nothing booked yet. Your coach books your sessions, and they show up here.</p>') : `<section class="card stack" id="book"><div class="sec"><h2>${mv ? 'Pick a new time' : 'Book a session'}</h2>${mv ? '<button class="btn slim" data-a="sMove" data-v="">Keep it</button>' : `<span class="small mute">${plural(s.minutes, 'minute')}</span>`}</div>
+      ${mv ? `<p class="mute">Moving ${esc(mid12(mv, s.today))}.</p>` : ''}
+      ${days.length ? `<div class="weekpick dates" role="group" aria-label="Day">${days.slice(0, many).map(d => `<button data-a="sDay" data-v="${d}" aria-current="${d === S.sday}">${asDate(d).toLocaleDateString(undefined, { weekday: 'short' })}<br>${asDate(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</button>`).join('')}</div>${days.length > many ? '<button class="btn slim" data-a="sMore">Show more days</button>' : ''}
+      ${S.sday ? `<div class="weekpick times" role="group" aria-label="Time">${s.open[S.sday].map(t => `<button data-a="sTime" data-v="${t}" aria-current="${t === S.stime}">${clock12(t)}</button>`).join('')}</div>` : ''}
+      ${S.stime ? `<form class="stack" data-m="book">${mv ? '' : '<label>Note for your coach (optional)<input name="note" maxlength="300"></label>'}<button class="btn main wide">${ask ? 'Ask for' : mv ? 'Move to' : 'Book'} ${esc(mid12({ date: S.sday, time: S.stime }, s.today))}</button></form>${ask ? '<p class="small mute">Your coach confirms it, and you get a message either way.</p>' : ''}` : ''}` : '<p class="mute">No open times right now. Message your coach to set one up.</p>'}</section>`}</div>`;
+};
+
+/* ---------- Food plan: what both sides see ---------- */
+const mealLine = m => `${fmt(m.calories)} cal: ${m.protein} protein, ${m.carbs} carbs, ${m.fat} fat`;
+/** which: '' for the client, 'draft' or 'active' for the coach. */
+function weekPlan(w, which) {
+  const wd = (asDate(today()).getDay() + 6) % 7; if (S.mday === undefined || !w.days[S.mday]) S.mday = wd;
+  const d = w.days[S.mday], mine = !which, tab = S.mtab === 'shop' ? 'shop' : 'days';
+  const names = mine && S.mday === wd ? data.meals.filter(m => m.date === today()).map(m => m.meal) : [];
+  const card = (m, i) => { const r = w.meals[m.id]; return `<section class="card stack meal"><div><div class="row between"><p class="eyebrow">${m.slot}</p>${names.includes(r.name) ? '<span class="tag">Logged today</span>' : m.left ? '<span class="tag">From last night</span>' : ''}</div><h3 style="margin-top:4px">${esc(r.name)}</h3><p class="small mute" style="margin-top:2px">${mealLine(m)}</p></div>
+    <ul class="eat">${m.foods.map(f => `<li><b>${esc(f.a)}</b> ${esc(f.b)}${f.g ? ` <span class="small mute">${f.g}</span>` : ''}</li>`).join('')}</ul>
+    <details class="fold"><summary>How to make it (${r.minutes} min)</summary><ol>${r.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${r.extras ? `<p class="small mute">Season with: ${esc(r.extras)}.</p>` : ''}</details>
+    <div class="row wrap">${mine ? `<button class="btn slim main" data-a="mLog" data-v="${i}">Log it</button>` : ''}<button class="btn slim" data-a="mSwap" data-v="${i}" data-w="${which}">Swap</button></div></section>`; };
+  return `<div class="sub"><button data-a="mTab" data-v="days" aria-current="${tab === 'days'}">Meals</button><button data-a="mTab" data-v="shop" aria-current="${tab === 'shop'}">Shopping list</button></div>
+    ${tab === 'shop' ? `<p class="small mute">Everything for one full week. Weights are for food before cooking, except where it says cooked.</p>${w.shop.map(s => `<section class="stack"><h3>${esc(s.aisle)}</h3><div class="card"><ul class="eat">${s.items.map(x => `<li><b>${esc(x.a)}</b> ${esc(x.b)}</li>`).join('')}</ul></div></section>`).join('')}`
+      : `<div class="weekpick seven" role="group" aria-label="Day">${DAYS.map((n, i) => `<button data-a="mDay" data-v="${i}" class="${i === wd ? 'now' : ''}" aria-current="${i === S.mday}" aria-label="${n}">${n.slice(0, 3)}</button>`).join('')}</div>
+      <div class="card"><div class="totals">${[['calories', 'cal'], ['protein', 'protein'], ['carbs', 'carbs'], ['fat', 'fat']].map(([k, l]) => `<span><b>${fmt(d.total[k])}</b><span class="small mute">of ${fmt(w.goal[k])} ${l}</span></span>`).join('')}</div></div>${d.meals.map(card).join('')}`}`;
+}
+/** On the Macros page. */
+function foodCard() {
+  const f = app.food || {}; if (!f.on) return '';
+  return `<div class="list">${f.active ? row('meals', 'food', 'Your meal plan', 'This week, the shopping list and how to make it') : f.answers ? row('foodForm', 'food', 'Food questionnaire filled in', 'Your coach is planning your meals. Tap to change your answers.') : row('foodForm', 'food', 'Food questionnaire', 'About 3 minutes, then your coach plans your meals')}</div>`;
+}
+VIEWS.meals = () => {
+  const f = app.food || {}; if (!f.active) return header(backTo('tab', 'macros'), refresh) + `<div class="stack big"><h1>Food</h1>${foodCard() || '<p class="card empty">There is no meal plan right now.</p>'}</div>`;
+  return header(backTo('tab', 'macros'), refresh) + `<div class="stack big"><div><h1>Your meal plan</h1><p class="mute">Portions fit your macro goals and change with them.</p></div>${weekPlan(f.active, '')}<button class="btn wide" data-a="foodForm">Change my food answers</button><p class="small mute">A general meal plan, not medical advice. Always check labels for anything you are allergic to.</p></div>`;
+};
+const DIET = [['any', 'Anything'], ['fish', 'Fish, no meat'], ['vegetarian', 'Vegetarian'], ['vegan', 'Vegan']], RULE = [['halal', 'Halal'], ['kosher', 'Kosher'], ['gluten', 'No gluten'], ['dairy', 'No dairy']];
+const ALLERGY = [['peanut', 'Peanuts'], ['nut', 'Tree nuts'], ['dairy', 'Milk'], ['egg', 'Eggs'], ['gluten', 'Wheat or gluten'], ['soy', 'Soy'], ['fish', 'Fish'], ['shellfish', 'Shellfish'], ['sesame', 'Sesame']];
+const LIKED = ['Chicken', 'Turkey', 'Beef', 'Pork', 'Fish', 'Shrimp', 'Eggs', 'Yogurt', 'Tofu', 'Beans', 'Rice', 'Pasta', 'Potatoes', 'Bread and wraps', 'Oats', 'Smoothies'];
+const HEALTHY = [['diabetes', 'Diabetes'], ['kidney', 'Kidney disease'], ['pregnant', 'Pregnant or breastfeeding'], ['eating', 'An eating disorder, now or before'], ['doctor', 'A diet set by a doctor'], ['minor', 'Under 18']];
+const LUNCH = [['home', 'Made at home'], ['reheat', 'Packed, with a microwave'], ['cold', 'Packed, eaten cold']], VARY = [['few', 'Same few meals'], ['some', 'Some variety'], ['lots', 'Lots of variety']], TOOL = [['stove', 'Stove'], ['oven', 'Oven'], ['blender', 'Blender'], ['microwave', 'Microwave']];
+/** The questionnaire. The client fills it in, or the coach does it for them. */
+function foodForm(a, name) {
+  a = a || { diet: 'any', rules: [], allergies: [], likes: [], meals: 3, snacks: 1, time: 30, variety: 'some', lunch: 'home', tools: TOOL.map(t => t[0]), powder: true, health: [] };
+  const you = name ? 'they' : 'you', step = (i, title, inner) => `<div class="fstep" data-step="${i}" ${i ? 'hidden' : ''}><h3>${title}</h3>${inner}</div>`;
+  modal(name ? `Food answers for ${esc(name)}` : 'Food questionnaire', `<form class="stack" data-m="food" novalidate><div class="parts" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div><p class="small mute" id="fcount" role="status">Part 1 of 4</p>
+    ${step(0, `What do ${you} eat?`, opt('Way of eating', pickOne('diet', DIET, a.diet)) + opt('Rules to follow', chipsOf('rules', RULE, a.rules)) + opt('Allergies', chipsOf('allergies', ALLERGY, a.allergies)) + `<label>Any other allergy<input name="allergyOther" maxlength="200" placeholder="Kiwi, mustard" value="${esc(a.allergyOther || '')}"></label>`)}
+    ${step(1, `What do ${you} like?`, opt('Pick as many as you want', chipsOf('likes', LIKED.map(l => [l, l]), a.likes)) + `<label>Foods to leave out<textarea name="avoid" maxlength="300" style="min-height:80px" placeholder="Mushrooms, tuna, cottage cheese">${esc(a.avoid || '')}</textarea></label><p class="small mute">Put a comma between them. None of these will be in the plan.</p>`)}
+    ${step(2, name ? 'A normal day' : 'Your normal day', opt('Meals a day', pickOne('meals', [[2, '2'], [3, '3'], [4, '4']], a.meals)) + opt('Snacks a day', pickOne('snacks', [[0, 'None'], [1, '1'], [2, '2'], [3, '3']], a.snacks)) + opt('Time to cook a meal', pickOne('time', [[10, '10 min'], [20, '20 min'], [30, '30 min'], [45, '45 min'], [60, 'An hour']], a.time)) + opt('Lunch is', pickOne('lunch', LUNCH, a.lunch)) + opt('How much variety', pickOne('variety', VARY, a.variety)) + opt('Kitchen', chipsOf('tools', TOOL, a.tools)) + swch('powder', a.powder !== false, 'Protein powder and bars are fine') + swch('cheap', a.cheap, 'Keep the shopping cheap', 'Leaves out salmon, steak and shrimp where it can'))}
+    ${step(3, 'Anything to know first?', opt('Pick any that are true', chipsOf('health', HEALTHY, a.health)) + `<label>Any other health note<input name="healthNote" maxlength="300" value="${esc(a.healthNote || '')}"></label><label>${name ? 'Notes' : 'Note for your coach'} (optional)<textarea name="note" maxlength="500" style="min-height:80px" placeholder="Night shifts, picky kids, big breakfasts">${esc(a.note || '')}</textarea></label><p class="small mute">${name ? 'This is general food planning, not medical advice.' : 'Only your coach sees this. It is general food planning, not medical advice. If any of these are true, talk to your doctor or a dietitian before changing how you eat.'}</p>`)}
+    <div class="row"><button type="button" class="btn" data-a="fStep" data-v="-1" hidden>Back</button><button type="button" class="btn main grow" data-a="fStep" data-v="1">Next</button><button class="btn main grow" hidden>${name ? 'Save' : 'Send to coach'}</button></div></form>`);
+}
+function showStep(f, n) {
+  f.querySelectorAll('.fstep').forEach((e, i) => { e.hidden = i !== n; }); f.querySelectorAll('.parts i').forEach((e, i) => e.classList.toggle('on', i <= n)); $('#fcount').textContent = `Part ${n + 1} of 4`;
+  const [back, next, done] = f.querySelectorAll('[data-a=fStep], button:not([type])'); back.hidden = !n; next.hidden = n === 3; done.hidden = n !== 3; $('#dlg').scrollTop = 0;
+}
+
+/* ---------- Food plan, for the coach ---------- */
+const foodNowOf = id => (app.food || {})[id] || {};
+function setFood(id, r) { foods[id] = r; if (!client && app.food) { if (r.on) app.food[id] = { on: true, answered: !!r.answers, draft: r.draft ? r.draft.status : null, active: !!r.active }; else delete app.food[id]; } }
+const loadFood = id => op('food', { key: KEY, t: TOKEN, clientId: id }).then(r => { setFood(id, r); if (S.client === id && S.sub === 'meals' && !$('#dlg').open) render(); }).catch(() => {});
+async function foodSwitch(b, id, on) { const r = await act(b, 'foodOn', { clientId: id, on }); if (r) setFood(id, r); return r; }
+/** What the food planner adds to Needs you. */
+function moreNeeds(c) { const f = foodNowOf(c.id), out = []; if (f.on && f.draft === 'draft') out.push(['Meal plan ready to check', '', 'meals']); if (f.on && f.draft === 'failed') out.push(['Meal plan could not be written', '', 'meals']); return out; }
+function answerLines(a) {
+  const pick = (l, v) => (l.find(x => x[0] === v) || ['', v])[1], many = (l, v) => v.map(x => pick(l, x)).join(', ');
+  return [['Eats', [pick(DIET, a.diet), many(RULE, a.rules)].filter(Boolean).join(', ')], ['Allergies', [many(ALLERGY, a.allergies), a.allergyOther].filter(Boolean).join(', ') || 'None'], ['Leaves out', a.avoid], ['Likes', a.likes.join(', ')], ['Each day', `${plural(a.meals, 'meal')}, ${plural(a.snacks, 'snack')}`], ['Cooking', `Up to ${a.time} minutes`], ['Lunch', pick(LUNCH, a.lunch)], ['Variety', pick(VARY, a.variety)], ['Kitchen', many(TOOL, a.tools) || 'None'], ['Powder', a.powder ? 'Fine' : 'No'], ['Budget', a.cheap ? 'Keep it cheap' : ''], ['Health', [many(HEALTHY, a.health), a.healthNote].filter(Boolean).join(', ')], ['Note', a.note]].filter(l => l[1]);
+}
+ADMIN.meals = c => {
+  const f = foods[c.id]; if (!f) return waiting('Loading the food plan');
+  if (!f.on) return `<section class="card stack"><h2>Food planner</h2><p class="mute">It is off for ${esc(firstName(c))}. Turn it on and they get a food questionnaire. Their answers and macro goals become a week of meals, with portions, a shopping list and steps. You check every plan before they see it.</p><div class="row wrap"><button class="btn main" data-a="foodOn">Turn it on</button></div></section>`;
+  const d = f.draft, writing = d && d.status === 'writing', a = f.answers;
+  const answers = `<section class="card stack"><div class="row between wrap"><h2>Food answers</h2><button class="btn slim" data-a="foodForm">${a ? 'Edit' : 'Fill it in for them'}</button></div>${a ? `<p class="small mute">Saved ${nice(f.saved)}</p><dl class="kv">${answerLines(a).map(l => `<dt>${l[0]}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl>` : `<p class="mute">Waiting for ${esc(firstName(c))} to fill in the questionnaire.</p>`}</section>`;
+  const off = '<button class="btn slim" data-a="foodOff">Turn off the food planner</button>';
+  if (!a) return answers + `<div>${off}</div>`;
+  if (!f.goal) return `<section class="card stack"><h2>Macro goals come first</h2><p class="mute">The plan is made to fit them. Set them on the Macros tab, then come back.</p><div><button class="btn main" data-a="sub" data-v="macros">Open Macros</button></div></section>${answers}<div>${off}</div>`;
+  const tools = `<div class="row wrap"><button class="btn slim" data-a="mealMix">${d || f.active ? 'Try another mix' : 'Make a plan'}</button>${app.ai ? '<button class="btn slim" data-a="mealAsk">Have Claude write one</button>' : ''}</div>`;
+  const notes = f.warnings.length ? `<div class="alerts">${f.warnings.map(w => `<p class="note small ${w.serious ? 'bad' : ''}">${esc(w.text)}</p>`).join('')}</div>` : '', serious = f.warnings.some(w => w.serious);
+  const draft = !d ? '' : writing ? `<section class="card stack"><h2>Claude is writing new meals</h2><p class="mute">This usually takes less than an hour, and you are told when it is ready.</p><div><button class="btn slim" data-a="mealDrop" data-v="draft">Cancel</button></div></section>`
+    : d.status === 'failed' ? `<section class="card stack"><h2>That plan could not be written</h2><p class="mute">Use a mix from the app, or ask Claude again.</p><div class="row wrap"><button class="btn slim" data-a="mealDrop" data-v="draft">OK</button></div></section>`
+    : d.week ? `<section class="stack big"><div><h2>Plan to check</h2><p class="mute" style="margin-top:4px">${d.by === 'claude' ? 'Written by Claude. ' : ''}${esc(firstName(c))} sees nothing until you approve it.</p></div>${d.note ? `<p class="note small">${esc(d.note)}</p>` : ''}${notes}${serious ? `<label class="check"><input type="checkbox" id="mok" ${S.mok ? 'checked' : ''}><span><b>I checked these notes</b></span></label>` : ''}<div class="row wrap"><button class="btn main" data-a="mealOk">Approve and send</button><button class="btn" data-a="mealDrop" data-v="draft">Delete</button></div>${tools}${weekPlan(d.week, 'draft')}</section>` : '';
+  const active = f.active ? (d && d.week && !writing ? `<details class="fold"><summary>The plan ${esc(firstName(c))} has now</summary><p class="mute">Delete or approve the plan above to change this one.</p><div class="list">${Object.values(f.active.meals).map(m => `<div><span class="grow">${esc(m.name)}</span></div>`).join('')}</div></details>` : `<section class="stack big"><div><h2>Their meal plan</h2><p class="mute" style="margin-top:4px">In use now. Portions follow their macro goals.</p></div>${tools}${weekPlan(f.active, 'active')}<div><button class="btn slim" data-a="mealDrop" data-v="active">Take this plan down</button></div></section>`) : '';
+  return draft + active + (!d && !f.active ? `<section class="card stack"><h2>No plan yet</h2>${tools}</section>` : '') + answers + `<div>${off}</div>`;
+};
+
+/* ---------- Sessions, for the coach ---------- */
+const book = () => (!client && app.sessions) || { list: [], booking: {}, today: today() };
+const waitingOn = x => x.status === 'requested' || x.move;
+const sessRow = x => { const b = book(); return `<button class="${x.status === 'cancelled' ? 'gone' : ''}" data-a="sOpen" data-v="${x.id}"><span class="grow"><b>${clock12(x.time)}, ${esc(x.client)}</b><br><span class="small mute">${x.minutes} min${x.place ? ', ' + esc(x.place) : ''}${x.status === 'cancelled' ? ', cancelled by them' : ''}</span></span>${x.move ? `<span class="tag warn">Asked to move</span>` : x.status === 'requested' ? '<span class="tag warn">Asked</span>' : icon('go')}</button>`; };
+/** At the top of the dashboard: requests, and what is on today. */
+function sessionPanel() {
+  const b = book(), ask = b.list.filter(x => !x.past && waitingOn(x)), now = b.list.filter(x => x.date === b.today && x.status === 'booked');
+  return (ask.length ? `<section class="stack"><h2>Session requests</h2><div class="list">${ask.map(x => `<div class="sess"><span class="grow"><b>${esc(x.client)}</b><br><span>${x.move ? `Move ${esc(mid12(x, b.today))} to ${esc(mid12(x.move, b.today))}` : esc(at12(x, b.today))}</span>${x.note ? `<br><span class="small mute">${esc(x.note)}</span>` : ''}<span class="row wrap"><button class="btn slim main" data-a="sYes" data-v="${x.id}">Approve</button><button class="btn slim" data-a="sNo" data-v="${x.id}">Decline</button></span></span></div>`).join('')}</div></section>` : '')
+    + (now.length ? `<section class="stack"><div class="sec"><h2>Sessions today</h2><span class="small mute">${now.length}</span></div><div class="list">${now.map(sessRow).join('')}</div></section>` : '');
+}
+function moreRows() {
+  const b = book(), n = b.list.find(x => !x.past && x.status === 'booked'), live = clients.some(c => c.status === 'Active');
+  return (live || b.list.length ? row('schedule', 'cal', 'Schedule', n ? `Next: ${n.client}, ${at12(n, b.today)}` : b.ready ? 'Nothing booked' : 'In-person sessions. Set your hours to let clients book') : '') + (app.owner ? row('trainers', 'team', 'Trainers', app.trainers ? `${plural(app.trainers, 'trainer')} with their own clients` : 'Give other trainers their own account') : '');
+}
+const PAGES = {
+  schedule() {
+    const b = book(), up = b.list.filter(x => !x.past), old = b.list.filter(x => x.past && x.status === 'booked').reverse(), days = [...new Set(up.map(x => x.date))], bk = b.booking;
+    return header(backTo('home'), refresh) + `<div class="stack big"><div class="row between wrap"><h1>Schedule</h1><div class="row wrap"><button class="btn slim" data-a="hours">Hours and rules</button><button class="btn slim main" data-a="sNew">Book a session</button></div></div>
+      ${!b.ready || !bk.hours.some(h => h.length) ? '<section class="card install"><span class="grow"><b>Let clients book themselves</b><p class="small mute">Set the hours you train people. Until then only you can book.</p></span><button class="btn slim main" data-a="hours">Set hours</button></section>' : `<p class="mute">${{ instant: 'Clients book open times right away.', ask: 'Clients ask for a time and you approve it.', off: 'Only you book sessions.' }[bk.mode]}</p>`}
+      ${sessionPanelAsk()}${days.length ? days.map(d => `<section class="stack"><h2>${esc(dayOf(d, b.today))}</h2><div class="list">${up.filter(x => x.date === d).map(sessRow).join('')}</div></section>`).join('') : '<p class="card empty">Nothing booked.</p>'}
+      ${old.length ? `<details class="fold"><summary>Last 30 days (${old.length})</summary><div class="list">${old.map(x => `<button data-a="sOpen" data-v="${x.id}"><span class="grow"><b>${esc(x.client)}</b><br><span class="small mute">${esc(asDate(x.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }))} at ${clock12(x.time)}</span></span></button>`).join('')}</div></details>` : ''}</div>`;
+  },
+  trainers() {
+    if (!people) return header(backTo('home'), refresh) + waiting('Loading trainers');
+    return header(backTo('home'), refresh) + `<div class="stack big"><div class="row between wrap"><div class="grow" style="flex-basis:210px"><h1>Trainers</h1><p class="mute">Each one has their own dashboard, clients and settings. They cannot see yours, or each other's.</p></div><button class="btn main" data-a="tAdd">Add trainer</button></div>
+      ${people.trainers.length ? `<div class="list">${people.trainers.map(t => `<button data-a="tOpen" data-v="${t.id}"><span class="who">${initials(t.name)}</span><span class="grow"><b>${esc(t.name)}</b><br><span class="small mute">${plural(t.active, 'active client')}${t.waiting ? `, ${plural(t.waiting, 'client')} waiting for a reply` : ''}. ${t.seen ? 'Last here ' + nice(t.seen.slice(0, 10)) : 'Has not signed in yet'}</span></span>${t.status === 'paused' ? '<span class="tag warn">Paused</span>' : icon('go')}</button>`).join('')}</div>` : '<p class="card empty">No trainers yet. Add one and send them their private link.</p>'}
+      ${people.trainers.length && clients.length ? `<button class="btn wide" data-a="tMine">Move one of my clients to a trainer</button>` : ''}</div>`;
+  }
+};
+const sessionPanelAsk = () => sessionPanel().split('<section class="stack"><div class="sec"><h2>Sessions today')[0];
+function setSessions(r) { if (r && !r.clash) { app.sessions = r; render(); } return r; }
+/** Does it, and asks first when it lands on another session. */
+async function sessAct(b, name, body, msg) {
+  const r = await act(b, name, body, msg); if (!r) return null;
+  if (r.clash) { const l = r.clash.slice(0, 4).map(x => `${esc(x.client)}, ${esc(at12(x, book().today))}`).join('<br>'); ask('That time is taken', `${l}${r.clash.length > 4 ? `<br>and ${r.clash.length - 4} more` : ''}<br><br>Book it anyway?`, 'Book it anyway', async bb => { if (await sessAct(bb, name, { ...body, force: true }, msg)) closeModal(); }); return null; }
+  setSessions(r); return r;
+}
+function sessForm(x, clientId) {
+  const b = book(), bk = b.booking, live = clients.filter(c => c.status === 'Active').sort((p, q) => p.name.localeCompare(q.name));
+  if (!live.length) return toast('Add a client first.');
+  modal(x ? 'Move this session' : 'Book a session', `<form class="fields" data-m="sess" data-id="${x ? x.id : ''}">${x ? `<p class="full mute">${esc(x.client)}, now ${esc(mid12(x, b.today))}.</p>` : `<label class="full">Client<select name="clientId">${live.map(c => `<option value="${c.id}" ${c.id === clientId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>`}
+    <label>Day<input type="date" name="date" required value="${x ? x.date : b.today}"></label><label>Time<input type="time" name="time" required value="${x ? x.time : '09:00'}"></label>
+    ${x ? '' : `<label>Minutes<input name="minutes" type="number" min="10" max="480" required value="${bk.minutes}"></label><label>Repeat<select name="weeks"><option value="1">Just once</option><option value="4">Weekly, 4 weeks</option><option value="8">Weekly, 8 weeks</option><option value="12">Weekly, 12 weeks</option></select></label><label class="full">Where<input name="place" maxlength="120" value="${esc(bk.place)}"></label><label class="full">Note, your client sees this (optional)<input name="note" maxlength="300"></label>`}
+    <button class="btn main full">${x ? 'Move it' : 'Book it'}</button><p class="full small mute">Your client gets a message about it.</p></form>`);
+}
+const rangeRow = (d, r) => `<div class="pair2"><input type="time" data-h="${d}" value="${r[0]}" required aria-label="${DAYS[d]} from"><span class="small mute">to</span><input type="time" data-h="${d}" value="${r[1]}" required aria-label="${DAYS[d]} to"><button type="button" class="icon" data-a="hDrop" aria-label="Remove these hours">${icon('x')}</button></div>`;
+function hoursForm() {
+  const b = book(), k = b.booking, zone = Intl.DateTimeFormat().resolvedOptions().timeZone, sel = (n, l, on) => `<select name="${n}">${(l.some(x => x[0] === on) ? l : [...l, [on, String(on)]]).map(x => `<option value="${x[0]}" ${x[0] === on ? 'selected' : ''}>${x[1]}</option>`).join('')}</select>`;
+  modal('Hours and rules', `<form class="stack" data-m="hours"><label>Your name, as clients see it<input name="name" maxlength="60" value="${esc(b.name)}" placeholder="First name is fine"></label>
+    ${opt('When a client picks a time', pickOne('mode', [['instant', 'Book it right away'], ['ask', 'Ask me first'], ['off', 'Only I can book']], k.mode))}
+    <div class="optset"><p>Hours clients can book</p><div class="hours">${DAYS.map((n, d) => `<div data-day="${d}"><div class="row between"><b>${n}</b><button type="button" class="btn slim" data-a="hAdd" data-v="${d}">Add hours</button></div>${k.hours[(d + 1) % 7].map(r => rangeRow(d, r)).join('')}</div>`).join('')}</div><button type="button" class="btn slim" data-a="hCopy">Use Monday's hours for Tuesday to Friday</button></div>
+    <div class="fields"><label>Session length<select name="minutes">${[...new Set([30, 45, 60, 75, 90, 120, k.minutes])].sort((x, y) => x - y).map(m => `<option value="${m}" ${m === k.minutes ? 'selected' : ''}>${m} minutes</option>`).join('')}</select></label><label>Book up to${sel('ahead', [[7, '1 week ahead'], [14, '2 weeks ahead'], [28, '4 weeks ahead'], [56, '8 weeks ahead']], k.ahead)}</label>
+    <label>Book at least${sel('notice', [[1, '1 hour before'], [4, '4 hours before'], [12, '12 hours before'], [24, '1 day before'], [48, '2 days before']], k.notice)}</label><label>Move or cancel${sel('cancel', [[0, 'any time'], [4, '4 hours before'], [12, '12 hours before'], [24, '1 day before'], [48, '2 days before']], k.cancel)}</label>
+    <label class="full">Where you train people<input name="place" maxlength="120" value="${esc(k.place)}"></label></div>
+    <div class="optset"><p>Days off</p><div class="row"><input type="date" id="offday" class="grow" min="${b.today}" aria-label="Day off"><button type="button" class="btn slim" data-a="offAdd">Add</button></div><div class="chips2" id="offs">${k.off.filter(d => d >= b.today).map(offChip).join('')}</div></div>
+    ${zone && zone !== b.zone ? `<label>Time zone<select name="zone"><option value="${esc(b.zone)}">${esc(b.zone.replace(/_/g, ' '))} (now)</option><option value="${esc(zone)}">${esc(zone.replace(/_/g, ' '))} (this device)</option></select></label><p class="small mute">Changing it changes the hour shown for sessions already booked.</p>` : ''}
+    <button class="btn main">Save</button></form>`);
+}
+const offChip = d => `<button type="button" class="btn slim" data-a="offDrop" data-off="${d}" aria-label="Remove ${d}">${esc(asDate(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }))} ×</button>`;
+/** On a client's Overview. */
+const overviewWas = ADMIN.overview;
+ADMIN.overview = (c, d) => { const b = book(), l = b.list.filter(x => x.clientId === c.id && !x.past && x.status !== 'cancelled').slice(0, 4); return (c.status === 'Active' ? `<section class="card stack"><div class="row between wrap"><h2>Sessions</h2><button class="btn slim" data-a="sNew" data-v="${c.id}">Book</button></div>${l.length ? `<div>${l.map(x => `<button class="row between" style="width:100%;text-align:left;min-height:44px" data-a="sOpen" data-v="${x.id}"><span>${esc(at12(x, b.today))}</span>${waitingOn(x) ? '<span class="tag warn">Asked</span>' : icon('go')}</button>`).join('')}</div>` : '<p class="small mute">Nothing booked.</p>'}</section>` : '') + overviewWas(c, d); };
+
+/* ---------- Trainers, for the owner ---------- */
+const personOf = id => people && people.trainers.find(t => t.id === id);
+const setPeople = r => { if (r && r.trainers) { people = r; app.trainers = r.trainers.length; render(); } return r; };
+const trainerInvite = t => `Hi ${firstName(t)}! Here is your trainer dashboard on Tally:\n\n${t.link}\n\nIt is private to you, so please don't share it. Open it, set a PIN, then add your first client.`;
+function trainerForm(t) {
+  modal(t ? esc(t.name) : 'Add trainer', `<form class="stack" data-m="trainer" data-id="${t ? t.id : ''}"><label>Name<input name="name" maxlength="60" required value="${esc(t ? t.name : '')}"></label><label>Email<input name="email" type="email" maxlength="120" required value="${esc(t ? t.email : '')}"></label><p class="small mute">They sign in with it, and get emails about their own clients there.</p>
+    ${t ? '' : swch('programs', true, 'Copy my saved programs', 'They get their own copy to change')}${swch('ai', t ? t.ai : true, 'Claude can write for them', 'Program drafts, meal plans and reading recipes. The cost is on your account.')}${t ? swch('paused', t.status === 'paused', 'Pause this account', 'They cannot sign in and get no messages. Their clients keep their programs but cannot book.') : ''}<button class="btn main">${t ? 'Save' : 'Add trainer'}</button></form>
+    ${t ? `<div class="stack" style="margin-top:18px"><div class="row wrap"><button class="btn slim" data-a="tInvite" data-v="${t.id}">Copy the invite</button><button class="btn slim" data-a="tLink" data-v="${t.id}">New link, no PIN</button></div><p class="small mute">${plural(t.drafts, 'program draft')} asked for in the last 30 days.</p><h3>Clients</h3><div id="tclients"><p class="small mute">Loading</p></div>${t.clients ? '' : `<button class="btn slim" data-a="tDrop" data-v="${t.id}">Remove this trainer</button>`}</div>` : ''}`);
+}
+function moveForm(list, from) {
+  const to = [...(from === 'main' ? [] : [{ id: 'main', name: 'Me' }]), ...people.trainers.filter(t => t.id !== from && t.status !== 'paused')];
+  if (!to.length) return toast('There is no other trainer to move them to.');
+  modal('Move a client', `<form class="stack" data-m="move" data-from="${esc(from)}"><label>Client<select name="clientId">${list.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label><label>New trainer<select name="to">${to.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label>
+    <div class="note small"><p>Their program, history, food and messages go along, and their link stays the same.</p><p>The old trainer no longer sees them. Sessions still to come are cancelled, and the client gets a message with the new trainer's name.</p></div><button class="btn main">Move them</button></form>`);
+}
+
+/* ---------- Taps ---------- */
+const goPage = (v, b) => { S.view = v; S.client = null; render(true); };
+const planDay = w => w.days[S.mday];
+Object.assign(ACTIONS, {
+  sessions() { S.tab = 'sessions'; S.open = null; S.sday = S.stime = S.smove = ''; S.moreDays = false; render(true); },
+  sDay(b, v) { S.sday = v; S.stime = ''; render(); }, sTime(b, v) { S.stime = v; render(); }, sMore() { S.moreDays = true; render(); },
+  sMove(b, v) { if (!client) return sessForm(book().list.find(x => x.id === v)); S.smove = v; S.sday = S.stime = ''; render(); const e = $('#book'); if (v && e) e.scrollIntoView({ block: 'start' }); },
+  sCancel(b, v) { const s = mySessions(), x = s.list.find(x => x.id === v); ask('Cancel this session?', `${esc(at12(x, s.today))}. Your coach is told.`, 'Cancel it', async bb => { const r = await act(bb, 'sessionCancel', { id: v }, 'Cancelled'); if (r) { closeModal(); setSessions(r); } }); },
+  meals() { S.tab = 'meals'; S.open = null; S.mday = undefined; S.mtab = 'days'; render(true); },
+  mDay(b, v) { S.mday = +v; render(); }, mTab(b, v) { S.mtab = v; render(); },
+  mLog(b, v) { const w = app.food.active, m = planDay(w).meals[+v]; send(b, 'addMeal', { meal: w.meals[m.id].name, protein: m.protein, carbs: m.carbs, fat: m.fat, calories: m.calories, date: today(), photo: '' }, 'Added to today'); },
+  async mSwap(b, v) {
+    const which = b.dataset.w, day = S.mday, at = +v, id = S.client, r = await act(b, 'mealSwap', { clientId: id || undefined, which, day, at }); if (!r) return;
+    const w = client ? app.food.active : which === 'draft' ? foods[id].draft.week : foods[id].active, m = w.days[day].meals[at], n = w.days.flatMap(d => d.meals).filter(x => x.id === m.id).length;
+    if (!r.options.length) return toast('Nothing else fits the answers here.');
+    modal('Swap ' + esc(w.meals[m.id].name), `<form class="stack" data-m="swap" data-w="${which}" data-day="${day}" data-at="${at}">${n > 1 ? swch('all', true, `Everywhere this week (${n} times)`) : ''}<div class="list">${r.options.map(o => `<button type="submit" name="to" value="${o.id}"><span class="grow"><b>${esc(o.name)}</b><br><span class="small mute">${o.minutes} min. ${mealLine(o)}</span></span>${icon('go')}</button>`).join('')}</div><p class="small mute">Portions are fitted to the rest of the day.</p></form>`);
+  },
+  foodForm() { const c = !client && current(); foodForm(c ? (foods[c.id] || {}).answers : (app.food || {}).answers, c ? firstName(c) : ''); },
+  fStep(b, v) { const f = b.form, at = [...f.querySelectorAll('.fstep')].findIndex(e => !e.hidden); showStep(f, Math.min(3, Math.max(0, at + +v))); },
+  async foodOn(b) { const id = S.client; if (await foodSwitch(b, id, true)) { toast('They were sent the food questionnaire'); render(); } },
+  foodOff() { const c = current(); ask('Turn off the food planner?', `${esc(firstName(c))} no longer sees it. The answers and plan are kept in case you turn it back on.`, 'Turn it off', async b => { if (await foodSwitch(b, c.id, false)) { closeModal(); render(); } }); },
+  mealMix: b => { const id = S.client; act(b, 'mealNew', { clientId: id }, 'New mix ready').then(r => { if (r) { S.mok = false; setFood(id, r); render(); } }); },
+  mealAsk() { modal('Have Claude write meals', `<form class="stack" data-m="wish"><p class="mute">Claude writes new meals from the answers. The app does the portions and leaves out anything they cannot have. It costs a few cents, and you check it before they see it. Their name is not sent.</p><label>Anything special? (optional)<textarea name="wish" maxlength="400" placeholder="More Mexican food, big breakfasts, one meal prep day"></textarea></label><button class="btn main">Write it</button></form>`); },
+  async mealOk(b) { const id = S.client, box = $('#mok'); if (box && !box.checked) return toast('Read the notes above, then turn on the switch.'); const r = await act(b, 'mealApprove', { clientId: id, checked: !!box }, 'Sent to your client'); if (r) { S.mok = false; setFood(id, r); render(true); } },
+  mealDrop(b, v) { const id = S.client, go = async bb => { const r = await act(bb, 'mealDrop', { clientId: id, which: v }); if (r) { if ($('#dlg').open) closeModal(); setFood(id, r); render(); } }; if (v === 'active') return ask('Take this plan down?', 'Your client no longer sees it.', 'Take it down', go); go(b); },
+  schedule() { goPage('schedule'); }, sNew(b, v) { sessForm(null, v || S.client); }, hours() { hoursForm(); },
+  sOpen(b, v) {
+    const k = book(), x = k.list.find(x => x.id === v); if (!x) return; const bt = (a, l, m) => `<button class="btn slim ${m ? 'main' : ''}" data-a="${a}" data-v="${x.id}">${l}</button>`;
+    modal(esc(x.client), `<div class="stack"><dl class="kv"><dt>When</dt><dd>${esc(at12(x, k.today))}</dd>${x.move ? `<dt>Asked for</dt><dd>${esc(at12(x.move, k.today))}</dd>` : ''}<dt>Length</dt><dd>${x.minutes} minutes</dd>${x.place ? `<dt>Where</dt><dd>${esc(x.place)}</dd>` : ''}${x.note ? `<dt>Note</dt><dd>${esc(x.note)}</dd>` : ''}<dt>Booked by</dt><dd>${x.by === 'client' ? 'Client' : 'You'}</dd></dl><div class="row wrap">${x.status === 'cancelled' ? '' : (waitingOn(x) && !x.past ? bt('sYes', 'Approve', 1) + bt('sNo', 'Decline') : bt('sMove', 'Move', 1)) + bt('sDrop', x.past ? 'Remove, they missed it' : 'Cancel it')}<button class="btn slim" data-a="sClient" data-v="${x.clientId}">Open client</button></div></div>`);
+  },
+  sClient(b, v) { closeModal(); S.view = ''; ACTIONS.openClient(null, v); },
+  sYes(b, v) { sessAct(b, 'sessionAnswer', { id: v, yes: true }, 'Approved').then(r => { if (r && $('#dlg').open) closeModal(); }); },
+  sNo(b, v) { sessAct(b, 'sessionAnswer', { id: v, yes: false }, 'Declined').then(r => { if (r && $('#dlg').open) closeModal(); }); },
+  sDrop(b, v) {
+    const x = book().list.find(x => x.id === v), more = x.series ? book().list.filter(y => y.series === x.series && y.status === 'booked' && y.date > x.date).length : 0;
+    modal(x.past ? 'Remove this session?' : 'Cancel this session?', `<form class="stack" data-m="drop" data-id="${v}"><p>${esc(x.client)}, ${esc(at12(x, book().today))}.</p>${x.past ? '' : `${more ? swch('later', false, `Also cancel the ${more} after it`) : ''}<label>Message with it (optional)<input name="note" maxlength="200"></label>`}<button class="btn main">${x.past ? 'Remove it' : 'Cancel and tell them'}</button></form>`);
+  },
+  hAdd(b, v) { const l = b.closest('[data-day]'), last = [...l.querySelectorAll('input')].pop(); if (l.querySelectorAll('.pair2').length >= 4) return; l.insertAdjacentHTML('beforeend', rangeRow(+v, last && last.value ? [last.value, ''] : ['09:00', '17:00'])); }, hDrop(b) { b.closest('.pair2').remove(); },
+  hCopy() { const all = [...document.querySelectorAll('.hours > [data-day]')], r = [...all[0].querySelectorAll('.pair2')].map(p => [...p.querySelectorAll('input')].map(i => i.value)); if (!r.length) return toast("Add Monday's hours first."); for (let d = 1; d < 5; d++) { all[d].querySelectorAll('.pair2').forEach(e => e.remove()); all[d].insertAdjacentHTML('beforeend', r.map(x => rangeRow(d, x)).join('')); } },
+  offAdd() { const i = $('#offday'), l = $('#offs'); if (!i.value) return toast('Pick a day first.'); if (!l.querySelector(`[data-off="${i.value}"]`)) l.insertAdjacentHTML('beforeend', offChip(i.value)); i.value = ''; }, offDrop(b) { b.remove(); },
+  trainers() { goPage('trainers'); act(null, 'trainers', {}).then(setPeople); },
+  tAdd() { trainerForm(); },
+  async tOpen(b, v) { const t = personOf(v); trainerForm(t); const r = await act(null, 'trainerClients', { id: v }), e = $('#tclients'); if (!r || !e) return; t.people = r.clients; e.innerHTML = r.clients.length ? `<div class="list">${r.clients.map(c => `<div><span class="grow"><b>${esc(c.name)}</b><br><span class="small mute">${c.status === 'Active' ? c.active ? 'Last here ' + nice(c.active.slice(0, 10)) : 'Not started' : 'Archived'}</span></span></div>`).join('')}</div><button class="btn slim" style="margin-top:10px" data-a="tMove" data-v="${v}">Move a client</button>` : '<p class="small mute">None yet.</p>'; },
+  tInvite(b, v) { copy(trainerInvite(personOf(v)), 'Invite copied. Send it only to them.'); },
+  tLink(b, v) { const t = personOf(v); ask('Make a new link?', `${esc(t.name)}'s old link stops working and their PIN is taken off. Send them the new one.`, 'Make a new link', async bb => { const r = await act(bb, 'trainerLink', { id: v }); if (r) { setPeople(r); closeModal(); copy(trainerInvite(personOf(v)), 'New invite copied'); } }); },
+  tDrop(b, v) { const t = personOf(v); ask('Remove this trainer?', `${esc(t.name)}'s account, settings and saved programs are deleted. This cannot be undone.`, 'Remove', async bb => { const r = await act(bb, 'trainerRemove', { id: v }, 'Removed'); if (r) { closeModal(); setPeople(r); } }); },
+  tMove(b, v) { const t = personOf(v); moveForm(t.people || [], v); }, tMine() { moveForm([...clients].sort((a, b) => a.name.localeCompare(b.name)), 'main'); }
+});
+{
+  const home = ACTIONS.home, sub = ACTIONS.sub, open = ACTIONS.openClient, again = ACTIONS.refresh;
+  ACTIONS.home = (b, v) => { if (S.view === 'schedule' || S.view === 'trainers') S.view = ''; home(b, v); };
+  ACTIONS.sub = (b, v) => { sub(b, v); if (v === 'meals') loadFood(S.client); };
+  ACTIONS.openClient = async (b, v) => { S.mok = false; S.mday = undefined; S.mtab = 'days'; await open(b, v); if (S.sub === 'meals') loadFood(v); };
+  ACTIONS.refresh = async b => { await again(b); if (!client && S.view === 'trainers') act(null, 'trainers', {}).then(setPeople); };
+}
+RANK.splice(4, 0, 'Meal plan');
+LOOKING.push('sessions', 'sDay', 'sTime', 'sMore', 'meals', 'mDay', 'mTab', 'foodForm', 'fStep');
+{
+  const c = HELP.client, a = HELP.admin;
+  HELP.client = () => c() + (mySessions().mode !== 'off' || mySessions().list.length ? '<h3>Sessions with your coach</h3><p>Open the session card on the Today screen to see what is booked. If your coach has open hours, pick a day and a time there. You can move or cancel until the time your coach set, and you get a reminder the day before.</p>' : '') + ((app.food || {}).on ? '<h3>Your meal plan</h3><p>Fill in the food questionnaire and your coach plans your week. On the Macros page, open <b>Your meal plan</b> to see each day, the shopping list and how to make it. Tap <b>Log it</b> to add a meal to today, or <b>Swap</b> to pick another that fits. Change your food answers any time. Always check labels for allergies.</p>' : '');
+  HELP.admin = () => a() + '<h3>In-person sessions</h3><p>Open Schedule. Set your hours to let clients book, or book for them yourself, once or every week. You choose whether they book right away or ask first. You both get a message when something changes, and clients get a reminder the day before.</p><h3>Food planner</h3><p>Turn it on for a client on their Meals tab, or when you add them. They fill in a food questionnaire. The app then makes a week of meals from their answers and macro goals, and you check it before they see it. That part is free. If you want something different, Claude can write new meals.</p>' + (app.owner ? '<h3>Trainers</h3><p>Add a trainer and send them their link. They get their own dashboard, clients, hours and settings, and nobody sees anyone else\'s clients. You can pause an account, turn Claude off for it, make a new link, or move a client from one trainer to another.</p>' : '');
+}
+addEventListener('change', e => { if (e.target.id === 'mok') S.mok = e.target.checked; });
+document.addEventListener('submit', async e => {
+  const f = e.target, kind = f.dataset.m; if (!kind) return; e.preventDefault(); e.stopImmediatePropagation();
+  const d = new FormData(f), v = Object.fromEntries(d), b = e.submitter || f.querySelector('button.main'), id = f.dataset.id;
+  if (kind === 'book') { const r = await act(b, S.smove ? 'sessionMove' : 'sessionBook', { id: S.smove || undefined, date: S.sday, time: S.stime, note: v.note }, mySessions().mode === 'ask' ? 'Sent to your coach' : S.smove ? 'Moved' : 'Booked'); if (r) { S.sday = S.stime = S.smove = ''; app.sessions = r; render(true); } else call('init').then(take).then(() => render()).catch(() => {}); return; }
+  if (kind === 'sess') { if (await sessAct(b, id ? 'sessionMove' : 'sessionBook', { ...v, id: id || undefined }, id ? 'Moved' : 'Booked')) closeModal(); return; }
+  if (kind === 'drop') { if (await sessAct(b, 'sessionCancel', { id, note: v.note, later: !!v.later }, 'Cancelled')) closeModal(); return; }
+  if (kind === 'hours') {
+    const hours = [[], [], [], [], [], [], []]; f.querySelectorAll('.pair2').forEach(p => { const [x, y] = p.querySelectorAll('input'); hours[(+x.dataset.h + 1) % 7].push([x.value, y.value]); });
+    const r = await act(b, 'bookingSave', { name: v.name, zone: v.zone, booking: { ...v, hours, off: [...f.querySelectorAll('[data-off]')].map(x => x.dataset.off) } }, 'Saved'); if (r) { closeModal(); setSessions(r); } return;
+  }
+  if (kind === 'food') {
+    const a = { ...v, powder: !!v.powder, cheap: !!v.cheap }; for (const k of ['rules', 'allergies', 'likes', 'tools', 'health']) a[k] = d.getAll(k);
+    const who = client ? null : S.client, r = await act(b, 'foodSave', { clientId: who || undefined, answers: a }, client ? 'Sent to your coach' : 'Saved'); if (!r) return; closeModal(); if (who) setFood(who, r); else app.food = r; S.mok = false; render(); return;
+  }
+  if (kind === 'swap') { const who = client ? null : S.client, r = await act(null, 'mealSwap', { clientId: who || undefined, which: f.dataset.w, day: +f.dataset.day, at: +f.dataset.at, to: b.value, all: !!v.all }, 'Swapped'); if (r) { closeModal(); if (who) setFood(who, r); else app.food = r; render(); } return; }
+  if (kind === 'wish') { const who = S.client, r = await act(b, 'mealWrite', { clientId: who, wish: v.wish }, 'Claude is writing it'); if (r) { closeModal(); setFood(who, r); render(); } return; }
+  if (kind === 'trainer') {
+    const r = await act(b, id ? 'trainerEdit' : 'trainerAdd', { id, name: v.name, email: v.email, ai: !!v.ai, programs: !!v.programs, paused: !!v.paused }, id ? 'Saved' : ''); if (!r) return; setPeople(r); if (id) return closeModal();
+    modal(`${esc(v.name)} is ready`, `<div class="stack"><p>Send this to them. The link opens their dashboard, so only share it with them.</p><p class="note small" style="white-space:pre-wrap">${esc(trainerInvite(personOf(r.id)))}</p><button class="btn main" data-a="tInvite" data-v="${r.id}">Copy the invite</button></div>`); return;
+  }
+  if (kind === 'move') { const r = await act(b, 'clientMove', v); if (!r) return; closeModal(); setPeople(r); toast(`${r.moved.name} now trains with ${r.moved.to}`); call('init').then(x => { take(x); render(); }).catch(() => {}); }
+}, true);
+/* While Claude writes meals, the open page looks for them now and then. */
+setInterval(() => { const f = !client && S.client && S.sub === 'meals' && foods[S.client]; if (f && f.draft && f.draft.status === 'writing' && !document.hidden && !$('#dlg').open) loadFood(S.client); }, 30000);
+
 call('init').then(r => { take(r); render(true); readBell(); }).catch(e => { if (!S.gate) $('#app').innerHTML = `<p class="card empty" style="margin-top:60px">${esc(e.message)}</p>`; });
 </script>
 </body>
