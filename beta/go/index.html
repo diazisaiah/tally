@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Train with a coach on Tally</title>
+<meta name="description" content="A program built for you, daily targets and a direct line to your coach.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tally">
+<meta property="og:title" content="Train with me on Tally">
+<meta property="og:description" content="A program built for you, daily targets and a direct line to your coach.">
+<meta property="og:image" content="https://diazisaiah.github.io/tally/card.png?v=2">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Tally logo. Make every rep count.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F2F1F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07070F" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<script src="../config.js"></script>
+<style>
+  :root { --bg: #F2F1F8; --ink: #16152B; --mute: #5F5D7C; --card: #FFFFFFB8; --field: #FFFFFF; --line: #16152B1A; --edge: #16152B66; --o1: #9D8DFF55; --o2: #5AD8FF55; --t1: #6A55E0; --t2: #0B7FA8; --bad: #B3261E; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #07070F; --ink: #F3F2FB; --mute: #A3A1C0; --card: #FFFFFF0D; --field: #FFFFFF12; --line: #FFFFFF1F; --edge: #FFFFFF66; --o1: #9D8DFF4D; --o2: #5AD8FF33; --t1: #B9AEFF; --t2: #7FE0FF; --bad: #FFB4AB; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--ink); font: 16px/1.45 Outfit, system-ui, sans-serif;
+    background: radial-gradient(70vmax 60vmax at 0% 0%, var(--o1), transparent 70%) fixed, radial-gradient(70vmax 60vmax at 100% 100%, var(--o2), transparent 70%) fixed, var(--bg); }
+  main { max-width: 460px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top, 0px)) 18px calc(28px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 16px; }
+  .top { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 8px 0 4px; }
+  .logo { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 18px 44px -14px #8FA8FF; }
+  h1 { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; } h2 { margin: 0; font-size: 19px; font-weight: 600; } p { margin: 0; color: var(--mute); }
+  .tag { font-size: 20px; font-weight: 500; background: linear-gradient(100deg, var(--t1), var(--t2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 20px; display: grid; gap: 14px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  li { display: grid; grid-template-columns: 26px 1fr; gap: 12px; } li svg { width: 26px; height: 26px; } b { font-weight: 600; }
+  label { display: grid; gap: 6px; font-weight: 500; }
+  input, textarea { width: 100%; font: inherit; font-size: 16px; color: inherit; background: var(--field); border: 1px solid var(--edge); border-radius: 14px; padding: 13px 14px; } textarea { min-height: 84px; resize: vertical; }
+  button { width: 100%; min-height: 54px; border: 0; border-radius: 99px; font: inherit; font-weight: 600; cursor: pointer; background: linear-gradient(100deg, #9D8DFF, #5AD8FF); color: #0B0B18; } button:disabled { opacity: .6; cursor: default; }
+  .note { font-size: 14.5px; } #err { color: var(--bad); font-weight: 500; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; } [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .top .logo { width: 60px; height: 60px; border-radius: 16px; } h1, .tag, #about, #where { overflow-wrap: anywhere; } #about { color: var(--ink); white-space: pre-line; } #where { font-weight: 500; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><img class="logo" src="icon.png" alt=""><h1 id="title">Loading</h1><p class="tag" id="line" hidden></p><p id="where" hidden></p></div>
+  <section class="box" id="me" hidden><h2 id="meh"></h2><p id="about"></p></section>
+  <section class="box" id="what" hidden><h2>What you get, on your phone</h2><ul id="list"></ul></section>
+  <form class="box" id="form" novalidate hidden>
+    <h2>Interested? Leave your details</h2>
+    <label>Your name<input name="name" maxlength="60" autocomplete="name" required></label>
+    <label>Email or phone number<input name="contact" maxlength="120" required autocapitalize="off"></label>
+    <label>What would you like to work on? (optional)<textarea name="goal" maxlength="300" placeholder="Lose 15 lb, get stronger, get back into it"></textarea></label>
+    <div class="trap" aria-hidden="true"><label>Website<input name="site" tabindex="-1" autocomplete="off"></label></div>
+    <p id="err" role="alert" hidden></p>
+    <button>Ask about coaching</button>
+    <p class="note">Your details go to the coach and nobody else. This does not sign you up for anything.</p>
+  </form>
+  <section class="box" id="done" tabindex="-1" hidden><h2>Thanks. Your details are in.</h2><p id="next"></p></section>
+</main>
+<script>
+  var $ = function (id) { return document.getElementById(id); }, asked = new URLSearchParams(location.search);
+  var code = (asked.get('c') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60), look = asked.has('look'), seen = false;
+  var tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var lost = 'That did not go through. Check your connection and try again.';
+  var api = function (b) { return fetch(window.TALLY_API, { method: 'POST', body: JSON.stringify(b) }).then(function (r) { return r.json(); }, function () { throw new Error(lost); }).then(function (r) { if (r.error || !r.ok) throw new Error(r.error || lost); return r.ok; }); };
+  var fail = function (m) { $('err').textContent = m; $('err').hidden = false; };
+  var show = function (id, t) { if (t) { $(id).textContent = t; $(id).hidden = false; } };
+  try { seen = sessionStorage.getItem('go-' + code) === '1'; } catch (e) {}
+  if (!code) $('title').textContent = 'This link is missing its ending';
+  else api({ op: 'go', c: code, first: !seen && !look }).then(function (c) {
+    try { sessionStorage.setItem('go-' + code, '1'); } catch (e) {}
+    var first = c.name.split(' ')[0], place = { online: 'Online coaching', person: 'In-person training', both: 'In person and online' }[c.where];
+    document.title = 'Train with ' + c.name;
+    $('title').textContent = 'Train with ' + c.name; show('line', c.headline || 'Make every rep count.'); show('where', place + (c.area ? ', ' + c.area : ''));
+    if (c.about) { $('meh').textContent = 'About ' + first; $('about').textContent = c.about; $('me').hidden = false; }
+    $('list').innerHTML = ['<b>A program built for you</b>, with a picture and form tips for the exercises', '<b>Daily calorie and macro targets</b>' + (c.adjusts ? ' that adjust to your results' : ' and an easy food log'), '<b>A direct line to your coach</b>, including form checks from a short video'].map(function (x) { return '<li>' + tick + '<span>' + x + '</span></li>'; }).join('');
+    $('next').textContent = first + ' will get in touch with you. You can close this page.';
+    $('what').hidden = $('form').hidden = false;
+  }).catch(function (x) { $('title').textContent = x.message === lost ? 'This page could not load' : x.message; if (x.message === lost) show('where', 'Check your connection and refresh.'); });
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, b = f.querySelector('button'), v = { op: 'goSend', c: code };
+    ['name', 'contact', 'goal', 'site'].forEach(function (k) { v[k] = f.elements[k].value.trim(); });
+    $('err').hidden = true;
+    if (!v.name) { f.elements.name.focus(); return fail('Enter your name.'); }
+    if (!v.contact) { f.elements.contact.focus(); return fail('Enter an email address or a phone number.'); }
+    if (look) return fail('This is your own preview, so nothing was sent.');
+    b.disabled = true; b.textContent = 'Sending';
+    api(v).then(function () { f.hidden = $('what').hidden = $('me').hidden = true; $('done').hidden = false; $('done').focus(); scrollTo(0, 0); }).catch(function (x) { b.disabled = false; b.textContent = 'Ask about coaching'; fail(x.message); });
+  });
+</script>
+</body>
+</html>
