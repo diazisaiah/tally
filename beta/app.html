@@ -619,6 +619,7 @@ dialog .optset { grid-template-columns: minmax(0, 1fr); } dialog h2 { min-width:
 .starpick { border: 0; margin: 0; padding: 0; } .starpick legend { padding: 0; margin-bottom: 6px; font-weight: 600; } .starpick > div { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; } .starpick input { position: absolute; opacity: 0; width: 1px; min-height: 0; } .starpick label { width: 48px; height: 48px; display: grid; place-items: center; cursor: pointer; color: var(--faint); } .starpick svg { width: 34px; height: 34px; } .starpick :checked ~ label { color: var(--mark); } .starpick :focus-visible + label { outline: 2px solid var(--ink); border-radius: 12px; }
 .need .said { border: 0; padding: 0; }
 .wmove .wnums { grid-template-columns: .8fr 1fr 1.1fr auto; align-items: end; }
+.filebtn { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; } .filebtn input { position: absolute; opacity: 0; width: 1px; height: 1px; } .filebtn:focus-within { outline: 2px solid var(--mark); outline-offset: 2px; }
 
 /* ============ Shared finish ============
    Comes last, so it sits on top of everything before it. One scale for type and space, calmer cards, one loud
@@ -4176,7 +4177,7 @@ setInterval(() => { const f = !client && S.client && S.sub === 'meals' && foods[
 /* ---------- The coach's tabs: Clients, Programs, Nutrition, Schedule and More ---------- */
 Object.assign(ICONS, { people: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20c.7-4 3.500-6 7.500-6s6.800 2 7.500 6"/>', dots: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>', list: '<path d="M5 6h14v14H5zM9 3.500v4M15 3.500v4M8.500 12h7M8.500 16h5"/>', copy: '<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>', film: '<path d="M4 6h11v12H4zM15 10.500l5-3v9l-5-3"/>', stats: '<path d="M5 20v-7M12 20V5M19 20v-10"/>', star: '<path d="M12 4l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/>' });
 const CTABS = [['clients', 'Clients', 'people'], ['programs', 'Programs', 'train'], ['nutrition', 'Nutrition', 'food'], ['schedule', 'Schedule', 'cal'], ['more', 'More', 'dots']];
-const TAB_OF = { programs: 'programs', library: 'programs', plan: 'programs', write: 'programs', nutrition: 'nutrition', review: 'nutrition', topmeals: 'nutrition', schedule: 'schedule', more: 'more', promo: 'more', trainers: 'more', myplan: 'more', stats: 'more' };
+const TAB_OF = { programs: 'programs', library: 'programs', plan: 'programs', write: 'programs', nutrition: 'nutrition', review: 'nutrition', topmeals: 'nutrition', schedule: 'schedule', more: 'more', promo: 'more', trainers: 'more', myplan: 'more', stats: 'more', bring: 'more' };
 const ctabNow = () => S.client && !['plan', 'write'].includes(S.view) ? 'clients' : TAB_OF[S.view] || 'clients';
 /** For the slide between screens: which tab, and how deep in it. */
 const coachPlace = () => [CTABS.findIndex(t => t[0] === ctabNow()), S.view === 'plan' ? 3 : S.client ? 2 : S.view && !CTABS.some(t => t[0] === S.view) ? 1 : 0];
@@ -4235,8 +4236,30 @@ PAGES.inbox = () => {
 PAGES.more = () => {
   const r = app.owner ? '' : row('myplan', 'file', `Your plan: ${base() ? 'Base' : 'Advanced'}`, base() ? 'What you have, and what Advanced adds' : ['programs', 'meals', 'recipes'].map(k => usedOf(k)).join(', '));
   return header('<h1>More</h1>', refresh) + `<div class="stack big"><div class="list">${row('stats', 'stats', 'Stats and income', 'Sessions, programs, reviews and money')}${row('promo', 'share', 'Get clients', 'Links and posts for your socials')}</div>
-    <div class="list">${app.owner ? row('trainers', 'team', 'Trainers', app.clipsWaiting ? `${plural(app.clipsWaiting, 'video')} to check` : app.trainers ? `${plural(app.trainers, 'trainer')} with their own clients` : 'Give other trainers their own account') : ''}${r}${row('settings', 'gear', 'Settings', 'Look, units, notifications and your PIN')}${row('help', 'help', 'How it works', 'What each part does')}</div></div>`;
+    <div class="list">${app.owner ? row('trainers', 'team', 'Trainers', app.clipsWaiting ? `${plural(app.clipsWaiting, 'video')} to check` : app.trainers ? `${plural(app.trainers, 'trainer')} with their own clients` : 'Give other trainers their own account') : ''}${app.owner ? row('bring', 'bring', 'Bring a client over', 'From your first app, with their history') : ''}${r}${row('settings', 'gear', 'Settings', 'Look, units, notifications and your PIN')}${row('help', 'help', 'How it works', 'What each part does')}</div></div>`;
 };
+Object.assign(ICONS, { bring: '<path d="M12 4v10M8 10.500l4 4 4-4M5 19.500h14"/>' });
+/* Bringing over one client from the first app: pick the file saved from the Google sheet, look at what is in it, go. */
+const countOf = (n, one, more) => `${fmt(n)} ${n === 1 ? one : more || one + 's'}`;
+const DAYS_OF = f => new Set((f.tabs.Workouts || []).filter(r => r[8]).map(r => r[0] + '|' + r[1])).size;
+PAGES.bring = () => {
+  const m = S.bring || {}, f = m.file, n = f && [[DAYS_OF(f), 'finished workout'], [(f.tabs.Macros || []).length, 'food entry', 'food entries'], [(f.tabs.Measurements || []).length, 'measurement'], [f.messages.length, 'message'], [Object.keys(f.photos).length, 'photo'], [(f.tabs.Recipes || []).length, 'recipe']].filter(x => x[0]);
+  const step = (i, t, sub, extra = '') => `<li><div><b>${t}</b><span class="small mute">${sub}</span>${extra}</div></li>`, name = f ? esc(firstName({ name: f.client[0] })) : '';
+  const pick = `<label class="btn filebtn ${f ? 'slim' : 'main'}">${f ? 'Pick another file' : 'Choose the file'}<input type="file" accept="application/json,.json" data-bring></label>`;
+  return header(backTo('ctab', 'more'), '') + `<div class="stack big"><div><h1>Bring a client over</h1><p class="mute">Copies one client from your first app, with everything they logged. Nobody else is touched, and nothing changes in the first app.</p></div>${m.done ? `<section class="card stack"><div class="row"><span class="tick on">${icon('check')}</span><div class="grow"><h2>${esc(m.done.name)} is here</h2><p class="small mute">${m.done.missed ? `${plural(m.done.missed, 'photo')} did not come along. Do it again to retry.` : 'Everything in the file came along.'}</p></div></div>
+      <ol class="firsts" style="margin-top:10px">${step(1, 'Look through their page', 'Check that their program and numbers look right. They get no reminders from here until they log something here.')}${step(2, 'Send the new link', 'They add this one to their home screen and pick a new PIN. The old icon still opens the first app.')}${step(3, 'Archive them in the first app', 'Then they cannot log in two places, and they do not get reminders twice.')}${step(4, 'Delete the file', 'It holds their private link and details.')}</ol>
+      <div class="row wrap"><button class="btn main" data-a="bringOpen" data-v="${esc(m.done.id)}">Open their page</button><button class="btn" data-a="bringAgain">Bring another</button></div></section>`
+    : f ? `<section class="card stack"><div class="row"><span class="who">${initials(f.client[0])}</span><div class="grow"><h2>${esc(f.client[0])}</h2><p class="small mute">Saved ${nice(f.made)}</p></div></div>${n.length ? `<p>${n.map(x => countOf(...x)).join(', ')}.</p>` : '<p class="mute">Nothing logged yet.</p>'}<p class="small mute">Their goals, settings and notes come too. A program draft still waiting for your review does not.</p>
+      ${m.here ? `<div class="flagnote"><b>${esc(m.here.name)} is already here</b><p class="small">Here they have ${[countOf(m.here.workouts, 'finished workout'), countOf(m.here.meals, 'food entry', 'food entries'), countOf(m.here.messages, 'message')].join(', ')}. Copying again replaces all of that with what is in the file. Anything they logged only in this app is lost.</p></div>` : ''}
+      <button class="btn ${m.here ? '' : 'main'} wide" data-a="bringGo" data-v="${m.here ? 'replace' : ''}">${m.here ? 'Replace what is here' : `Bring ${name} over`}</button><p id="bringsay" class="small mute" role="status"></p><div>${pick}</div></section>`
+    : `<section class="card stack"><ol class="firsts">${step(1, 'Open your coaching Google sheet on a computer', 'The menu does not show on phones.')}${step(2, 'Choose Coaching app, then Save one client for the new app', 'Pick the client. The file lands in your downloads.')}${step(3, 'Choose that file here', 'You see what is in it before anything is copied.')}</ol><div>${pick}</div></section>`}</div>`;
+};
+async function readBring(file) {
+  let f; try { f = JSON.parse(await file.text()); } catch (e) { return toast('That file could not be read.'); }
+  if (!f || f.kind !== 'one-client' || !Array.isArray(f.client) || !f.tabs) return toast('That is not a client file.');
+  S.bring = { file: { ...f, messages: f.messages || [], photos: f.photos || {} } }; render();
+}
+document.addEventListener('change', e => { if (e.target.matches && e.target.matches('[data-bring]') && e.target.files[0]) readBring(e.target.files[0]); });
 async function loadInbox() { const r = await act(null, 'inbox', {}); if (r) { S.inbox = r.list; if (S.view === 'inbox' && !S.client) render(); } }
 
 /* ---------- Schedule: a calendar to tap and drag ---------- */
@@ -4489,6 +4512,17 @@ Object.assign(ACTIONS, {
     const go = () => { if (S.view === 'write') readWrote(); if ($('#dlg').open) closeModal(); if (v === 'nutrition' && S.view !== 'review') S.nutDate = addDay(today(), -1); S.client = null; S.saved = null; S.view = v === 'clients' ? null : v; render(true); if (v === 'nutrition') loadNut(); if (v === 'clients') call('init').then(r => { take(r); if (!S.client && !S.view && !$('#dlg').open) render(); }).catch(() => {}); };
     if (S.view === 'plan' && S.saved && S.saved.changed) return ask('Leave without saving?', 'The changes you made to this program are not saved.', 'Leave', async () => { go(); }); go();
   },
+  bring() { S.bring = {}; goPage('bring'); }, bringAgain() { S.bring = {}; render(true); },
+  async bringOpen(b, v) { S.bring = {}; S.view = ''; await ACTIONS.openClient(null, v); },
+  async bringGo(b, v) {
+    const m = S.bring, f = m && m.file; if (!f || m.busy) return; m.busy = true; const say = t => { const e = $('#bringsay'); if (e) e.textContent = t; };
+    await busy(b, async () => {
+      say('Copying their program and logs'); const { photos, kind, made, ...rest } = f, auth = { key: KEY, t: TOKEN };
+      const r = await op('bringClient', { ...auth, ...rest, replace: v === 'replace' }); if (r.here) { m.here = r.here; return; }
+      const l = Object.entries(photos); let saved = 0; for (let i = 0; i < l.length; i += 8) { say(`Copying photos, ${Math.min(i + 8, l.length)} of ${l.length}`); try { saved += (await op('bringPhotos', { ...auth, id: r.id, photos: Object.fromEntries(l.slice(i, i + 8)) })).saved; } catch (e) {} }
+      S.bring = { done: { id: r.id, name: f.client[0], missed: l.length - saved } }; try { take(await call('init')); } catch (e) {}
+    }); m.busy = false; if (S.view === 'bring') render(true);
+  },
   showRisk() { S.allRisk = true; render(); }, toNeeds() { const e = $('#needs') || $('.d-need'); if (e) scrollTo({ top: e.getBoundingClientRect().top + scrollY - 76, behavior: calm() ? 'auto' : 'smooth' }); else toast('Nobody needs you right now'); }, inbox() { S.inAll = ''; goPage('inbox'); loadInbox(); }, inAll(b, v) { S.inAll = v; render(); },
   qMessage(b, v) { ACTIONS.sub(null, 'messages'); const t = $('form[data-f=reply] textarea'); if (t) t.focus(); },
   qProgram() { const c = current(); modal(`A program for ${esc(firstName(c))}`, `<div class="list">${row('write', 'list', 'Write a program', 'Several workouts, week by week', 'program')}${row('write', 'train', 'Write one workout', 'Add it to the week they are on', 'workout')}${row('savedPrograms', 'file', 'Use one you have', 'Yours and the ready-made ones')}${base() ? '' : row('build', 'note', 'Build with AI', 'It writes a draft for you to check')}</div>`); },
@@ -4532,6 +4566,7 @@ const clipPanel = () => { const c = S.clips; return c ? `<section class="card st
   ACTIONS.home = (b, v) => { if (S.client && ['inbox', 'nutrition', 'review', 'week'].includes(S.view)) { const at = S.view; S.client = null; render(true); if (at === 'inbox') loadInbox(); else if (at !== 'week') loadNut(true); call('init').then(take).catch(() => {}); return; } S.view = ''; home(b, v); };
   ACTIONS.trainers = (b, v) => { tr(b, v); load(); };
   ACTIONS.refresh = async b => { await again(b); if (client) return; if (S.view === 'inbox') loadInbox(); if (['nutrition', 'review'].includes(S.view)) loadNut(true); if (S.view === 'stats') loadStats(); if (S.view === 'trainers') load(); };
+{ const o = HELP.admin; HELP.admin = () => o() + (app.owner ? '<h3>Bringing a client over</h3><p>Open <b>More</b>, then <b>Bring a client over</b>. It copies one client from your first app with their program, logs, food, photos and messages. Everyone else stays where they are. They get a new link and pick a new PIN.</p>' : ''); }
   const a = HELP.admin; HELP.admin = () => a() + `<h3>Your tabs</h3><p><b>Clients</b> has your inbox, who needs you, who is drifting away, and everyone else. Open a client for quick buttons to message them, give them a program, look at their food or book a session.</p><p><b>Programs</b> is where you write programs and single workouts, copy one to change it, and keep your exercises.</p><p><b>Nutrition</b> goes through everyone's food one by one. Give the day a grade and a note, then swipe or tap to the next client.</p><p><b>Schedule</b> is your calendar. Tap an open time to book, tap a session to change it, or drag it somewhere else. Drag it to the bar at the bottom to cancel it.</p><h3>Your own exercises</h3><p>In Programs, open Exercise library and tap Make your own. Add up to three form cues and a short video. Your clients see it on their workout. A video with the same name as a library exercise takes the place of its picture.</p><h3>Stats and income</h3><p>Under More. It counts your sessions, programs, food reviews and messages. Income is only what you write down yourself.</p>`;
   const c = HELP.client; HELP.client = () => c() + '<h3>Notes on your food</h3><p>When your coach looks at a day of food, you get a grade or a note on your Today screen and on that day in Macros.</p><h3>Your stats</h3><p>On the Progress page. It counts your workouts, sessions and days of food logged.</p>';
 }
