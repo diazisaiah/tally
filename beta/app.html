@@ -619,6 +619,88 @@ dialog .optset { grid-template-columns: minmax(0, 1fr); } dialog h2 { min-width:
 .starpick { border: 0; margin: 0; padding: 0; } .starpick legend { padding: 0; margin-bottom: 6px; font-weight: 600; } .starpick > div { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; } .starpick input { position: absolute; opacity: 0; width: 1px; min-height: 0; } .starpick label { width: 48px; height: 48px; display: grid; place-items: center; cursor: pointer; color: var(--faint); } .starpick svg { width: 34px; height: 34px; } .starpick :checked ~ label { color: var(--mark); } .starpick :focus-visible + label { outline: 2px solid var(--ink); border-radius: 12px; }
 .need .said { border: 0; padding: 0; }
 .wmove .wnums { grid-template-columns: .8fr 1fr 1.1fr auto; align-items: end; }
+
+/* ============ Shared finish ============
+   Comes last, so it sits on top of everything before it. One scale for type and space, calmer cards, one loud
+   button on a screen, a top bar that stays, and pop-ups that rise from the bottom of a phone. */
+:root[data-look=aurora] { --shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 12px 32px -26px rgba(52, 40, 120, .4); } :root[data-look=aurora][data-dark] { --shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 18px 40px -30px #000; }
+:root { --soft: color-mix(in srgb, var(--mark) 13%, transparent); --softink: color-mix(in oklab, var(--mark) 72%, var(--ink)); }
+:root h1 { font-size: 29px; } :root h2 { font-size: 20px; } :root h3 { font-size: 17px; } :root[data-look=paper] h1 { font-size: 33px; } :root[data-look=paper] h2 { font-size: 23px; } :root[data-look][data-text=large] h1 { font-size: 26px; }
+.stack.big { gap: 24px; } .stack { gap: 12px; } :root .card { padding: 18px; } .list b, .card > .row b { font-weight: 600; } .list > * { gap: 12px; }
+.small { line-height: 1.38; } .list .small { font-size: 13.8px; } .start { align-items: flex-start; }
+:root .btn.slim.main { background: var(--soft); color: var(--softink); box-shadow: none; font-weight: 600; } :root .btn.slim.main:hover { box-shadow: none; }
+.textbtn { min-height: 40px; margin: -8px -6px; padding: 0 6px; font-weight: 600; font-size: 15px; color: var(--softink); background: none; flex: none; } .textbtn:active { opacity: .6; }
+.sec { align-items: center; min-height: 26px; } .list > button > svg.i:last-child { color: var(--mute); width: 18px; height: 18px; flex: none; opacity: .75; } .list > button > svg.i:first-child { color: var(--mark); flex: none; } .list > .crow > svg:first-child { color: inherit; }
+.empty { display: grid; justify-items: center; gap: 8px; } .empty > svg.i { width: 34px; height: 34px; color: var(--mark); stroke-width: 1.5; margin-bottom: 2px; } .empty > b { color: var(--ink); font: 600 18px var(--head); } .empty > p { max-width: 34ch; } .empty .btn { margin-top: 8px; }
+
+/* The top bar stays, and turns to glass once the page moves under it. */
+body { overflow-x: clip; } #app > .top { position: sticky; top: var(--st); z-index: 4; min-height: 60px; margin: 0 -18px 6px; padding: 4px 18px; border-bottom: 1px solid transparent; transition: background .2s, border-color .2s; } body.peeking #app > .top { top: calc(var(--st) + 60px); }
+body.moved #app > .top { background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); border-color: var(--line); } :root .top .icon { background: none; box-shadow: none; } .top > .row { gap: 0; margin-right: -8px; flex: none; } .top > .icon:first-child { margin-left: -10px; } .top > h1 { flex: 1; }
+.whom { display: grid; gap: 1px; } :root .top .whom h1 { font-size: 19px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .whom p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .top .dot::after { border-color: var(--bg); }
+.top.work { flex-wrap: wrap; } .top.work .meter { flex: 0 0 100%; height: 4px; margin-bottom: 4px; } :root .ex, .super { scroll-margin-top: calc(var(--st) + 84px) !important; }
+/* The page fades out behind the tabs, so nothing collides with them. */
+body:has(nav.tabs)::after { content: ""; position: fixed; inset: auto 0 0; height: calc(104px + var(--sb)); background: linear-gradient(transparent, var(--bg) 78%); pointer-events: none; z-index: 4; } body:has(dialog[open])::after { z-index: 0; }
+:root nav.tabs button { font-size: 11.5px; } :root nav.tabs svg.i { width: 23px; height: 23px; }
+
+/* Rows of tabs that are wider than the screen fade at the edge. */
+.sub { scroll-snap-type: x proximity; } .sub button { scroll-snap-align: center; } .sub.more { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), #0003); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), #0003); } .sub.more.end { -webkit-mask-image: none; mask-image: none; }
+
+/* Pop-ups */
+:root dialog > .between:first-child { position: relative; } @media (max-width: 640px) {
+  :root dialog { width: 100vw; max-width: 100vw; margin: auto 0 0; border-width: 1px 0 0; border-radius: 24px 24px 0 0; padding: 26px 20px calc(24px + var(--sb)); max-height: calc(100dvh - 44px - var(--st)); overscroll-behavior: contain; }
+  dialog::before { content: ""; position: absolute; top: 9px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 9px; background: var(--faint); }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) { dialog { transform: translateY(100%); transition: opacity .2s, transform .26s cubic-bezier(.4, 0, .8, .4), display .26s allow-discrete, overlay .26s allow-discrete; } dialog[open] { animation: up .42s cubic-bezier(.2, .9, .25, 1); } @keyframes up { from { opacity: 1; transform: translateY(100%); } } dialog.held { transition: none; animation: none; } }
+
+/* Today */
+.hello .mute { margin-top: 4px; } .weekbox { gap: 14px; } .weekbox .weekinfo { margin-top: 0; } .weekbox > p { margin-top: -6px !important; text-align: left !important; } :root .week i { max-width: 40px; box-shadow: none; } .week { gap: 4px; }
+:root .next { padding: 20px; gap: 16px; } :root .next h2 { font-size: 26px; margin: 5px 0 6px; } .facts { display: flex; flex-wrap: wrap; gap: 2px 0; font-size: 15px; color: var(--mute); } .facts span + span::before { content: "\00b7"; margin: 0 7px; } :root[data-look=original] .next .facts, :root[data-look=original] .next .small.mute { color: inherit; opacity: .8; }
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; } .strip .art { aspect-ratio: 1; background: #fff; border-radius: 13px; padding: 5px; box-shadow: 0 0 0 1px var(--line); min-width: 0; } .strip b { aspect-ratio: 1; display: grid; place-items: center; border-radius: 13px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
+.next .btn svg { width: 19px; height: 19px; } .next .later { text-decoration: none; font-size: 15px; opacity: .8; margin: -8px 0 -12px; justify-self: center; } .next .meter { margin-top: 8px; }
+:root .next.calm { background: var(--card); color: var(--ink); } :root .next.calm::before { display: none; } .next.calm h2 { font-size: 21px !important; } :root .next.calm .btn { background: var(--well); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; } :root[data-look=original] .next.calm { border-color: var(--line); }
+.bigtick { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: var(--softink); margin-right: 4px; } .bigtick.on { background: var(--igrad); color: var(--ion); } .bigtick.on svg { stroke-width: 2.6 !important; }
+.quick label { display: grid; justify-items: center; gap: 5px; padding: 13px 2px 11px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); font-size: 13.5px; font-weight: 500; color: var(--ink); cursor: pointer; position: relative; } .quick input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; padding: 0; } .quick label:focus-within { outline: 2px solid var(--i1); outline-offset: 3px; }
+.quick :is(button, label) { border-radius: 16px; line-height: 1.2; transition: transform .2s; } .quick :is(button, label):active { transform: scale(.95); } dialog .quick :is(button, label) { background: var(--well); }
+.upd > button { min-height: 66px; } .upd .grow > :is(b, .small) { display: block; } .upd .two { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .fresh { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #E5484D; } .upd .who { width: 24px; height: 24px; background: none; box-shadow: none; color: var(--mark); } .upd .grade { flex: none; }
+.setup .row { align-items: flex-start; } .setup .icon { margin: -8px -8px 0 0; background: none; box-shadow: none; } .steplist > button { display: flex; align-items: center; gap: 13px; width: 100%; text-align: left; padding: 12px 0; border-top: 1px solid var(--line); min-height: 60px; } .steplist > button:first-child { border-top: 0; } .steplist > button:last-child { padding-bottom: 0; } .steplist svg.i:first-child { color: var(--mark); flex: none; } .steplist svg.i:last-child { width: 18px; height: 18px; color: var(--mute); flex: none; } .steplist .grow > * { display: block; } .steplist b { font-weight: 600; }
+.tapcard { width: 100%; text-align: left; } .tipc { display: flex; gap: 13px; align-items: flex-start; } .tipc > svg { flex: none; color: var(--mark); margin-top: 1px; } .tipc p { margin: 3px 0 0; } .tipc .textbtn { margin: 2px -6px -10px; }
+
+/* Workouts */
+.progcard { gap: 16px; } .progcard h2 { margin: 3px 0 4px; } .weeks { display: grid; gap: 4px; } .weeks summary { font-size: 18px; } .weeks details[open] > summary { padding-bottom: 12px; } .weeks details + details { border-top: 1px solid var(--line); } .weeks details[open] { padding-bottom: 14px; } .weeks summary .small { font: 500 14px var(--ui); letter-spacing: 0; }
+.wpic { position: relative; flex: none; } .wpic i { position: absolute; right: -4px; bottom: -4px; width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center; background: var(--igrad); color: var(--ion); box-shadow: 0 0 0 2px var(--solid); } .wpic i svg { width: 12px !important; height: 12px !important; color: inherit !important; opacity: 1 !important; stroke-width: 3.4 !important; } .wrow.did .thumb { opacity: .6; } .tag.go { background: var(--igrad); color: var(--ion); box-shadow: none; }
+.exth { position: relative; flex: none; } .exth .thumb { width: 50px; height: 50px; padding: 3px; } .exth .nopic { display: grid; place-items: center; background: var(--well); color: var(--mute); } .exth .idx { position: absolute; left: -7px; top: -7px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 99px; font-size: 12px; background: var(--solid); box-shadow: 0 0 0 1px var(--line); } .exth .idx svg { width: 13px !important; } .ex.full .exth .idx { box-shadow: 0 0 0 2px var(--solid); } .ex.full:not(.open) { opacity: .82; } .exname { font-size: 17px; line-height: 1.22; }
+.done1 .cheer { position: relative; width: 74px; height: 74px; margin: 2px auto 0; border-radius: 50%; display: grid; place-items: center; background: var(--igrad); color: var(--ion); } .done1 .cheer > svg { width: 38px; height: 38px; stroke-width: 2.4; } .bit { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; } .done1 .tiles { text-align: center; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+
+/* Macros and progress */
+.daystep { justify-content: center; } .daybtn { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1; min-height: 44px; border-radius: 13px; color: var(--ink); cursor: pointer; } .stepper .daybtn b { flex: none; font: 600 18px var(--head); } .daybtn svg { width: 18px; height: 18px; color: var(--mark); } .daybtn input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; cursor: pointer; } .daybtn:focus-within { outline: 2px solid var(--i1); }
+.shotrow { display: flex; gap: 14px; align-items: center; } .shotrow img { width: 92px; height: 92px; border-radius: 14px; object-fit: cover; flex: none; } .shotrow .textbtn { margin: 0 -6px; } dialog .pick { min-height: 0; } dialog .pick .btn.slim { min-height: 44px; }
+.onetap .tapbody > .stack { gap: 12px; } .onetap .tapbody > .stack > .sec > h2, .onetap .tapbody:not(.rec) > .stack > .sec { display: none; } .onetap .rec > .stack > .sec { justify-content: flex-end; } .onetap .plus { width: 34px; height: 34px; background: var(--soft); box-shadow: none; color: var(--softink); } .onetap .plus svg.i { color: inherit !important; opacity: 1 !important; }
+.pickline { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 2px 18px; } .pickline button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 12px; font-size: 15px; font-weight: 500; color: var(--mute); background: var(--well); } .pickline button[aria-current=true] { background: var(--soft); color: var(--softink); font-weight: 600; } .bignum { font-size: 42px; line-height: 1; }
+.me { gap: 14px; } .me .who { width: 54px; height: 54px; font-size: 19px; background: var(--soft); color: var(--softink); } .list .sw, .list i.sw { flex: none; }
+
+/* Chat */
+.chat { display: grid; gap: 14px; min-height: calc(100dvh - 190px - var(--st) - var(--sb)); align-content: end; } .thread { gap: 6px; } .msg { max-width: 82%; padding: 9px 14px; } :root .msg:not(.auto) { border-radius: 18px; } .msg + .daymark { margin-top: 14px; } .msg > span.small { display: block; font-size: 12px; margin-top: 2px; } .msg.me > span.small { text-align: right; } .daymark { text-align: center; font-size: 12.5px; font-weight: 500; color: var(--mute); margin: 6px 0 4px; } :root .msg.auto .tag { background: none; box-shadow: none; padding: 0; margin-right: 5px; font-size: 12px; color: inherit; }
+.composer { position: sticky; bottom: calc(86px + var(--sb)); z-index: 5; display: flex; align-items: flex-end; gap: 8px; padding: 6px; border-radius: 26px; background: var(--solid); border: 1px solid var(--line); box-shadow: 0 14px 34px -18px #000a; } :root .composer textarea { flex: 1; min-height: 44px; height: 44px; max-height: 140px; resize: none; border: 0; background: none; box-shadow: none; padding: 11px 12px; outline: 0; } .composer:focus-within { border-color: var(--i1); } :root .composer .btn { flex: none; width: 44px; min-height: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; } .composer .btn svg { width: 20px; height: 20px; stroke-width: 2.4 !important; }
+
+/* The coach's side */
+.nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .nums button { text-align: left; padding: 13px 14px 12px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); display: grid; gap: 3px; align-content: start; font-size: 13px; line-height: 1.25; color: var(--mute); } .nums .num { font-size: 27px; color: var(--ink); line-height: 1; } .nums .num small { font-size: .55em; color: var(--mute); } .nums .hot .num { color: var(--softink); }
+.addc { display: inline-flex; align-items: center; gap: 7px; padding: 0 16px 0 13px; min-height: 44px; } .addc svg { width: 19px; height: 19px; } .chead { display: flex; align-items: center; gap: 14px; } .chead .who { width: 54px; height: 54px; font-size: 19px; background: var(--soft); color: var(--softink); } :root .chead h1 { font-size: 25px; overflow-wrap: anywhere; }
+.do2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .do2 button { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 8px 14px; border-radius: 15px; text-align: left; font-weight: 500; font-size: 15px; line-height: 1.2; background: var(--card); border: 1px solid var(--line); } .do2 svg { flex: none; width: 21px; height: 21px; color: var(--mark); } .do2 button:active { transform: scale(.97); } .do2 .full { grid-column: 1 / -1; }
+.firsts { counter-reset: f; list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 14px; text-align: left; } .firsts li { counter-increment: f; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; } .firsts li::before { content: counter(f); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: var(--softink); font-weight: 600; } .firsts b { display: block; font-weight: 600; }
+@media (max-width: 350px) { .do2 button { padding: 8px 10px; gap: 8px; font-size: 14px; } .nums button { padding: 11px 10px; font-size: 12px; } .strip { gap: 6px; } }
+/* On a computer the coach's tabs stand at the side. */
+@media (min-width: 1000px) {
+  .admin #app { max-width: 1230px; padding-left: 132px; padding-right: 32px; padding-bottom: 60px; } .admin #app > .top { margin: 0 -32px 8px; padding: 6px 32px; } body.admin:has(nav.ctabs)::after { display: none; } .admin #toast { bottom: 28px; }
+  :root nav.ctabs { left: max(18px, calc(50% - 597px)); top: calc(18px + var(--st)); bottom: auto; transform: none; width: 92px; flex-direction: column; gap: 6px; } nav.ctabs .pill { display: none; } :root nav.ctabs button { flex: none; height: 64px; font-size: 12.5px; } :root nav.ctabs button[aria-current=true] { background: var(--soft); } nav.ctabs .nd { top: 10px; }
+  .admin .composer { bottom: 18px; } .do2 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } .do2 .full { grid-column: auto; } .nums button { padding: 16px 18px; }
+}
+:root .list .icon { background: none; color: var(--mute); margin: 0 -10px 0 -6px; } :root .list .icon svg.i { width: 19px; height: 19px; }
+.ex.open .exth .thumb { display: none; } .ex.open .exth .idx { position: static; min-width: 30px; height: 30px; font-size: 14px; background: var(--well); } .ex.open.full .exth .idx { background: var(--igrad); box-shadow: none; } .ex.open .exth .idx svg { width: 16px !important; }
+:root .composer textarea { scrollbar-width: none; line-height: 1.35; } #app:has(.composer) { padding-bottom: calc(86px + var(--sb)) !important; }
+:root .thumb img { filter: contrast(1.7); image-rendering: auto; } :root[data-look=aurora] dialog::backdrop { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+@media (max-width: 640px) { :root #pkfoot { margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; } }
+:root body:has(.composer) #toast { margin-bottom: 72px; } .top.work #status { margin-right: 8px; }
+body.peeking #app > .top { top: calc(var(--st) + 55px); }
 </style>
 </head>
 <body>
@@ -1852,7 +1934,7 @@ addEventListener('online', () => Object.keys(pending).length && flush());
 
 /* ---------- Help and messages ---------- */
 const when = s => { const d = String(s).slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(d) ? nice(d) + s.slice(10) : ''; };
-const thread = (list, me, them) => list.length ? `<div class="thread">${list.map(m => `<div class="msg ${m.from === me || (m.from === 'auto' && me === 'coach') ? 'me' : ''} ${m.from === 'auto' ? 'auto' : ''}"><p>${esc(m.text)}</p>${m.frames && m.frames.length ? flip(m.frames) : ''}<span class="small">${m.from === 'auto' ? '<b class="tag">Auto</b>' : (m.from === me ? 'You' : esc(them)) + ', '}${esc(when(m.sent))}</span></div>`).join('')}</div>` : '';
+const thread = (list, me, them) => list.length ? `<div class="thread">${list.map((m, i) => dayMark(list, i) + `<div class="msg ${m.from === me || (m.from === 'auto' && me === 'coach') ? 'me' : ''} ${m.from === 'auto' ? 'auto' : ''}"><p>${esc(m.text)}</p>${m.frames && m.frames.length ? flip(m.frames) : ''}<span class="small">${m.from === 'auto' ? '<b class="tag">Auto</b>' : (m.from === me ? 'You' : esc(them)) + ', '}${esc(timeOf(m.sent))}</span></div>`).join('')}</div>` : '';
 const helpButton = `<button class="icon" data-a="help" aria-label="Help">${icon('help')}</button>`;
 const HELP = {
   client: () => `<h3>Put it on your home screen</h3><p>It then opens like an app, in one tap.</p><p><button class="btn slim" data-a="install">Show me how</button></p>
@@ -1995,11 +2077,6 @@ const TIPS = [
 const goalLetter = () => ({ fat_loss: 'f', recomp: 'r', maintenance: 'm', gain_newer: 'g', gain_experienced: 'e' })[profile.goal];
 const myTips = () => { const g = goalLetter(); return TIPS.filter(t => g ? t[0].includes(g) : t[0].length === 5); };
 const goalName = () => ((GOALS.find(g => g[0] === profile.goal) || [])[1] || '').replace(/ \(.*/, '').toLowerCase();
-function tipCard() {
-  if (prefs.tips === false) return '';
-  const list = myTips(), t = list[(Math.floor(asDate(today()) / 864e5) + (S.tip || 0)) % list.length];
-  return `<section class="card stack"><div class="row between"><p class="eyebrow">Tip${goalLetter() ? ' for your goal' : ' of the day'}</p><button class="small mute" data-a="nextTip" style="font-weight:700">Another</button></div><h3>${esc(t[1])}</h3><p class="mute">${esc(t[2])}</p></section>`;
-}
 const macroSum = day => data.meals.filter(m => m.date === day).reduce((t, m) => { for (const k of ['calories', 'protein', 'carbs', 'fat']) t[k] += m[k]; return t; }, { calories: 0, protein: 0, carbs: 0, fat: 0 });
 const pct = (a, b) => b ? Math.min(100, a / b * 100) : 0;
 const ring = (size, w, part, whole, inner) => { const r = (size - w) / 2, c = 2 * Math.PI * r; return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" aria-hidden="true"><circle class="track" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${w}"/><circle class="fill" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${w}" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct(part, whole) / 100)}"/></svg><div>${inner}</div></div>`; };
@@ -2096,10 +2173,6 @@ const RULES_KEY = 'tally2-rules', RULES_DEFAULT = 'No exercises done lying, sitt
 const myRules = () => { try { const r = localStorage.getItem(RULES_KEY); return r === null ? RULES_DEFAULT : r; } catch (e) { return RULES_DEFAULT; } };
 
 /** The newest unread message, on the Today screen, so it is not missed. */
-function newMessage() {
-  const m = msgs.filter(x => x.from !== 'client' && !x.read).pop(); if (!m) return '';
-  return `<button class="card install" data-a="chat" style="text-align:left"><span class="grow"><b>${m.from === 'auto' ? 'New message' : 'Your coach replied'}</b><span class="small mute" style="display:block;margin-top:2px">${esc(m.text.length > 140 ? m.text.slice(0, 137) + '...' : m.text)}</span></span>${icon('go')}</button>`;
-}
 const asks = k => !profile.ask || profile.ask[k] !== false;
 const offToday = () => { const sp = weekNow(); return !!sp && (!sp.left || sp.today === 'rest' || sp.today === 'rested'); };
 function todoList() {
@@ -2127,7 +2200,6 @@ const ACTS = ['Walk', 'Run', 'Bike ride', 'Swim', 'Hike', 'Pilates', 'Yoga', 'Fi
 const acts = () => data.activities || [];
 const actCount = n => n + (n === 1 ? ' activity' : ' activities');
 const actLine = (a, when) => [a.minutes + ' min', a.effort && a.effort.toLowerCase(), when && nice(a.date)].filter(Boolean).join(', ');
-const actButton = `<button class="card addact" data-a="activity">${icon('move')}<span class="grow"><b>Add an activity</b><br><span class="small mute">A walk, a class, a game with friends. It counts.</span></span>${icon('go')}</button>`;
 /** One line under the week: anything of their own since Monday. */
 function weekLine(from) {
   const mine = acts().filter(a => a.date >= from && a.date <= today());
@@ -2144,14 +2216,6 @@ function weekStrip(sp) {
   }).join('')}</div>` + weekInfo(sp) + weekLine(mon);
 }
 /** Where the week stands: workouts done and rest days left, or the choice of days if it is not made yet. */
-function weekInfo(sp) {
-  if (!sp) return '';
-  const togo = plural(sp.left, 'workout'), days = sp.room ? plural(sp.room, 'day') : 'no days';
-  const line = !sp.left ? `<b>${sp.did > 1 ? `All ${sp.did} workouts` : 'Your workout is'} done this week</b>`
-    : `<b>${sp.did} of ${plural(sp.per, 'workout')} done.</b> ` + (sp.room < sp.left ? `${cap(togo)} and ${days} left. What does not fit carries over to Monday.` : !sp.spare ? `${cap(togo)} and ${days} left, so train every day to finish the week.` : `${plural(sp.spare, 'rest day')} left.`);
-  return sp.picked ? `<div class="weekinfo"><p class="small mute">${line}</p><button class="btn slim" data-a="pickDays">My days</button></div>`
-    : `<section class="card install"><span class="grow"><b>Pick your workout days</b><p class="small mute">You have ${plural(sp.size, 'workout')} a week. Choose the days that suit you. You can still move them any time.</p><p class="small mute" style="margin-top:6px">${line}</p></span><button class="btn slim main" data-a="pickDays">Pick days</button></section>`;
-}
 /** The day the next workout falls on, after today: "Wednesday", or a usual day next week. */
 function nextOn(sp) {
   if (!sp) return '';
@@ -2160,11 +2224,6 @@ function nextOn(sp) {
   return !sp.picked ? '' : (sp.now === 6 && profile.sched.days[0] === 0 ? 'tomorrow' : `next ${DAYS[profile.sched.days[0]]}`);
 }
 /** The card for a day with no workout in it. */
-function restCard(n, sp) {
-  const free = sp.today !== 'rested' && !sp.left, on = nextOn(sp), over = sp.left > sp.room;
-  return `<section class="card stack"><div><p class="eyebrow">${free ? 'Week complete' : 'Rest day'}</p><h2 style="margin-top:4px">${free ? (sp.did > 1 ? `You did all ${sp.did} workouts` : 'You did your workout') : sp.today === 'rested' ? 'You are resting today' : 'Nothing planned today'}</h2><p class="small mute" style="margin-top:6px">Next up: ${esc(n.day)}${on ? ', ' + on : ''}.${over ? ` You will not fit all ${sp.per} in this week. What is left carries over.` : ''}</p></div>
-    ${!free && sp.today === 'rested' ? `<button class="btn wide" data-a="restDay" data-v="${today()}" data-k="off">I can train after all</button>` : `<button class="btn wide" data-a="openWorkout" data-v="${esc(n.key)}">${free ? 'Look at the next workout' : 'Train today instead'}</button>`}</section>`;
-}
 const dayPick = on => `<div class="daypick" role="group" aria-label="Workout days">${DAYS.map((d, i) => `<label><input type="checkbox" name="d${i}" aria-label="${d}" ${(on || []).includes(i) ? 'checked' : ''}><span aria-hidden="true">${d.slice(0, 3)}</span></label>`).join('')}</div>`;
 const pickedDays = v => DAYS.map((d, i) => i).filter(i => v['d' + i]);
 const dayNames = on => (on || []).map(i => DAYS[i].slice(0, 3)).join(', ');
@@ -2178,7 +2237,7 @@ async function setRest(b, date, on) {
   toast(now && now.left > now.room ? 'Rest day set. What does not fit this week carries over.' : n && moved && date === today() ? `Rest day set. ${n.day} is now ${moved}.` : now && now.picked ? 'Rest day set. The dots show your new days.' : 'Rest day set');
   return true;
 }
-function heroArt(g) { const x = g.items.find(x => demoFor(x.exercise)); return x ? `<div class="art hero">${art(demoFor(x.exercise), 1)}</div>` : ''; }
+
 
 /** The page a client shares. It shows what the app is and takes a name and a way to reach them. It opens nothing of the client's. */
 const inviteLink = () => HOST && profile.ref ? HOST + 'join/?r=' + profile.ref : '';
@@ -2229,7 +2288,6 @@ function recapNow() {
   const o = recapOf(w); return o.any || o.was ? { which, o } : null;
 }
 const recapSay = o => [o.per ? (o.did > o.per ? plural(o.did, 'workout') : `${o.did} of ${plural(o.per, 'workout')}`) : o.did ? plural(o.did, 'workout') : '', o.bests.length ? `${o.bests.length} new ${o.bests.length === 1 ? 'best' : 'bests'}` : '', o.acts ? actCount(o.acts) : ''].filter(Boolean).join(', ');
-function recapCard() { const r = recapNow(); return r ? `<section class="card install"><span class="grow"><b>${r.which === 'this' ? 'Your week in review' : 'How last week went'}</b><p class="small mute">${esc(recapSay(r.o) || 'A fresh week starts now')}</p></span><button class="btn slim main" data-a="recap" data-v="${r.which}">See it</button><button class="icon" data-a="recapHide" data-v="${r.o.w.from}" aria-label="Hide this">${icon('x')}</button></section>` : ''; }
 function recapRow() { const o = recapOf(weekRange('this')); return o.any || o.was ? `<button class="card recap" data-a="recap" data-v="this">${o.per ? ring(52, 6, o.did, o.per, `<b class="num" style="font-size:14px">${o.did}/${o.per}</b>`) : ''}<span class="grow"><b>Your week</b><br><span class="small mute">${esc(recapSay(o) || 'Nothing logged yet')}</span></span>${icon('go')}</button>` : ''; }
 function recapBody(which) {
   const w = weekRange(which), o = recapOf(w), day = d => asDate(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), tile = (n, t) => `<div><b class="num">${n}</b>${t}</div>`, open = !w.last && w.left > 1, wt = o.weight;
@@ -2241,74 +2299,8 @@ function recapBody(which) {
 }
 
 const VIEWS = {
-  home() {
-    const pl = plan(), n = pl.next, did = pl.today[pl.today.length - 1], rest = did && !(n && begun(n)), todo = todoList(), left = todo.filter(x => !x.done).length, sp = weekNow(pl), off = !!(sp && n && !rest && !begun(n) && !pl.today.length && (!sp.left || sp.today === 'rest' || sp.today === 'rested')), sets = n ? n.items.reduce((t, x) => t + x.sets, 0) : 0;
-    return header(brand(), refresh + `<button class="icon ${msgs.some(m => m.from !== 'client' && !m.read) ? 'dot' : ''}" data-a="chat" aria-label="Ask your coach">${icon('chat')}</button>` + helpButton) + `<div class="stack big">
-      <div class="hello"><div class="grow"><p class="eyebrow">${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</p><h1>Hi ${esc(client.name.split(' ')[0])}</h1><p class="mute" style="margin-top:6px">${left ? plural(left, 'thing') + ' left to do today' : 'Everything is done for today'}</p></div>
-        ${ring(68, 8, todo.length - left, todo.length, `<b class="num" style="font-size:17px">${todo.length - left}/${todo.length}</b>`)}</div>
-      ${recapCard()}
-      ${reviewCard()}${moreCards()}
-      ${installed() || peek ? '' : `<section class="card install"><span class="grow"><b>Add this to your home screen</b><p class="small mute">Open your program like an app, in one tap.</p></span><button class="btn slim main" data-a="install">Show me how</button><button class="icon" data-a="installDone" aria-label="Hide this tip">${icon('x')}</button></section>`}
-      ${newMessage()}
-      ${profile.done || !asks('nutrition') ? '' : intakeCard}
-      ${weekStrip(sp)}
-      ${rest ? `<section class="card stack"><div class="row"><span class="tick on">${icon('check')}</span><div class="grow"><b>${esc(did.day)} is done for today</b><p class="small mute">${n ? sp && !sp.left ? `That is every workout for this week. ${esc(n.day)} is next${sp.picked ? ', ' + nextOn(sp) : ''}.` : `Next up: ${esc(n.day)}${nextOn(sp) ? ', ' + nextOn(sp) : `, week ${n.week}`}. Recover today and come back for it.` : 'That was the last workout in your program.'}</p></div></div>${n ? `<button class="btn wide" data-a="openWorkout" data-v="${esc(n.key)}">Look at the next workout</button>` : ''}</section>` : off ? restCard(n, sp) : n ? `<section class="next"><div class="head"><div class="grow"><p class="eyebrow">Next up, week ${n.week}</p><h2>${esc(n.day)}</h2><div class="chips"><span>${plural(n.items.length, 'exercise')}</span><span>${plural(sets, 'set')}</span></div></div>${heroArt(n)}</div><button class="btn wide" data-a="openWorkout" data-v="${esc(n.key)}">${n.items.some(x => x.log) ? 'Continue workout' : 'Start workout'}${icon('go')}</button>${sp && sp.left && !begun(n) ? `${sp.size < 4 && sp.now && sp.days[sp.now - 1] === 'done' ? '<p class="small">You trained yesterday too, so go a little lighter if you are still sore.</p>' : ''}<button class="later" data-a="restDay" data-v="${today()}">Rest today</button>` : ''}</section>`
-        : `<p class="card empty">${data.workouts.length ? 'You finished every workout in your program. Your coach will add more.' : 'Your coach is putting your program together. It will show up here.'}</p>`}
-      ${pl.skipped.length ? `<button class="note small" data-a="tab" data-v="train" style="text-align:left">You skipped ${plural(pl.skipped.length, 'workout')} earlier in your program: ${esc(pl.skipped.slice(0, 3).map(g => g.day + ', week ' + g.week).join('; '))}. Open Workouts to do ${pl.skipped.length > 1 ? 'them' : 'it'}.</button>` : ''}
-      ${bellCard()}
-      ${actButton}
-      <section class="stack"><div class="sec"><h2>To do</h2><span class="small mute">${todo.length - left} of ${todo.length} done</span></div><div class="list">${todo.map(x => `<button class="${x.done ? 'on' : ''}" data-a="${x.a}" data-v="${esc(x.v)}"><span class="tick">${icon('check')}</span><span class="grow label">${esc(x.label)}</span>${x.done ? '' : due(x.due)}</button>`).join('')}</div></section>
-      ${tipCard()}
-      <section class="stack"><div class="sec"><h2>Macros today</h2><button class="small mute" data-a="tab" data-v="macros" style="font-weight:700">Add food</button></div><div class="card">${macroBars(macroSum(today()), data.goals)}</div></section>
-      ${inviteLink() ? `<section class="card install"><span class="grow"><b>Know someone who would like this?</b><p class="small mute">Send them an invite and your coach will get in touch.</p></span><button class="btn slim" data-a="refer">Invite a friend</button></section>` : ''}</div>`;
-  },
-  train() {
-    const gs = groups(data.workouts);
-    if (S.open) { const g = gs.find(g => g.key === S.open); if (g) return workout(gs, g); S.open = null; }
-    const weeks = [...new Set(gs.map(g => g.week))], pl = plan(), n = pl.next, skip = new Set(pl.skipped.map(g => g.key));
-    const mine = [...acts()].reverse(), row = a => `<div><span class="grow"><b>${esc(a.activity)}</b><br><span class="small mute">${esc(actLine(a, true))}</span>${a.note ? `<br><span class="small">${esc(a.note)}</span>` : ''}</span><button class="icon" data-a="deleteActivity" data-v="${esc(a.id)}" aria-label="Remove ${esc(a.activity)}, ${nice(a.date)}">${icon('x')}</button></div>`;
-    const own = mine.length ? `<section class="stack" style="margin-bottom:14px"><div class="sec"><h2>Your activities</h2><button class="btn slim" data-a="activity">Add activity</button></div><div class="list">${mine.slice(0, 1).map(row).join('')}</div>${mine.length > 1 ? `<details class="fold"><summary>Earlier (${mine.length - 1})</summary><div class="list">${mine.slice(1, 60).map(row).join('')}</div></details>` : ''}</section>` : `<div style="margin-bottom:14px">${actButton}</div>`;
-    return header('<h1>Workouts</h1>', refresh) + own + (weeks.map(w => `<details ${!n || n.week === w || pl.skipped.some(g => g.week === w) ? 'open' : ''}><summary>Week ${w}</summary><div class="list">${gs.filter(g => g.week === w).map(g =>
-      `<button data-a="openWorkout" data-v="${esc(g.key)}"><span class="tick ${g.done ? 'on' : ''}">${icon('check')}</span><span class="grow"><b>${esc(g.day)}</b> ${n && n.key === g.key ? '<span class="tag">Next</span>' : skip.has(g.key) ? '<span class="tag warn">Skipped</span>' : ''}<br><span class="small mute">${g.done ? `Finished ${nice(g.done)}, ${fmt(g.items.reduce((s, x) => s + volume(x.log), 0))} ${settings.units} lifted` : plural(g.items.length, 'exercise')}</span></span></button>`).join('')}</div></details>`).join('') || '<p class="card empty">No workouts yet. Your coach will add them.</p>');
-  },
-  macros() {
-    const t = macroSum(S.day), list = data.meals.filter(m => m.date === S.day);
-    return header('<h1>Macros</h1>', refresh) + `<div class="stack big"><label>Day<input type="date" data-c="day" value="${S.day}" max="${today()}"></label>
-      <div class="card">${macroBars(t, data.goals)}</div>${reviewNote(S.day)}${planNote()}
-      ${foodCard()}${againList()}${recipeList()}<form class="card fields" data-f="meal"><h2 class="full">Add food</h2><div class="full"><div class="row wrap pick" style="display:flex"><button type="button" class="btn" style="gap:8px" data-a="foodSearch">${icon('search')}Search foods</button>${scanPick('Scan a barcode')}</div><p class="small mute" style="margin-top:6px">Or type it in yourself below.</p></div><label class="full">What was it? (optional)<input name="meal" maxlength="80" placeholder="Breakfast"></label>
-        ${['protein', 'carbs', 'fat'].map(k => `<label>${cap(k)} (g)<input name="${k}" inputmode="decimal"></label>`).join('')}
-        <label>Calories<input name="calories" inputmode="decimal" placeholder="Auto"></label>
-        <div class="full pick"><label class="btn" style="gap:8px"><input type="file" accept="image/*" data-shot>${icon('cam')}${S.shot ? 'Change photo' : 'Add a photo'}</label>${S.shot ? `<img class="shot" src="data:image/jpeg;base64,${S.shot}" alt="Your photo"><button type="button" class="icon" data-a="dropShot" aria-label="Remove photo">${icon('x')}</button>` : '<span class="small mute grow">Optional. A photo alone is fine.</span>'}</div>
-        <button class="btn main full">Add</button></form>
-      ${list.length ? `<div class="list">${list.map(m => `<div>${m.photo ? shot(m, `${m.meal || 'Food'}, ${nice(m.date)}`) : ''}<span class="grow"><b>${esc(m.meal || 'Food')}</b><br><span class="small mute">${m.calories ? `${fmt(m.calories)} cal: ${fmt(m.protein)} protein, ${fmt(m.carbs)} carbs, ${fmt(m.fat)} fat` : 'Photo only'}</span></span><button class="icon" data-a="deleteMeal" data-v="${m.row}" aria-label="Delete ${esc(m.meal || 'food')}">${icon('x')}</button></div>`).join('')}</div>` : ''}</div>`;
-  },
   recipe() { return recipePage(); },
-  chat() {
-    return header(`<button class="icon" data-a="tab" data-v="home" aria-label="Back">${icon('back')}</button>`, refresh) + `<div class="stack"><div><h1>Ask your coach</h1><p class="mute">Questions about your program, food or anything else. Replies show up here. Messages marked Auto are sent by the app, and you can reply to them too.</p></div>
-      ${thread(msgs, 'client', 'Coach')}<form class="stack" data-f="msg"><label>Your message<textarea name="text" maxlength="1000" required></textarea></label><button class="btn main">Send</button></form></div>`;
-  },
-  you() {
-    const seg = (k, opts) => `<div class="sub">${opts.map(o => `<button data-a="pref" data-k="${k}" data-v="${o[0]}" aria-current="${String(prefs[k]) === String(o[0])}">${o[1]}</button>`).join('')}</div>`;
-    return header('<h1>Settings</h1>', helpButton) + `<div class="stack big">
-      <section class="card stack"><h2>Look</h2>
-        <div class="optset"><p>Style</p>${lookPicks()}</div>
-        <div class="optset"><p>Light or dark</p>${seg('mode', [['system', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']])}</div>
-        <div class="optset"><p>Color</p>${tonePicks()}</div>
-        <div class="optset"><p>Text size</p>${seg('text', [['std', 'Standard'], ['large', 'Large']])}</div></section>
-      <section class="card stack"><h2>Workouts</h2><div class="optset"><p>Start the rest timer when I log a set</p>${seg('rest', [[true, 'On'], [false, 'Off']])}</div></section>
-      <section class="card stack"><h2>Tips</h2><div class="optset"><p>Daily tip on your Today screen</p>${seg('tips', [[true, 'Show'], [false, 'Hide']])}</div><div><button class="btn" data-a="allTips">Read all ${goalLetter() ? 'tips for your goal' : 'tips'}</button></div></section>
-      <form class="card stack" data-f="email"><h2>Reminders</h2><label>Email for check-in reminders and coach replies<input name="email" type="email" maxlength="120" value="${esc(profile.email)}" placeholder="Optional"></label><p class="small mute">Check your spam folder for the first email and mark it Not spam.</p><div><button class="btn">Save email</button></div></form>
-      <div class="list">${settings.pin === false ? '' : `<button data-a="changePin"><span class="grow label">Change your PIN</span>${icon('go')}</button>`}${profile.training || asks('training') ? `<button data-a="training"><span class="grow label">Your training details</span>${icon('go')}</button>` : ''}${inviteLink() ? `<button data-a="refer"><span class="grow label">Invite a friend</span>${icon('go')}</button>` : ''}${rateRow()}${bellRow()}<button data-a="install"><span class="grow label">Add to your home screen</span>${icon('go')}</button><button data-a="signOut"><span class="grow label">Sign out on this device</span>${icon('go')}</button><button data-a="chat"><span class="grow label">Ask your coach</span>${icon('go')}</button><button data-a="help"><span class="grow label">How to use this app</span>${icon('go')}</button></div></div>`;
-  },
-  body() {
-    const now = data.body.find(b => b.date === today()) || {}, last = data.body.filter(b => b.date !== today()).pop() || {};
-    const strong = S.prog !== 'body', seg = `<div class="sub two">${[['strength', 'Strength'], ['body', 'Body']].map(o => `<button data-a="prog" data-v="${o[0]}" aria-current="${strong === (o[0] === 'strength')}">${o[1]}</button>`).join('')}</div>`;
-    if (strong) return header('<h1>Progress</h1>', refresh) + `<div class="stack big">${seg}${recapRow()}${statsRow()}${strengthView(data.workouts, true)}</div>`;
-    return header('<h1>Progress</h1>', refresh) + `<div class="stack big">${seg}${bodyProgress(data.body)}
-      <form class="card fields" data-f="body"><div class="full"><h2>Today</h2><p class="small mute">Fill in whatever you measured. Gray numbers are from last time.</p></div>
-      ${MEASURES.map(([k, l]) => `<label>${l}${unit(k)}<input name="${k}" inputmode="decimal" value="${now[k] ?? ''}" placeholder="${last[k] ?? ''}"></label>`).join('')}
-      <label class="full">Note<textarea name="note" maxlength="500">${esc(now.note)}</textarea></label><button class="btn main full">Save measurements</button></form></div>`;
-  }
+
 };
 const MEASURES = [['weight', 'Weight'], ['fat', 'Body fat'], ['chest', 'Chest'], ['waist', 'Waist'], ['hips', 'Hips'], ['arm', 'Arm'], ['thigh', 'Thigh'], ['muscle', 'Muscle']];
 const unitOf = k => k === 'reps' ? 'reps' : k === 'weight' || k === 'est' ? settings.units : k === 'fat' || k === 'muscle' ? '%' : settings.units === 'kg' ? 'cm' : 'in';
@@ -2328,9 +2320,8 @@ function setFold(card, open) { const x = data.workouts[card.dataset.x]; card.cla
 function workout(gs, g) {
   const folds = openFolds(g), list = blocks(g.items);
   const nx = plan().next, other = !g.done && !begun(g) && nx && nx.key !== g.key ? nx : null; let num = 0;
-  return header(`<button class="icon" data-a="closeWorkout" aria-label="Back">${icon('back')}</button>`, `<span id="status" class="small mute" role="status">${Object.keys(pending).length ? 'Saving…' : ''}</span>`) + `<div class="stack">
+  return header(`<button class="icon" data-a="closeWorkout" aria-label="Back">${icon('back')}</button><div class="grow whom"><h1>${esc(g.day)}</h1><p class="small mute">Week ${g.week}, <span id="setcount">${setsOf(g.key).join(' of ')} sets done</span></p></div>`, `<span id="status" class="small mute" role="status">${Object.keys(pending).length ? 'Saving…' : ''}</span>`).replace('class="top"', 'class="top work"').replace('</header>', `<div class="meter"><i id="setbar" style="width:${pct(...setsOf(g.key))}%"></i></div></header>`) + `<div class="stack">
     ${other ? `<div class="note small row between wrap"><span class="grow">This is not your next workout. Next in your program is <b>${esc(other.day)}</b>, week ${other.week}.</span><button class="btn slim" data-a="openWorkout" data-v="${esc(other.key)}">Open it</button></div>` : ''}
-    <div><p class="eyebrow">Week ${g.week}</p><h1 style="margin-top:4px">${esc(g.day)}</h1><p class="small mute" style="margin:12px 0 7px;font-weight:600"><span id="setcount">${setsOf(g.key).join(' of ')} sets done</span></p><div class="meter"><i id="setbar" style="width:${pct(...setsOf(g.key))}%"></i></div></div>
     ${list.map((b, bi) => { const card = (x, at) => {
       const i = data.workouts.indexOf(x), prev = lastTime(gs, g, x.exercise), timed = TIMED.test(x.reps);
       if (!x.draft) { const l = parseLog(x.log); x.draft = Array.from({ length: Math.max(x.sets, l.length) }, (_, n) => l[n] || { w: '', r: '' }); }
@@ -2338,10 +2329,10 @@ function workout(gs, g) {
       const line = bestLine(x), sw = swapHere(x);
       const pair = b.items.length > 1, then = pair && b.items[at + 1];
       const open = folds.has(x.row), n = doneIn(x), after = at === b.items.length - 1 && list[bi + 1];
-      return `<section class="card ex ${open ? 'open' : ''} ${n >= x.sets ? 'full' : ''}" data-x="${i}"><h2 class="exh"><button class="exhead" data-a="fold" aria-expanded="${open}"><span class="idx"><b>${++num}</b>${icon('check')}</span><span class="grow"><span class="exname">${esc(x.exercise)}</span><span class="exsum">${x.sets}${x.reps ? ` × ${esc(x.reps)}` : ' sets'}, <span class="excount">${n} of ${x.draft.length} done</span><span class="foldvol">${volText(x) && ', ' + volText(x)}</span></span></span>${icon('down')}</button></h2>
+      return `<section class="card ex ${open ? 'open' : ''} ${n >= x.sets ? 'full' : ''}" data-x="${i}"><h2 class="exh"><button class="exhead" data-a="fold" aria-expanded="${open}"><span class="exth">${picOf(x.exercise)}<span class="idx"><b>${++num}</b>${icon('check')}</span></span><span class="grow"><span class="exname">${esc(x.exercise)}</span><span class="exsum">${x.sets}${x.reps ? ` × ${esc(x.reps)}` : ' sets'}, <span class="excount">${n} of ${x.draft.length} done</span><span class="foldvol">${volText(x) && ', ' + volText(x)}</span></span></span>${icon('down')}</button></h2>
         <div class="exbody" ${open ? '' : 'inert'}><div>${demoButton(x.exercise, 'demo')}${sw ? `<p class="swapped">Swapped from ${esc(sw.from)}.${n || g.done ? '' : ` <button data-a="unswapMine" data-v="${esc(sw.id)}">Swap back</button>`}</p>` : ''}${x.note ? `<p class="excue">${esc(x.note)}</p>` : ''}${aimBox(x.aim)}
         <div class="sets"><span></span><span class="h">Weight (${settings.units})</span><span class="h">${timed ? 'Time' : 'Reps'}</span><span class="h">Done</span>${x.draft.map((s, n) => setRow(x, s, n)).join('')}</div>
-        <div class="tools"><button class="btn slim" data-a="addSet">Add set</button><button class="btn slim dropset" data-a="dropSet" ${x.draft.length > x.sets ? '' : 'hidden'}>Remove set</button>${then ? `<span class="then">Then straight to ${esc(then.exercise)}</span>` : `<button class="btn slim" data-a="restDay" data-v="${restSecs(x.rest) || 90}" aria-label="Start the rest timer">${icon('clock')}${x.rest ? 'Rest ' + esc(x.rest) : 'Rest timer'}</button>`}</div>
+        <div class="tools"><button class="btn slim" data-a="addSet">Add set</button><button class="btn slim dropset" data-a="dropSet" ${x.draft.length > x.sets ? '' : 'hidden'}>Remove set</button>${then ? `<span class="then">Then straight to ${esc(then.exercise)}</span>` : `<button class="btn slim" data-a="rest" data-v="${restSecs(x.rest) || 90}" aria-label="Start the rest timer">${icon('clock')}${x.rest ? 'Rest ' + esc(x.rest) : 'Rest timer'}</button>`}</div>
         <p class="newbest" role="status" ${line ? '' : 'hidden'}>${line}</p>
         <p class="exvol"><span class="volnow">${volLine(x)}</span>${prev ? `<span>Last time ${esc(volume(prev.log) && !timed ? `${fmt(volume(prev.log))} ${settings.units}` : showLog(prev.log))}${prev.rpe ? `, RPE ${prev.rpe}` : ''}</span>` : ''}</p>
         <div class="rpe" role="group" aria-label="Effort, RPE" ${n || x.rpe ? '' : 'hidden'}><span>How hard was your hardest set? (RPE)</span><div>${[5, 6, 7, 8, 9, 10].map(n => `<button data-a="rpe" data-v="${n}" aria-pressed="${x.rpe === n}">${n}</button>`).join('')}</div></div>
@@ -2351,7 +2342,6 @@ function workout(gs, g) {
     }).join('')}
     ${g.done ? `<p class="mute">Finished ${nice(g.done)}. You can still fix your numbers.</p><button class="btn wide" data-a="finish" data-undo="1">Mark as not finished</button>` : '<button class="btn main wide" data-a="finish">Finish workout</button>'}</div>`;
 }
-function cheer(won) { modal(won.length > 1 ? 'New personal bests' : 'New personal best', `<div class="stack"><div class="list">${won.map(w => `<div class="bestrow">${icon('cup')}<span class="grow"><b>${esc(w[0])}</b><br>${esc(setText(w[1]))}<br><span class="small mute">Your old best was ${esc(setText(w[2]))}</span></span></div>`).join('')}</div><p class="mute">Workout finished. That is real progress.</p><button class="btn main wide" data-a="close">Done</button></div>`); }
 /* Swaps the client made */
 const WHY = [['busy', 'Machine is taken'], ['hurts', 'It hurts'], ['none', 'My gym does not have it'], ['other', 'Something else']];
 const swapHere = x => { for (const s of [...(profile.swaps || [])].reverse()) { const r = s.to.toLowerCase() === x.exercise.toLowerCase() && s.rows.find(r => r[0] === x.week && r[1] === x.day); if (r) return { id: s.id, from: r[2] }; } return null; };
@@ -2452,14 +2442,6 @@ function redrawSets(card, x) {
 }
 
 /* One line, one measure, with the full table under it. */
-function bodyProgress(list) {
-  if (!list.length) return '<p class="card empty">No measurements yet.</p>';
-  const has = MEASURES.filter(([k]) => list.some(b => b[k] !== '')); if (!has.length) return '';
-  const k = has.some(m => m[0] === S.measure) ? S.measure : has[0][0], pts = list.filter(b => b[k] !== ''), a = pts[0], z = pts[pts.length - 1], d = z[k] - a[k];
-  return `<section class="card stack"><label>Show<select data-c="measure">${has.map(([v, l]) => `<option value="${v}" ${v === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-    <div><span class="num" style="font-size:40px">${fmt(z[k])}</span> ${unitOf(k)}<p class="mute small">${pts.length > 1 ? `${d ? (d > 0 ? 'Up ' : 'Down ') + fmt(Math.abs(d)) + ' ' + unitOf(k) : 'No change'} since ${nice(a.date)}` : 'First entry'}</p></div>${pts.length > 1 ? chart(pts, k) : ''}
-    <details><summary style="font-size:16px;padding:6px 0">All entries</summary><div class="scroll"><table><thead><tr><th>Date</th>${has.map(m => `<th>${m[1]}</th>`).join('')}<th>Note</th></tr></thead><tbody>${[...list].reverse().map(b => `<tr><td>${nice(b.date)}</td>${has.map(m => `<td>${b[m[0]]}</td>`).join('')}<td class="w">${esc(b.note)}</td></tr>`).join('')}</tbody></table></div></details></section>`;
-}
 function chart(pts, k) {
   const W = 340, H = 170, L = 44, R = 14, v = pts.map(p => p[k]), t = pts.map(p => +asDate(p.date));
   let lo = Math.min(...v), hi = Math.max(...v); const pad = (hi - lo) * .15 || 1; lo -= pad; hi += pad;
@@ -2568,8 +2550,8 @@ function adminClient() {
   if (d && S.sub === 'review' && !draftReady()) S.sub = 'program';
   const early = !d && S.sub === 'review' ? 'program' : S.sub;
   const tabs = [['overview', 'Overview'], ...(d && draftReady() ? [['review', 'Review draft']] : []), ['program', 'Program'], ['messages', 'Messages' + (c.unread ? ` (${c.unread})` : '')], ['macros', 'Macros'], ['meals', 'Meals'], ['body', 'Progress']];
-  return header(`<button class="icon" data-a="home" aria-label="All clients">${icon('back')}</button>`, refresh) + `<div class="stack big">
-    <div class="row between wrap"><div style="flex:1 1 200px;min-width:0"><h1 style="overflow-wrap:anywhere">${esc(c.name)}</h1><p class="mute">${esc(c.goal || 'No goal set')}${c.status === 'Active' ? '' : ' (archived)'}</p></div><div class="row wrap"><button class="btn slim" data-a="peek">See their app</button><button class="btn slim" data-a="editClient">Edit</button></div></div>
+  return header(`<button class="icon" data-a="home" aria-label="All clients">${icon('back')}</button>`, `<button class="icon" data-a="peek" aria-label="See their app">${icon('eye')}</button><button class="icon" data-a="editClient" aria-label="Edit ${esc(c.name)}">${icon('pen')}</button>` + refresh) + `<div class="stack big">
+    <div class="chead"><span class="who">${initials(c.name)}</span><div class="grow"><h1>${esc(c.name)}</h1><p class="mute">${esc(c.goal || 'No goal set')}${c.status === 'Active' ? '' : ' (archived)'}</p></div></div>
     ${quickBar(c)}
     <div class="sub">${tabs.map(t => `<button data-a="sub" data-v="${t[0]}" aria-current="${early === t[0]}">${t[1]}</button>`).join('')}</div>
     ${d ? ADMIN[S.sub](c, d) : waiting(`Loading ${c.name}`)}</div>`;
@@ -2854,7 +2836,7 @@ const ADMIN = {
   overview(c, d) {
     const notes = d.workouts.filter(x => x.clientNote).reverse().slice(0, 8), own = [...(d.activities || [])].reverse().slice(0, 10);
     const typed = S.typed && S.typed.id === c.id ? S.typed.text : (c.profile || {}).notes || '';
-    return (draftReady() ? requestCard(detail.request) : '') + `<form class="card stack" data-f="notes"><div class="sec"><h2>Your notes</h2><span class="small mute row" style="gap:6px">${icon('lock')}Only you can see these</span></div><textarea name="notes" id="notes" maxlength="4000" aria-label="Your private notes" placeholder="Bad left knee, hates lunges, wedding in June">${esc(typed)}</textarea><div><button class="btn ${S.typed && S.typed.id === c.id ? 'main' : ''}">Save notes</button></div></form><section class="card stack"><h2>Client link</h2><p class="mute">${c.link.startsWith('http') ? `Send this to your client. ${settings.pin === false ? 'It opens with no PIN, so it should only go to them.' : c.hasPin ? 'They have set a PIN.' : 'They are asked to create a PIN the first time they open it.'} The invite is a ready-to-send text or email. Its link opens a welcome page that shows them how to add the app to their phone and what to do first.` : 'The app’s address is not set up yet.'}</p>${c.pinLocked ? '<p><b>Their PIN is locked</b> after 10 wrong tries in a row. Reset it so they can choose a new one.</p>' : ''}
+    return (draftReady() ? requestCard(detail.request) : '') + `<form class="card stack" data-f="notes"><div class="sec"><h2>Your notes</h2><span class="small mute row" style="gap:6px">${icon('lock')}Only you can see these</span></div><textarea name="notes" id="notes" maxlength="4000" aria-label="Your private notes" placeholder="Bad left knee, hates lunges, wedding in June">${esc(typed)}</textarea><div><button class="btn ${S.typed && S.typed.id === c.id ? 'main' : ''}">Save notes</button></div></form><section class="card stack"><h2>Client link</h2><p class="mute">${c.link.startsWith('http') ? `Send this to your client. ${settings.pin === false ? 'It opens with no PIN, so it should only go to them.' : c.hasPin ? 'They have set a PIN.' : 'They are asked to create a PIN the first time they open it.'} The invite is a ready-to-send text that walks them through setting up.` : 'The app’s address is not set up yet.'}</p>${c.pinLocked ? '<p><b>Their PIN is locked</b> after 10 wrong tries in a row. Reset it so they can choose a new one.</p>' : ''}
       <div class="row wrap"><button class="btn main" data-a="invite">Copy invite</button><button class="btn" data-a="newLink">Make a new link</button>${c.hasPin ? '<button class="btn" data-a="resetPin">Reset PIN</button>' : ''}</div></section>
       <section class="stack"><h2>To-dos</h2><form class="row wrap" data-f="todo"><input name="task" class="grow" style="min-width:200px" maxlength="200" placeholder="Send a squat video" aria-label="To-do" required><input name="due" type="date" style="width:160px" aria-label="Due date"><button class="btn main">Add</button></form>
       ${d.todos.length ? `<div class="list">${[...d.todos].sort((a, b) => !!a.done - !!b.done).map(t => `<div class="${t.done ? 'on' : ''}"><span class="tick">${icon('check')}</span><span class="grow label">${esc(t.task)}</span>${t.done ? `<span class="small mute">Done ${nice(t.done)}</span>` : due(t.due)}<button class="icon" data-a="deleteTodo" data-v="${t.id}" aria-label="Delete to-do">${icon('x')}</button></div>`).join('')}</div>` : '<p class="mute">Workouts, macros and weekly measurements show up for clients automatically. Add anything extra here.</p>'}</section>
@@ -2864,7 +2846,7 @@ const ADMIN = {
   program(c, d) {
     const gs = groups(d.workouts), weeks = [...new Set(gs.map(g => g.week))], n = gs.find(g => !g.done);
     const tr = c.profile && c.profile.training;
-    return requestCard(detail.request) + `<section class="card stack"><div class="row between wrap"><h2>Training details</h2><button class="btn slim" data-a="editTraining">${tr ? 'Edit' : 'Fill in'}</button></div><p class="small mute">${dayNames(((c.profile || {}).sched || {}).days) ? `Usual workout days: ${dayNames(c.profile.sched.days)}.` : 'No usual workout days picked yet.'} You can set them with Edit at the top.</p>${tr ? `<dl class="kv">${trainingLines(tr).map(l => `<dt>${l[0]}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl>` : `<p class="mute">Not filled in yet. ${c.profile && c.profile.ask && c.profile.ask.training === false ? 'This client is not asked, so fill it in here if you want it on file.' : 'Your client is asked on their Today screen, or you can fill it in here.'} ${base() ? '' : 'The answers go into the Build with AI prompt.'}</p>`}</section>` + `<div class="row wrap"><button class="btn main" data-a="savedPrograms">Ready-made programs</button><button class="btn" data-a="write">Write my own</button>${base() ? '<button class="btn" data-a="pasteOwn">Paste one in</button>' : '<button class="btn" data-a="build">Build with AI</button>'}<button class="btn" data-a="exercise">Add exercise</button>${d.workouts.length ? '<button class="btn" data-a="saveProgram">Save this program</button>' : ''}</div>${swapCard(c)}` + (weeks.map(w => `<details ${!n || n.week === w ? 'open' : ''}><summary>Week ${w}</summary><div class="stack">${gs.filter(g => g.week === w).map(g => `<section class="card"><div class="row between wrap"><h3>${esc(g.day)}</h3><span class="small mute">${g.done ? `Finished ${nice(g.done)}, ${fmt(g.items.reduce((s, x) => s + volume(x.log), 0))} ${settings.units}${logged(g)}` : ''}</span></div>
+    return requestCard(detail.request) + `<section class="card stack"><div class="row between wrap"><h2>Training details</h2><button class="btn slim" data-a="editTraining">${tr ? 'Edit' : 'Fill in'}</button></div><p class="small mute">${dayNames(((c.profile || {}).sched || {}).days) ? `Usual workout days: ${dayNames(c.profile.sched.days)}.` : 'No usual workout days picked yet.'} You can set them with the pencil at the top.</p>${tr ? `<dl class="kv">${trainingLines(tr).map(l => `<dt>${l[0]}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl>` : `<p class="mute">Not filled in yet. ${c.profile && c.profile.ask && c.profile.ask.training === false ? 'This client is not asked, so fill it in here if you want it on file.' : 'Your client is asked on their Today screen, or you can fill it in here.'} ${base() ? '' : 'The answers go into the Build with AI prompt.'}</p>`}</section>` + `<div class="do2"><button data-a="savedPrograms">${icon('list')}Use a saved one</button><button data-a="write">${icon('pen')}Write my own</button>${base() ? `<button data-a="pasteOwn">${icon('copy')}Paste one in</button>` : `<button data-a="build">${icon('bulb')}Build with AI</button>`}<button data-a="exercise">${icon('plus')}Add exercise</button>${d.workouts.length ? `<button class="full" data-a="saveProgram">${icon('file')}Save this program to use again</button>` : ''}</div>${swapCard(c)}` + (weeks.map(w => `<details ${!n || n.week === w ? 'open' : ''}><summary>Week ${w}</summary><div class="stack">${gs.filter(g => g.week === w).map(g => `<section class="card"><div class="row between wrap"><h3>${esc(g.day)}</h3><span class="small mute">${g.done ? `Finished ${nice(g.done)}, ${fmt(g.items.reduce((s, x) => s + volume(x.log), 0))} ${settings.units}${logged(g)}` : ''}</span></div>
       <div class="scroll"><table><thead><tr><th></th><th>Exercise</th><th>Sets</th><th>Reps</th><th>Logged</th><th>Volume</th><th>RPE</th><th>Notes</th><th></th></tr></thead><tbody>${g.items.map(x => `<tr><td>${demoButton(x.exercise, 'thumb')}</td><td class="w"><b>${esc(x.exercise)}</b>${x.ss ? ` <span class="tag">Superset ${x.ss}</span>` : ''}</td><td>${x.sets}</td><td>${esc(x.reps)}</td><td>${showLog(x.log)}</td><td>${x.log ? fmt(volume(x.log)) : ''}</td><td>${x.rpe}</td><td class="w">${esc(x.note)}${x.clientNote ? `<div class="cue" style="margin-top:4px">“${esc(x.clientNote)}”</div>` : ''}</td><td><button class="btn slim" data-a="exercise" data-v="${x.row}">Edit</button></td></tr>`).join('')}</tbody></table></div></section>`).join('')}
       <div><button class="btn slim" data-a="copyWeek" data-v="${w}">Copy week ${w} to a new week</button></div></div></details>`).join('') || '<p class="card empty">No program yet. Start from a ready-made one' + (base() ? ' or write your own' : ', write your own, or let AI build one') + '.</p>');
   },
@@ -2875,7 +2857,7 @@ const ADMIN = {
       ${days.length ? `<section class="card scroll"><table><thead><tr><th>Day</th><th>Calories</th><th>Protein</th><th>Carbs</th><th>Fat</th></tr></thead><tbody>${days.map(x => `<tr><td>${nice(x)}</td>${sum(x).map(n => `<td>${fmt(n)}</td>`).join('')}</tr>`).join('')}</tbody></table></section>` : '<p class="mute">Nothing logged yet.</p>'}
       ${d.meals.some(m => m.photo) ? `<section class="stack"><h2>Meal photos</h2><div class="shots">${d.meals.filter(m => m.photo).slice(-24).reverse().map(m => `<div>${shot(m, `${m.meal || 'Food'}, ${nice(m.date)}`)}<b class="small">${esc(m.meal || 'Food')}</b><br><span class="small mute">${nice(m.date)}${m.calories ? `, ${fmt(m.calories)} cal` : ''}</span></div>`).join('')}</div></section>` : ''}`;
   },
-  messages(c) { return `${thread(detail.messages || [], 'coach', c.name.split(' ')[0]) || '<p class="mute">No messages yet. Clients can write to you from their Today screen. Automatic messages show up here too, marked Auto.</p>'}<form class="stack" data-f="reply"><label>Your reply<textarea name="text" maxlength="1000" required></textarea></label><div><button class="btn main">Send reply</button></div></form>`; },
+  messages(c) { return `<div class="chat">${thread(detail.messages || [], 'coach', c.name.split(' ')[0]) || `<section class="card empty">${icon('chat')}<b>No messages yet</b><p>Say hello. What you and the app send shows up here too.</p></section>`}${composer('reply', 'Message ' + c.name.split(' ')[0])}</div>`; },
   body(c, d) { return strengthView(d.workouts, false) + `<section class="stack"><h2>Body</h2>${bodyProgress(d.body)}</section>`; }
 };
 
@@ -3172,8 +3154,8 @@ document.addEventListener('touchstart', () => {}, { passive: true }); // lets iP
 function render(top) {
   const app = $('#app'), subs = subsOf(app), msgsWere = app.querySelectorAll('.thread .msg').length, on = new Set([...app.querySelectorAll('.list .on[data-v]')].map(e => e.dataset.v));
   draw(top); polish(top); if (top !== true) slideSubs(app, subs);
-  if (top || calm()) return;
-  const m = app.querySelectorAll('.thread .msg'); if (msgsWere && m.length > msgsWere) m[m.length - 1].animate([{ opacity: 0, transform: 'translateY(16px) scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: EASE });
+  if (top) return; const m = app.querySelectorAll('.thread .msg'); if (msgsWere && m.length > msgsWere) scrollTo(0, document.documentElement.scrollHeight); if (calm()) return;
+  if (msgsWere && m.length > msgsWere) m[m.length - 1].animate([{ opacity: 0, transform: 'translateY(16px) scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: EASE });
   if (app.querySelector('.list [data-a=todo]')) app.querySelectorAll('.list .on[data-a=todo]').forEach(e => { if (!on.has(e.dataset.v)) pop(e.querySelector('.tick')); });
 }
 function draw(top) {
@@ -3186,7 +3168,7 @@ function draw(top) {
   if (admin) coachNav(reviewing); else if (!$('#nav').querySelector('[data-a=tab]')) $('#nav').innerHTML = `<nav class="tabs"><i class="pill"></i>${tabs.map(t => `<button data-a="tab" data-v="${t[0]}" aria-current="${S.tab === t[0]}">${icon(t[2])}${t[1]}</button>`).join('')}</nav>`;
   if (!admin) { $('#nav').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-current', i === at)); const p = $('#nav').querySelector('.pill'); p.style.opacity = at < 0 ? 0 : 1; if (at >= 0) p.style.transform = `translateX(calc(${at} * (100% + 4px)))`; }
   if (S.tab === 'recipe' && client) recMath();
-  if (top) scrollTo(0, 0);
+  if (top) scrollTo(0, $('#app .composer') ? document.documentElement.scrollHeight : 0); markSubs();
 }
 const xOf = el => { const card = el.closest('[data-x]'); return [card, data.workouts[card.dataset.x]]; };
 const send = async (btn, action, payload, msg) => { const r = await busy(btn, () => call(action, payload)); if (r) { take(r); render(); if (msg) toast(msg); } return r; };
@@ -3281,7 +3263,7 @@ const ACTIONS = {
     const won = undo || !g ? [] : g.items.map(x => { x.old = setsBefore(groups(data.workouts), g, x); return [x.exercise, bestNow(x), bestOf(x.old)]; }).filter(w => w[1]);
     stopRest();
     const r = await busy(b, async () => { if (!await flush()) throw new Error('No connection. Your sets are kept on this phone. Try again in a moment.'); return call('finish', { week: +week, day: day.join('|'), undo, minutes }); });
-    if (r) { if (!undo) { delete starts[S.open]; keepStarts(); } take(r); if (!undo) { S.open = null; S.tab = 'home'; } render(true); if (won.length) { cheer(won); return true; } if (!undo) toast('Workout finished. Nice work.'); }
+    if (r) { if (!undo) { delete starts[S.open]; keepStarts(); } take(r); if (!undo) { S.open = null; S.tab = 'home'; } render(true); if (!undo && g) { wrapUp(g, won, minutes); return true; } }
   },
   recap(b, v) { modal('Your week', recapBody(v)); },
   recapHide(b, v) { if (!peek) try { localStorage.setItem(RKEY, v); } catch (e) {} render(); },
@@ -3524,11 +3506,10 @@ document.addEventListener('change', e => { const t = e.target; if (t.dataset.k =
 document.addEventListener('change', e => { if (e.target.dataset.amt !== undefined) foodMath(); if (e.target.dataset.cook !== undefined) cookMath(); if (e.target.dataset.recipe !== undefined && e.target.files && e.target.files.length) { const f = [...e.target.files]; e.target.value = ''; recRead({ files: f }); } });
 document.addEventListener('change', async e => {
   const t = e.target; if (t.dataset.shot === undefined || !t.files || !t.files[0]) return;
-  const f = t.closest('form'), typed = Object.fromEntries(new FormData(f)); let b = '';
+  const f = t.closest('form'), typed = f ? Object.fromEntries(new FormData(f)) : {}; let b = '';
   try { b = await shrink(t.files[0]); } catch (x) {}
   if (!b) return toast('That photo could not be read. Try another one.');
-  S.shot = b; render();
-  const g = document.querySelector('form[data-f=meal]'); if (g) ['meal', 'protein', 'carbs', 'fat', 'calories'].forEach(k => { if (g.elements[k]) g.elements[k].value = typed[k] || ''; });
+  S.shot = b; mealForm(typed);
 });
 document.addEventListener('change', async e => {
   const t = e.target; if (t.dataset.clip === undefined || !t.files || !t.files[0]) return;
@@ -3557,14 +3538,14 @@ document.addEventListener('submit', async e => {
   if (kind === 'recLabel') { const g = number(v.g); if (!(g > 0)) return toast('Enter the serving size in grams.'); const k = 100 / g, x = { name: v.name.trim(), cal: (number(v.cal) || 0) * k, p: (number(v.p) || 0) * k, c: (number(v.c) || 0) * k, f: (number(v.f) || 0) * k }; if (x.cal > 950 || [x.p, x.c, x.f].some(n => n > 100)) return toast('Those numbers are too high for that serving size. Check the label.'); return recPut({ ...x, cup: 0, each: g, as: 'serving', also: [] }); }
   if (kind === 'recLog') { const m = cookNow(); if (!(m.n > 0)) return toast('Enter how much you had.'); if (await send(b, 'addMeal', { meal: m.meal, protein: m.protein, carbs: m.carbs, fat: m.fat, calories: m.calories, date: S.day, photo: '' }, 'Added')) closeModal(); return; }
   if (kind === 'code') { const code = String(v.code || '').replace(/\D/g, ''); if (code.length < 8 || code.length > 14) return toast('A barcode has 8 to 14 digits.'); foodByCode(code); return; }
-  if (kind === 'meal') { nums(['protein', 'carbs', 'fat', 'calories']); if (await send(b, 'addMeal', { ...v, date: S.day, photo: S.shot || '' }, 'Added')) { S.shot = ''; render(); } }
+  if (kind === 'meal') { nums(['protein', 'carbs', 'fat', 'calories']); if (await send(b, 'addMeal', { ...v, date: S.day, photo: S.shot || '' }, 'Added')) { S.shot = ''; closeModal(); } }
   if (kind === 'activity') {
     const activity = (v.other || '').trim() || v.kind || '', minutes = number(v.minutes);
     if (!activity) return toast('Pick what you did, or type it.');
     if (!(minutes >= 1)) return toast('Enter how many minutes.');
     r = await send(b, 'addActivity', { activity, minutes, effort: v.effort, on: v.on || today(), note: v.note }, 'Added. Nice work.');
   }
-  if (kind === 'body') { nums(MEASURES.map(m => m[0])); await send(b, 'saveBody', v, 'Measurements saved'); }
+  if (kind === 'body') { nums(MEASURES.map(m => m[0])); if (await send(b, 'saveBody', v, 'Measurements saved')) closeModal(); }
   if (kind === 'msg') await send(b, 'sendMessage', v, 'Sent to your coach');
   if (kind === 'notes') { const id = S.client; if (await busy(b, async () => take(await call('saveNotes', { clientId: id, notes: v.notes })) || true)) { if (S.typed && S.typed.text === v.notes) S.typed = null; render(); toast('Notes saved'); } return; }
   if (kind === 'reply') await adminSend(b, 'reply', v, 'Reply sent');
@@ -4229,27 +4210,27 @@ function adminHome() {
   const live = liveClients(), old = clients.filter(c => c.status !== 'Active'), w = weekRange('this'), early = 7 - w.left < 2, unread = live.filter(c => c.unread);
   const list = live.map(c => ({ c, n: needs(c).filter(x => !/new messages?$/.test(x[0]) && !RISKY.test(x[0])) })).filter(o => o.n.length).map(o => ({ c: o.c, n: o.n.sort((a, b) => rankOf(a) - rankOf(b)) })).sort((a, b) => rankOf(a.n[0]) - rankOf(b.n[0]) || a.c.name.localeCompare(b.c.name));
   const risk = live.map(c => ({ c, n: riskOf(c) })).filter(o => o.n.length).sort((a, b) => b.n.length - a.n.length), show = S.allNeeds ? list : list.slice(0, 4), some = S.allRisk ? risk : risk.slice(0, 4), late = latest(live), all = new Set([...list, ...risk].map(o => o.c.id).concat(unread.map(c => c.id))).size;
-  return header(brand(), refresh + helpButton + `<button class="icon" data-a="settings" aria-label="Settings">${icon('gear')}</button>`) + `<div class="stack big">
-    <div class="row between wrap"><div class="grow" style="flex-basis:210px"><p class="eyebrow">${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</p><h1 style="margin-top:4px">${!live.length && !leads.length ? 'Welcome' : all ? `${plural(all, 'client')} to look at` : leads.length ? `${leads.length} new ${leads.length === 1 ? 'person' : 'people'}` : 'All caught up'}</h1></div><button class="btn main" data-a="addClient">Add client</button></div>
-    ${coach.hasPin ? '' : '<section class="card install"><span class="grow"><b>Set a dashboard PIN</b><p class="small mute">Without one, anyone who gets this link can open every client.</p></span><button class="btn slim main" data-a="settings">Set a PIN</button></section>'}
-    ${bellCard()}
+  return header(brand(), refresh + `<button class="icon" data-a="settings" aria-label="Settings">${icon('gear')}</button>`) + `<div class="stack big">
+    <div class="row between"><div class="grow"><p class="eyebrow">${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</p><h1 style="margin-top:4px">${!live.length && !leads.length ? 'Welcome' : all ? `${plural(all, 'client')} to look at` : leads.length ? `${leads.length} new ${leads.length === 1 ? 'person' : 'people'}` : 'All caught up'}</h1></div>${live.length || leads.length ? `<button class="btn slim main addc" data-a="addClient">${icon('plus')}Client</button>` : ''}</div>
+    ${live.length ? `<div class="nums"><button data-a="toNeeds" class="${list.length + risk.length ? 'hot' : ''}"><b class="num">${new Set([...list, ...risk].map(o => o.c.id)).size}</b>need you</button><button data-a="schedule"><b class="num">${book().list.filter(x => x.date === book().today && x.status === 'booked').length}</b>sessions today</button><button data-a="week"><b class="num">${live.filter(c => weekOf(c, w).did).length}<small> / ${live.length}</small></b>trained this week</button></div>` : ''}
+    ${setupCard([[!!coach.hasPin, 'settings', 'lock', 'Set a dashboard PIN', 'Without one, anyone who gets this link can open every client', true], ...bellStep('Messages, check-ins and drafts, on this device')], 'Finish setting up')}
     ${live.length || leads.length ? `<div class="dash"><div class="dcol">
       <div class="list d-inbox"><button data-a="inbox"><span class="who ${unread.length ? 'alert' : ''}">${icon('chat')}</span><span class="grow"><b>Inbox</b><br><span class="small mute">${unread.length ? `${plural(unreadAll(), 'new message')} from ${unread.length < 3 ? esc(unread.map(firstName).join(' and ')) : unread.length + ' clients'}` : 'No new messages'}</span></span>${icon('go')}</button></div>
       ${sessionPanel()}
-      ${list.length ? `<section class="stack d-need"><h2>Needs you</h2><div class="list need">${show.map(({ c, n }) => `<button data-a="goClient" data-v="${c.id}" data-k="${n[0][2]}"><span class="who">${initials(c.name)}</span><span class="grow"><b>${esc(c.name)}</b><span class="why">${esc(n[0][0])}</span>${n[0][1] ? `<span class="said">${esc(n[0][1])}</span>` : ''}${n.length > 1 ? `<span class="small mute">${esc('Also: ' + n.slice(1, 3).map(x => x[0]).join(', '))}</span>` : ''}</span>${icon('go')}</button>`).join('')}</div>${list.length > show.length ? `<button class="btn wide" data-a="showNeeds">Show all ${list.length}</button>` : ''}</section>` : ''}
+      ${list.length ? `<section class="stack d-need" id="needs"><h2>Needs you</h2><div class="list need">${show.map(({ c, n }) => `<button data-a="goClient" data-v="${c.id}" data-k="${n[0][2]}"><span class="who">${initials(c.name)}</span><span class="grow"><b>${esc(c.name)}</b><span class="why">${esc(n[0][0])}</span>${n[0][1] ? `<span class="said">${esc(n[0][1])}</span>` : ''}${n.length > 1 ? `<span class="small mute">${esc('Also: ' + n.slice(1, 3).map(x => x[0]).join(', '))}</span>` : ''}</span>${icon('go')}</button>`).join('')}</div>${list.length > show.length ? `<button class="btn wide" data-a="showNeeds">Show all ${list.length}</button>` : ''}</section>` : ''}
       ${risk.length ? `<section class="stack d-need"><div class="sec"><h2>At risk</h2><span class="small mute">Drifting away</span></div><div class="list need">${some.map(({ c, n }) => `<div><button class="row grow rowbtn" data-a="goClient" data-v="${c.id}" data-k="${n[0][1]}"><span class="who">${initials(c.name)}</span><span class="grow"><b>${esc(c.name)}</b><span class="why">${esc(n[0][0])}</span>${n.length > 1 ? `<span class="small mute">${esc(n.slice(1).map(x => x[0]).join(', '))}</span>` : ''}</span></button><button class="btn slim" data-a="nudge" data-v="${c.id}" data-k="check" ${(S.sent || {})[sentKey(c)] ? 'disabled' : ''}>${(S.sent || {})[sentKey(c)] ? 'Sent' : 'Check in'}</button></div>`).join('')}</div>${risk.length > some.length ? `<button class="btn wide" data-a="showRisk">Show all ${risk.length}</button>` : ''}</section>` : ''}
       ${leads.length ? `<section class="stack"><div class="sec"><h2>New people</h2><span class="small mute">${leads.length === 1 ? '1 person' : leads.length + ' people'}</span></div><div class="grid">${leads.map(l => `<div class="card stack"><div style="overflow-wrap:anywhere"><b>${esc(l.name)}</b><br><a href="${l.contact.includes('@') ? 'mailto:' + esc(l.contact) : 'tel:' + esc(l.contact.replace(/[^\d+]/g, ''))}" target="_top" style="color:inherit">${esc(l.contact)}</a>${l.goal ? `<p>${esc(l.goal)}</p>` : ''}<p class="small mute">${l.by ? 'Invited by ' + esc(l.by) + ', ' : (app.from || {})[l.id] ? 'From ' + esc(app.from[l.id]) + ', ' : ''}${nice(l.date)}</p></div><div class="row wrap"><button class="btn slim main" data-a="addLead" data-v="${esc(l.id)}">Add as client</button><button class="btn slim" data-a="dropLead" data-v="${esc(l.id)}">Dismiss</button></div></div>`).join('')}</div></section>` : ''}
       ${live.length ? `<section class="stack d-all"><div class="sec"><h2>Your clients</h2><span class="small mute">${plural(live.length, 'client')}</span></div>${live.length > 5 ? `<input type="search" id="cq" placeholder="Find a client" aria-label="Find a client" autocomplete="off" value="${esc(S.cq || '')}">` : ''}<div class="list" id="crows">${live.map(c => clientRow(c, w)).join('')}</div></section>` : ''}</div>
       <div class="dcol">${live.length ? `<section class="card stack dweek d-week"><div class="sec"><h2>This week</h2><span class="small mute">Since Monday</span></div>${weekStats(live, w)}<button class="btn wide" data-a="week">${early ? 'See how last week went' : 'Open the weekly summary'}</button></section>` : ''}
       ${late.length ? `<section class="stack d-late"><h2>Latest</h2><div class="list">${late.map(o => `<button data-a="goClient" data-v="${o.c.id}" data-k="${/^Weighed/.test(o.text) ? 'body' : /^Finished/.test(o.text) ? 'program' : 'overview'}"><span class="grow"><b>${esc(o.c.name)}</b><br><span class="small mute">${esc(o.text)}</span></span><span class="small mute">${nice(o.date)}</span></button>`).join('')}</div></section>` : ''}
-      ${old.length ? `<details class="d-old"><summary>Archived (${old.length})</summary><div class="list">${old.map(c => clientRow(c, w)).join('')}</div></details>` : ''}</div></div>` : `<p class="card empty">Add your first client. You will get a private link to send them.</p>${old.length ? `<details><summary>Archived (${old.length})</summary><div class="list">${old.map(c => clientRow(c, w)).join('')}</div></details>` : ''}`}</div>`;
+      ${old.length ? `<details class="d-old"><summary>Archived (${old.length})</summary><div class="list">${old.map(c => clientRow(c, w)).join('')}</div></details>` : ''}</div></div>` : `<section class="card stack"><h2>Get your first client going</h2><ol class="firsts"><li><div><b>Add them</b><span class="small mute">A name is enough. You can fill in the rest later.</span></div></li><li><div><b>Send the invite</b><span class="small mute">A ready-made text with their private link, to paste anywhere.</span></div></li><li><div><b>Give them a program</b><span class="small mute">Start from a ready-made one or write your own.</span></div></li></ol><button class="btn main wide" data-a="addClient">Add your first client</button></section>${old.length ? `<details><summary>Archived (${old.length})</summary><div class="list">${old.map(c => clientRow(c, w)).join('')}</div></details>` : ''}`}</div>`;
 }
 /** The things a coach does most, one tap away on every client. */
 const quickBar = c => c.status !== 'Active' ? '' : `<div class="quick">${[['qMessage', 'chat', 'Message'], ['qProgram', 'train', 'Program'], ['qFood', 'food', 'Food'], ['sNew', 'cal', 'Session']].map(q => `<button data-a="${q[0]}" data-v="${c.id}">${icon(q[1])}<span>${q[2]}</span></button>`).join('')}</div>`;
 PAGES.inbox = () => {
   const l = S.inbox, unread = l && l.filter(x => x.unread), show = l && (S.inAll || !unread.length ? l : unread);
   return header(backTo('ctab', 'clients'), refresh) + `<div class="stack big"><h1>Inbox</h1>${!l ? waiting('Loading your messages') : l.length ? `${unread.length ? `<div class="sub two">${[['', `New (${unread.length})`], ['1', 'Everyone']].map(o => `<button data-a="inAll" data-v="${o[0]}" aria-current="${!!S.inAll === !!o[0]}">${o[1]}</button>`).join('')}</div>` : '<p class="mute">You have read everything.</p>'}
-    <div class="list need">${show.map(x => `<button data-a="goClient" data-v="${x.id}" data-k="messages"><span class="who ${x.unread ? 'alert' : ''}">${initials(x.name)}</span><span class="grow"><b>${esc(x.name)}</b><span class="said">${x.from === 'coach' ? 'You: ' : x.from === 'auto' ? 'Auto: ' : ''}${esc(x.text.replace(/\s+/g, ' '))}</span></span><span class="small mute">${esc(when(x.sent))}</span></button>`).join('')}</div>` : '<p class="card empty">No messages yet. Clients write to you from their Today screen.</p>'}</div>`;
+    <div class="list need">${show.map(x => `<button data-a="goClient" data-v="${x.id}" data-k="messages"><span class="who ${x.unread ? 'alert' : ''}">${initials(x.name)}</span><span class="grow"><b>${esc(x.name)}</b><span class="said">${x.from === 'coach' ? 'You: ' : x.from === 'auto' ? 'Auto: ' : ''}${esc(x.text.replace(/\s+/g, ' '))}</span></span><span class="small mute">${esc(when(x.sent))}</span></button>`).join('')}</div>` : `<section class="card empty">${icon('chat')}<b>No messages yet</b><p>Clients write to you from their Today screen. Everything they send lands here.</p></section>`}</div>`;
 };
 PAGES.more = () => {
   const r = app.owner ? '' : row('myplan', 'file', `Your plan: ${base() ? 'Base' : 'Advanced'}`, base() ? 'What you have, and what Advanced adds' : ['programs', 'meals', 'recipes'].map(k => usedOf(k)).join(', '));
@@ -4508,7 +4489,7 @@ Object.assign(ACTIONS, {
     const go = () => { if (S.view === 'write') readWrote(); if ($('#dlg').open) closeModal(); if (v === 'nutrition' && S.view !== 'review') S.nutDate = addDay(today(), -1); S.client = null; S.saved = null; S.view = v === 'clients' ? null : v; render(true); if (v === 'nutrition') loadNut(); if (v === 'clients') call('init').then(r => { take(r); if (!S.client && !S.view && !$('#dlg').open) render(); }).catch(() => {}); };
     if (S.view === 'plan' && S.saved && S.saved.changed) return ask('Leave without saving?', 'The changes you made to this program are not saved.', 'Leave', async () => { go(); }); go();
   },
-  showRisk() { S.allRisk = true; render(); }, inbox() { S.inAll = ''; goPage('inbox'); loadInbox(); }, inAll(b, v) { S.inAll = v; render(); },
+  showRisk() { S.allRisk = true; render(); }, toNeeds() { const e = $('#needs') || $('.d-need'); if (e) scrollTo({ top: e.getBoundingClientRect().top + scrollY - 76, behavior: calm() ? 'auto' : 'smooth' }); else toast('Nobody needs you right now'); }, inbox() { S.inAll = ''; goPage('inbox'); loadInbox(); }, inAll(b, v) { S.inAll = v; render(); },
   qMessage(b, v) { ACTIONS.sub(null, 'messages'); const t = $('form[data-f=reply] textarea'); if (t) t.focus(); },
   qProgram() { const c = current(); modal(`A program for ${esc(firstName(c))}`, `<div class="list">${row('write', 'list', 'Write a program', 'Several workouts, week by week', 'program')}${row('write', 'train', 'Write one workout', 'Add it to the week they are on', 'workout')}${row('savedPrograms', 'file', 'Use one you have', 'Yours and the ready-made ones')}${base() ? '' : row('build', 'note', 'Build with AI', 'It writes a draft for you to check')}</div>`); },
   qFood(b, v) { S.client = null; S.view = 'review'; S.rev = v; S.nutDate = today(); S.nut = null; render(true); loadNut(); },
@@ -4574,6 +4555,253 @@ async function deskForm(f, kind, d, v, b, id) {
 }
 /** The first note on an exercise: the coach's own cues when they wrote some. */
 const noteFor = n => { const m = ownMove(n); return m && m.cues.length ? m.cues.join('. ') + '.' : ''; };
+/* ---------- The client's screens: Today, Workouts, Macros, Progress, Settings and the chat ----------
+   The build leaves the live app's versions of these out (see OLD in tools/web.js), so this is the only place they live. */
+Object.assign(ICONS, { send: '<path d="M12 19V5M5.500 11.500L12 5l6.500 6.500"/>', scale: '<path d="M4 5h16v15H4zM8 9.500a5.500 5.500 0 018 0l-2.500 2.500h-3z"/>', pen: '<path d="M5 19l1-4.500L16 4.500l3.500 3.500L9.500 18z"/>', bell: '<path d="M6 16.500V11a6 6 0 0112 0v5.500l1.500 1.500h-15zM10 20.500h4"/>', phone: '<path d="M7 3.500h10v17H7zM11 17.500h2"/>', key: '<circle cx="8.500" cy="15.500" r="4"/><path d="M11.500 12.500L19.500 4.500M16 8l2.500 2.500"/>', out: '<path d="M14 5H5v14h9M10.500 12H20M16.500 8.500L20 12l-3.500 3.500"/>', eye: '<path d="M2.500 12c2.500-4.500 5.700-6.500 9.500-6.500s7 2 9.500 6.500c-2.500 4.500-5.700 6.500-9.500 6.500S5 16.500 2.500 12z"/><circle cx="12" cy="12" r="3"/>', gift: '<path d="M4 9h16v4H4zM5.500 13v7h13v-7M12 9v11M12 9c-5 0-5.500-5-2.500-5C11.500 4 12 9 12 9zM12 9c5 0 5.500-5 2.500-5C12.500 4 12 9 12 9z"/>', bulb: '<path d="M9 17h6M10 20h4M8.500 14.500a6 6 0 117 0c-.500.500-.500 1.500-.500 2.500H9c0-1 0-2-.500-2.500z"/>' });
+
+/** A number of small buttons in a row: [action, value, icon, words]. */
+const tools4 = list => `<div class="quick">${list.map(([a, v, ic, l]) => `<button data-a="${a}" data-v="${esc(v)}">${icon(ic)}<span>${l}</span></button>`).join('')}</div>`;
+const picOf = name => { const d = demoFor(name); return d ? `<span class="art thumb">${art(d, 1)}</span>` : `<span class="thumb nopic">${icon('train')}</span>`; };
+/** About how long a workout takes: the sets, the rests and a minute to set up each exercise. Rounded to 5. */
+function minsOf(g) {
+  const s = g.items.reduce((t, x) => { const m = String(x.reps).match(/(\d+)(?:\s*(?:-|to)\s*(\d+))?\s*min/i); return t + (m ? +(m[2] || m[1]) * 60 * (x.sets || 1) : x.sets * (40 + (restSecs(x.rest) || 75)) + 60); }, 0);
+  return Math.max(5, Math.round(s / 300) * 5);
+}
+
+/* ---------- Getting set up ----------
+   One list in place of a card for each thing. steps: [done, action, icon, title, more, must it be done]. */
+const HIDKEY = 'tally2-setup-' + KEY.slice(0, 10);
+function setupCard(steps, title) {
+  const left = steps.filter(s => !s[0]), must = left.some(s => s[5]); let hid = false; try { hid = localStorage.getItem(HIDKEY) === '1'; } catch (e) {}
+  if (peek || !left.length || (hid && !must)) return '';
+  const did = steps.length - left.length;
+  return `<section class="card stack setup"><div class="row between"><div class="grow"><h2>${title}</h2><p class="small mute">${did} of ${steps.length} done</p></div>${must ? '' : `<button class="icon" data-a="setupHide" aria-label="Hide this">${icon('x')}</button>`}</div><div class="parts">${steps.map((s, i) => `<i class="${i < did ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="steplist">${left.map(s => `<button data-a="${s[1]}">${icon(s[2])}<span class="grow"><b>${s[3]}</b><span class="small mute">${s[4]}</span></span>${icon('go')}</button>`).join('')}</div></section>`;
+}
+const bellStep = more => bell && bell !== 'blocked' ? [[bell === 'on', 'bell', 'bell', 'Turn on notifications', more, false]] : [];
+function mySetup() {
+  const f = app.food || {}, sp = weekNow(), steps = [];
+  if (asks('nutrition')) steps.push([!!profile.done, 'intake', 'food', 'Set your nutrition targets', 'A few questions, then your daily macros', true]);
+  if (asks('training')) steps.push([!!profile.training, 'training', 'train', 'Tell your coach about your training', 'Equipment, schedule and anything that hurts', true]);
+  if (f.on && !f.locked) steps.push([!!f.answers, 'foodForm', 'list', 'Fill in the food questionnaire', 'About 3 minutes, then your coach plans meals', true]);
+  if (sp) steps.push([!!sp.picked, 'pickDays', 'cal', 'Pick your workout days', `${plural(sp.size, 'workout')} a week, on days that suit you`, false]);
+  steps.push([installed(), 'install', 'phone', 'Add Tally to your home screen', 'Opens like an app, in one tap', false], ...bellStep('Know right away when your coach replies'));
+  return steps;
+}
+
+/* ---------- Today ---------- */
+/** For clients who said food or weight is a hard subject: the scale is not pushed. */
+const quiet = () => !!(profile.eatingConcern || profile.checkInConcern);
+/** The one thing to do now: the workout, the rest day, or a finished one. */
+function heroCard(pl, sp) {
+  const n = pl.next, did = pl.today[pl.today.length - 1], rest = did && !(n && begun(n)), off = !!(sp && n && !rest && !begun(n) && !pl.today.length && (!sp.left || sp.today === 'rest' || sp.today === 'rested'));
+  const calm = (ic, eye, title, text, btn) => `<section class="next calm"><div class="row start"><span class="bigtick ${ic === 'check' ? 'on' : ''}">${icon(ic)}</span><div class="grow"><p class="eyebrow">${eye}</p><h2>${title}</h2><p class="mute">${text}</p></div></div>${btn || ''}</section>`;
+  const look = t => n ? `<button class="btn wide" data-a="openWorkout" data-v="${esc(n.key)}">${t}</button>` : '';
+  if (rest) return calm('check', 'Done for today', esc(did.day), n ? (sp && !sp.left ? `That is every workout for this week. ${esc(n.day)} is next${sp.picked ? ', ' + nextOn(sp) : ''}.` : `Next up: ${esc(n.day)}${nextOn(sp) ? ', ' + nextOn(sp) : `, week ${n.week}`}. Recover today and come back for it.`) : 'That was the last workout in your program.', look('Look at the next workout'));
+  if (off) {
+    const free = sp.today !== 'rested' && !sp.left, on = nextOn(sp), over = sp.left > sp.room;
+    return calm(free ? 'check' : 'clock', free ? 'Week complete' : 'Rest day', free ? (sp.did > 1 ? `You did all ${sp.did} workouts` : 'You did your workout') : sp.today === 'rested' ? 'You are resting today' : 'Nothing planned today', `Next up: ${esc(n.day)}${on ? ', ' + on : ''}.${over ? ` You will not fit all ${sp.per} in this week. What is left carries over.` : ''}`,
+      !free && sp.today === 'rested' ? `<button class="btn wide" data-a="restDay" data-v="${today()}" data-k="off">I can train after all</button>` : look(free ? 'Look at the next workout' : 'Train today instead'));
+  }
+  if (!n) return data.workouts.length ? calm('cup', 'Program complete', 'You finished every workout', 'Your coach will add more. They show up here.') : calm('note', 'Coming soon', 'Your program is on its way', 'Your coach is putting it together. It shows up here when it is ready.');
+  const sets = n.items.reduce((t, x) => t + x.sets, 0), did2 = n.items.reduce((t, x) => t + Math.min(x.sets, doneIn(x)), 0), on = begun(n), pics = n.items.filter(x => demoFor(x.exercise)), show = pics.slice(0, n.items.length > 5 ? 4 : 5), more = n.items.length - show.length;
+  return `<section class="next"><div><p class="eyebrow">${on ? 'In progress' : 'Up next'}, week ${n.week}</p><h2>${esc(n.day)}</h2><p class="facts"><span>${plural(n.items.length, 'exercise')}</span><span>${plural(sets, 'set')}</span><span>about ${minsOf(n)} min</span></p></div>
+    ${show.length ? `<div class="strip" aria-hidden="true">${show.map(x => `<span class="art">${art(demoFor(x.exercise), 1)}</span>`).join('')}${more > 0 ? `<b>+${more}</b>` : ''}</div>` : ''}
+    ${on ? `<div><p class="small mute">${did2} of ${sets} sets done</p><div class="meter"><i style="width:${pct(did2, sets)}%"></i></div></div>` : ''}
+    <button class="btn wide" data-a="openWorkout" data-v="${esc(n.key)}">${on ? 'Continue workout' : 'Start workout'}${icon('go')}</button>
+    ${sp && sp.left && !on ? `${sp.size < 4 && sp.now && sp.days[sp.now - 1] === 'done' ? '<p class="small mute">You trained yesterday too, so go a little lighter if you are still sore.</p>' : ''}<button class="later" data-a="restDay" data-v="${today()}">Rest today instead</button>` : ''}</section>`;
+}
+/** Where the week stands, in one line under the days. */
+function weekInfo(sp) {
+  if (!sp) return '';
+  const togo = plural(sp.left, 'workout'), days = sp.room ? plural(sp.room, 'day') : 'no days';
+  const line = !sp.left ? `<b>${sp.did > 1 ? `All ${sp.did} workouts` : 'Your workout is'} done this week</b>` : `<b>${sp.did} of ${plural(sp.per, 'workout')} done.</b> ` + (sp.room < sp.left ? `${cap(togo)} and ${days} left. What does not fit carries over to Monday.` : !sp.spare ? `${cap(togo)} and ${days} left, so train every day to finish the week.` : `${plural(sp.spare, 'rest day')} left.`);
+  return `<div class="weekinfo"><p class="small mute">${line}</p><button class="textbtn" data-a="pickDays">${sp.picked ? 'My days' : 'Pick days'}</button></div>`;
+}
+/** Everything new, as rows in one list. */
+function updates(pl) {
+  const out = [], m = msgs.filter(x => x.from !== 'client' && !x.read).pop(), r = (app.reviews || []).find(r => !r.seen && daysAgo(r.date) < 8), w = recapNow(), s = mySessions(), n = s.list.find(x => x.status !== 'cancelled'), off = s.list.some(x => x.status === 'cancelled'), f = app.food || {};
+  const item = (a, face, title, sub, v = '', fresh) => `<button data-a="${a}" data-v="${esc(v)}">${face}<span class="grow"><b>${esc(title)}</b><span class="small mute two">${esc(sub)}</span></span>${fresh ? '<i class="fresh" aria-label="New"></i>' : ''}${icon('go')}</button>`;
+  if (m) out.push(item('chat', icon('chat'), m.from === 'auto' ? 'New message' : `${cap(coachName())} replied`, m.text.replace(/\s+/g, ' '), '', true));
+  if (r) out.push(item('revShow', revLine(r), `${cap(coachName())} looked at your food`, r.note || nutDay(r.date), '', true));
+  if (n) out.push(item('sessions', icon('cal'), at12(n, s.today), n.status === 'requested' ? `Waiting for ${coachName()} to confirm` : `Session with ${coachName()}${n.place ? ', ' + n.place : ''}`));
+  else if (off) out.push(item('sessions', icon('cal'), 'Your sessions', 'A session was cancelled', '', true));
+  if (f.active) { const t = mealStep(f.active); out.push(item('meals', icon('food'), t[0], t[1])); }
+  if (w) out.push(item('recap', icon('stats'), w.which === 'this' ? 'Your week in review' : 'How last week went', recapSay(w.o) || 'A fresh week starts now', w.which));
+  if (pl.skipped.length) out.push(item('tab', icon('turn'), `You skipped ${plural(pl.skipped.length, 'workout')}`, `${pl.skipped.slice(0, 3).map(g => g.day + ', week ' + g.week).join('; ')}. Tap to go back to ${pl.skipped.length > 1 ? 'them' : 'it'}.`, 'train'));
+  return out.length ? `<section class="stack"><h2>For you</h2><div class="list upd">${out.join('')}</div></section>` : '';
+}
+/** One tip, on one line until it is opened. */
+function tipCard() {
+  if (prefs.tips === false) return '';
+  const list = myTips(), t = list[(Math.floor(asDate(today()) / 864e5) + (S.tip || 0)) % list.length];
+  return `<section class="card tipc">${icon('bulb')}<div class="grow"><b>${esc(t[1])}</b><p class="small mute">${esc(t[2])}</p><button class="textbtn" data-a="nextTip">Another tip</button></div></section>`;
+}
+VIEWS.home = () => {
+  const pl = plan(), sp = weekNow(pl), steps = mySetup(), setup = setupCard(steps, 'Get set up'), must = setup && steps.some(s => !s[0] && s[5]), todo = todoList().filter(x => !(setup && ['intake', 'training'].includes(x.a))), left = todo.filter(x => !x.done).length, s = mySessions(), unread = msgs.some(m => m.from !== 'client' && !m.read);
+  return header(brand(), refresh + `<button class="icon ${unread ? 'dot' : ''}" data-a="chat" aria-label="Messages with your coach${unread ? ', new' : ''}">${icon('chat')}</button>`) + `<div class="stack big">
+    <div class="hello"><div class="grow"><p class="eyebrow">${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</p><h1>Hi ${esc(client.name.split(' ')[0])}</h1><p class="mute">${left ? plural(left, 'thing') + ' left to do today' : 'Everything is done for today'}</p></div>${ring(64, 7, todo.length - left, todo.length, `<b class="num" style="font-size:16px">${todo.length - left}/${todo.length}</b>`)}</div>
+    ${must ? setup : ''}
+    <section class="stack weekbox">${weekStrip(sp)}</section>
+    ${heroCard(pl, sp)}
+    ${tools4([['foodAdd', '', 'food', 'Log food'], ['activity', '', 'move', 'Activity'], ['measure', '', quiet() ? 'body' : 'scale', quiet() ? 'Measure' : 'Weigh in'], s.mode !== 'off' ? ['sessions', '', 'cal', 'Session'] : ['chat', '', 'chat', 'Message']])}
+    ${updates(pl)}
+    ${must ? '' : setup}
+    <section class="stack"><div class="sec"><h2>To do</h2><span class="small mute">${todo.length - left} of ${todo.length} done</span></div><div class="list todo">${todo.map(x => `<button class="${x.done ? 'on' : ''}" data-a="${x.a}" data-v="${esc(x.v)}"><span class="tick">${icon('check')}</span><span class="grow label">${esc(x.label)}</span>${x.done ? '' : due(x.due)}</button>`).join('')}</div></section>
+    <section class="stack"><div class="sec"><h2>Macros today</h2><button class="textbtn" data-a="tab" data-v="macros">Open</button></div><button class="card tapcard" data-a="tab" data-v="macros" aria-label="Open Macros">${macroBars(macroSum(today()), data.goals)}</button></section>
+    ${tipCard()}
+    ${inviteLink() ? `<div class="list">${row('refer', 'gift', 'Invite a friend', 'Know someone who would like this?')}</div>` : ''}</div>`;
+};
+
+/* ---------- Workouts ---------- */
+VIEWS.train = () => {
+  const gs = groups(data.workouts);
+  if (S.open) { const g = gs.find(g => g.key === S.open); if (g) return workout(gs, g); S.open = null; }
+  const weeks = [...new Set(gs.map(g => g.week))], pl = plan(), n = pl.next, skip = new Set(pl.skipped.map(g => g.key)), done = gs.filter(g => g.done).length;
+  const mine = [...acts()].reverse(), act1 = a => `<div>${icon('move')}<span class="grow"><b>${esc(a.activity)}</b><br><span class="small mute">${esc(actLine(a, true))}</span>${a.note ? `<br><span class="small">${esc(a.note)}</span>` : ''}</span><button class="icon" data-a="deleteActivity" data-v="${esc(a.id)}" aria-label="Remove ${esc(a.activity)}, ${nice(a.date)}">${icon('x')}</button></div>`;
+  const one = g => { const x = g.items.find(x => demoFor(x.exercise)) || g.items[0]; return `<button data-a="openWorkout" data-v="${esc(g.key)}" class="wrow ${g.done ? 'did' : ''}"><span class="wpic">${picOf(x.exercise)}${g.done ? `<i>${icon('check')}</i>` : ''}</span><span class="grow"><b>${esc(g.day)}</b> ${n && n.key === g.key ? `<span class="tag go">${begun(g) ? 'Started' : 'Next'}</span>` : skip.has(g.key) ? '<span class="tag warn">Skipped</span>' : ''}<br><span class="small mute">${g.done ? `Finished ${nice(g.done)}, ${fmt(g.items.reduce((s, x) => s + volume(x.log), 0))} ${settings.units} lifted` : `${plural(g.items.length, 'exercise')}, about ${minsOf(g)} min`}</span></span>${icon('go')}</button>`; };
+  return header('<h1>Workouts</h1>', refresh) + `<div class="stack big">${gs.length ? `<section class="card row progcard">${ring(66, 7, done, gs.length, `<b class="num" style="font-size:16px">${Math.round(pct(done, gs.length))}%</b>`)}<div class="grow"><p class="eyebrow">Your program</p><h2>${n ? `Week ${n.week} of ${Math.max(...weeks)}` : 'All finished'}</h2><p class="small mute">${done} of ${plural(gs.length, 'workout')} done</p></div></section>
+    <div class="weeks">${weeks.map(w => { const l = gs.filter(g => g.week === w), k = l.filter(g => g.done).length; return `<details ${!n || n.week === w || pl.skipped.some(g => g.week === w) ? 'open' : ''}><summary><span class="grow">Week ${w}</span><span class="small mute">${k === l.length ? 'Done' : k ? `${k} of ${l.length} done` : plural(l.length, 'workout')}</span></summary><div class="list">${l.map(one).join('')}</div></details>`; }).join('')}</div>` : `<section class="card empty">${icon('train')}<b>No workouts yet</b><p>Your coach is putting your program together. It shows up here when it is ready.</p></section>`}
+    <section class="stack"><div class="sec"><h2>Your activities</h2>${mine.length ? '<button class="textbtn" data-a="activity">Add one</button>' : ''}</div>${mine.length ? `<div class="list">${mine.slice(0, 3).map(act1).join('')}</div>${mine.length > 3 ? `<details class="fold"><summary>Earlier (${mine.length - 3})</summary><div class="list">${mine.slice(3, 60).map(act1).join('')}</div></details>` : ''}` : `<div class="list">${row('activity', 'move', 'Add an activity', 'A walk, a class, a game with friends. It counts.')}</div>`}</section></div>`;
+};
+/** What a finished workout came to. Shown as soon as it is saved. */
+function wrapUp(g, won, minutes) {
+  const sets = g.items.reduce((t, x) => t + doneIn(x), 0), lifted = g.items.filter(x => !noBest(x)).reduce((t, x) => t + volume(x.draft ? logText(x.draft) : x.log), 0), sp = weekNow(), n = next(), on = nextOn(sp);
+  modal(`${esc(g.day)} is done`, `<div class="stack done1"><div class="cheer">${icon('check')}</div><p class="mute center">${sp && !sp.left ? 'That is every workout for this week. Great work.' : won.length ? 'You are getting stronger. That is real progress.' : 'Nice work. Another one in the books.'}</p>
+    ${tiles([[sets, nWord(sets, 'set') + ' done'], ...(lifted ? [[lifted, settings.units + ' lifted']] : []), ...(minutes ? [[minutes, nWord(minutes, 'minute')]] : [])])}
+    ${won.length ? `<div class="stack" style="gap:8px"><h3>${won.length > 1 ? `${won.length} new personal bests` : 'New personal best'}</h3><div class="list">${won.map(w => `<div class="bestrow">${icon('cup')}<span class="grow"><b>${esc(w[0])}</b><br><span class="small mute">${esc(setText(w[1]))}, up from ${esc(setText(w[2]))}</span></span></div>`).join('')}</div></div>` : ''}
+    ${n ? `<p class="small mute center">Next up: ${esc(n.day)}${on ? ', ' + on : ''}</p>` : ''}<button class="btn main wide" data-a="close">Done</button><button class="btn wide" data-a="tellCoach">Tell your coach how it went</button></div>`);
+  const c = $('#dlg .cheer'); if (!c || calm()) return; pop(c);
+  if (won.length || (sp && !sp.left)) for (let i = 0; i < 26; i++) { const p = document.createElement('i'); p.className = 'bit'; p.style.background = i % 3 ? i % 3 > 1 ? 'var(--i2)' : 'var(--i1)' : 'var(--ink)'; c.append(p); const a = Math.random() * 6.28, r = 70 + Math.random() * 90; p.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r - 20}px) rotate(${Math.random() * 540}deg)`, opacity: 1, offset: .6 }, { transform: `translate(${Math.cos(a) * r * 1.15}px, ${Math.sin(a) * r + 60}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }], { duration: 1100 + Math.random() * 500, delay: 180, easing: 'cubic-bezier(.15, .7, .3, 1)', fill: 'both' }).onfinish = () => p.remove(); }
+}
+
+/* ---------- Macros ---------- */
+/** Typing food in, with or without a photo. v: what was typed so far. */
+function mealForm(v = {}) {
+  const val = k => esc(v[k] || '');
+  modal(S.shot ? 'Add your photo' : 'Add food', `<form class="fields" data-f="meal">${S.shot ? `<div class="full shotrow"><img src="data:image/jpeg;base64,${S.shot}" alt="Your photo"><div class="grow"><p class="small mute">A photo alone is fine. Add the numbers if you know them.</p><button type="button" class="textbtn" data-a="dropShot">Remove photo</button></div></div>` : ''}
+    <label class="full">What was it? (optional)<input name="meal" maxlength="80" placeholder="Breakfast" value="${val('meal')}"></label>
+    ${['protein', 'carbs', 'fat'].map(k => `<label>${cap(k)} (g)<input name="${k}" inputmode="decimal" value="${val(k)}"></label>`).join('')}<label>Calories<input name="calories" inputmode="decimal" placeholder="Auto" value="${val('calories')}"></label>
+    ${S.shot ? '' : `<div class="full pick"><label class="btn slim"><input type="file" accept="image/*" data-shot>${icon('cam')}&nbsp; Add a photo</label></div>`}<button class="btn main full">Add to ${S.day === today() ? 'today' : esc(nice(S.day))}</button></form>`);
+}
+const foodTools = () => `<div class="quick"><button type="button" data-a="foodSearch">${icon('search')}<span>Search</span></button><label><input type="file" accept="image/*" capture="environment" data-scan>${icon('scan')}<span>Barcode</span></label><label><input type="file" accept="image/*" data-shot>${icon('cam')}<span>Photo</span></label><button type="button" data-a="mealType">${icon('pen')}<span>Type it</span></button></div>`;
+/** Foods that go in with one tap, behind small tabs so the page stays short. */
+function oneTap() {
+  const f = app.food || {}, again = againList(), has = [...(f.active ? [['plan', 'Meal plan']] : []), ...(again ? [['again', 'Recent']] : []), ['rec', 'Recipes']], at = has.some(h => h[0] === S.qt) ? S.qt : has[0][0];
+  return `<section class="stack onetap"><h2>Add with one tap</h2>${has.length > 1 ? `<div class="sub ${has.length > 2 ? 'three' : 'two'}">${has.map(h => `<button data-a="qt" data-v="${h[0]}" aria-current="${h[0] === at}">${h[1]}</button>`).join('')}</div>` : ''}<div class="tapbody ${at}">${at === 'plan' ? foodCard() : at === 'again' ? again : recipeList()}</div></section>${f.active ? '' : foodCard()}`;
+}
+VIEWS.macros = () => {
+  const list = data.meals.filter(m => m.date === S.day), now = S.day === today(), day = now ? 'Today' : daysAgo(S.day) === 1 ? 'Yesterday' : longDay(S.day);
+  return header('<h1>Macros</h1>', refresh) + `<div class="stack big"><section class="stack"><div class="stepper daystep"><button class="icon" data-a="dayStep" data-v="-1" aria-label="The day before">${icon('back')}</button><label class="daybtn">${icon('cal')}<b>${day}</b><input type="date" data-c="day" value="${S.day}" max="${today()}" aria-label="Pick a day"></label><button class="icon flipx" data-a="dayStep" data-v="1" aria-label="The day after" ${now ? 'disabled' : ''}>${icon('back')}</button></div>
+    <div class="card">${macroBars(macroSum(S.day), data.goals)}</div>${foodTools()}</section>${reviewNote(S.day)}
+    <section class="stack"><div class="sec"><h2>${now ? 'Eaten today' : 'Eaten'}</h2>${list.length ? `<span class="small mute">${list.length} ${nWord(list.length, 'entry', 'entries')}</span>` : ''}</div>${list.length ? `<div class="list">${[...list].reverse().map(m => `<div>${m.photo ? shot(m, `${m.meal || 'Food'}, ${nice(m.date)}`) : ''}<span class="grow"><b>${esc(m.meal || 'Food')}</b><br><span class="small mute">${m.calories ? `${fmt(m.calories)} cal: ${fmt(m.protein)} protein, ${fmt(m.carbs)} carbs, ${fmt(m.fat)} fat` : 'Photo only'}</span></span><button class="icon" data-a="deleteMeal" data-v="${m.row}" aria-label="Delete ${esc(m.meal || 'food')}">${icon('x')}</button></div>`).join('')}</div>` : `<p class="card empty small">${now ? 'Nothing yet. Add your first meal above, or tap one below.' : 'Nothing was logged on this day.'}</p>`}</section>
+    ${oneTap()}${planNote()}</div>`;
+};
+
+/* ---------- The chat ---------- */
+/** A line with the day, before the first message of each day. */
+const dayMark = (list, i) => { const d = String(list[i].sent).slice(0, 10); return i && String(list[i - 1].sent).slice(0, 10) === d ? '' : `<p class="daymark">${/^\d{4}-\d\d-\d\d$/.test(d) ? cap(nice(d)) : esc(d)}</p>`; };
+const timeOf = s => { const m = String(s).match(/ (\d\d):(\d\d)/); return m ? clock12(m[1] + ':' + m[2]) : when(s); };
+const composer = (kind, words) => `<form class="composer" data-f="${kind}"><textarea name="text" rows="1" maxlength="1000" required aria-label="${words}" placeholder="${words}"></textarea><button class="btn main" aria-label="Send">${icon('send')}</button></form>`;
+VIEWS.chat = () => header(`<button class="icon" data-a="tab" data-v="home" aria-label="Back">${icon('back')}</button><div class="grow whom"><h1>${esc(cap(coachName()))}</h1><p class="small mute">Your coach</p></div>`, refresh) + `<div class="chat">${thread(msgs, 'client', 'Coach') || `<section class="card empty">${icon('chat')}<b>Ask anything</b><p>Questions about your program, food or how something feels. Replies show up here.</p></section>`}${composer('msg', 'Message your coach')}</div>`;
+document.addEventListener('input', e => { const t = e.target; if (t.matches('.composer textarea')) { t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight) + 'px'; } });
+
+/* ---------- Progress ---------- */
+function bodyProgress(list) {
+  const add = client ? '<button class="btn slim main" data-a="measure">Add</button>' : '', has = MEASURES.filter(([k]) => list.some(b => b[k] !== ''));
+  if (!has.length) return `<section class="card empty">${icon('scale')}<b>No measurements yet</b><p>${client ? 'Weight, waist, arms, whatever you track. The chart starts after the second time.' : 'They show up here once the client adds them.'}</p>${client ? '<button class="btn main" data-a="measure">Add your first</button>' : ''}</section>`;
+  const k = has.some(m => m[0] === S.measure) ? S.measure : has[0][0], pts = list.filter(b => b[k] !== ''), a = pts[0], z = pts[pts.length - 1], d = z[k] - a[k];
+  return `<section class="card stack">${has.length > 1 ? `<div class="pickline">${has.map(([v, l]) => `<button data-a="showM" data-v="${v}" aria-current="${v === k}">${l}</button>`).join('')}</div>` : ''}
+    <div class="row between start"><div><span class="num bignum">${fmt(z[k])}</span> <span class="mute">${unitOf(k)}</span><p class="mute small">${pts.length > 1 ? `${d ? (d > 0 ? 'Up ' : 'Down ') + fmt(Math.abs(d)) + ' ' + unitOf(k) : 'No change'} since ${nice(a.date)}` : 'First entry. The chart starts with the next one.'}</p></div>${add}</div>${pts.length > 1 ? chart(pts, k) : ''}
+    <details class="fold"><summary>All entries</summary><div class="scroll"><table><thead><tr><th>Date</th>${has.map(m => `<th>${m[1]}</th>`).join('')}<th>Note</th></tr></thead><tbody>${[...list].reverse().map(b => `<tr><td>${nice(b.date)}</td>${has.map(m => `<td>${b[m[0]]}</td>`).join('')}<td class="w">${esc(b.note)}</td></tr>`).join('')}</tbody></table></div></details></section>`;
+}
+function measureForm() {
+  const now = data.body.find(b => b.date === today()) || {}, last = data.body.filter(b => b.date !== today()).pop() || {}, box = ([k, l]) => `<label>${l}${unit(k)}<input name="${k}" inputmode="decimal" value="${now[k] ?? ''}" placeholder="${last[k] ?? ''}"></label>`, first = MEASURES.filter(m => ['weight', 'fat'].includes(m[0])), more = MEASURES.filter(m => !first.includes(m)), used = more.some(m => now[m[0]] || last[m[0]]);
+  modal('Today\u2019s measurements', `<form class="stack" data-f="body"><p class="small mute">Fill in whatever you measured. Gray numbers are from last time.</p><div class="fields">${first.map(box).join('')}</div><details class="fold" ${used ? 'open' : ''}><summary>More measurements</summary><div class="fields">${more.map(box).join('')}</div></details><label>Note (optional)<input name="note" maxlength="500" value="${esc(now.note || '')}"></label><button class="btn main wide">Save</button></form>`);
+}
+VIEWS.body = () => {
+  const strong = S.prog !== 'body', seg = `<div class="sub two">${[['strength', 'Strength'], ['body', 'Body']].map(o => `<button data-a="prog" data-v="${o[0]}" aria-current="${strong === (o[0] === 'strength')}">${o[1]}</button>`).join('')}</div>`;
+  return header('<h1>Progress</h1>', refresh) + `<div class="stack big">${seg}${strong ? `<section class="stack">${recapRow()}${statsRow()}</section>${strengthView(data.workouts, true)}` : bodyProgress(data.body)}</div>`;
+};
+
+/* ---------- Settings ---------- */
+const lined = (a, ic, label, v = '') => `<button data-a="${a}" data-v="${v}">${icon(ic)}<span class="grow label">${label}</span>${icon('go')}</button>`;
+const flick = (k, ic, title, sub, on) => `<button data-a="pref" data-k="${k}" data-v="${!on}" role="switch" aria-checked="${on}">${icon(ic)}<span class="grow"><b>${title}</b><br><span class="small mute">${sub}</span></span><i class="sw"></i></button>`;
+VIEWS.you = () => {
+  const seg = (k, opts) => `<div class="sub ${opts.length > 2 ? 'three' : 'two'}">${opts.map(o => `<button data-a="pref" data-k="${k}" data-v="${o[0]}" aria-current="${String(prefs[k]) === String(o[0])}">${o[1]}</button>`).join('')}</div>`, put = (h, ic) => h.replace('<span', icon(ic) + '<span');
+  return header('<h1>Settings</h1>', helpButton) + `<div class="stack big">
+    <section class="card row me"><span class="who">${initials(client.name)}</span><div class="grow"><h2>${esc(client.name)}</h2><p class="small mute">${esc(client.goal || goalName() || 'Coached by ' + coachName())}</p></div></section>
+    <section class="stack"><h2>You and your coach</h2><div class="list">${lined('chat', 'chat', `Message ${esc(coachName())}`)}${profile.training || asks('training') ? lined('training', 'train', 'Your training details') : ''}${put(rateRow(), 'star')}${inviteLink() ? lined('refer', 'gift', 'Invite a friend') : ''}</div></section>
+    <section class="stack"><h2>Look</h2><div class="card stack"><div class="optset"><p>Style</p>${lookPicks()}</div><div class="optset"><p>Color</p>${tonePicks()}</div><div class="optset"><p>Light or dark</p>${seg('mode', [['system', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']])}</div><div class="optset"><p>Text size</p>${seg('text', [['std', 'Standard'], ['large', 'Large']])}</div></div></section>
+    <section class="stack"><h2>In the app</h2><div class="list">${flick('rest', 'clock', 'Rest timer', 'Starts by itself when you log a set', prefs.rest !== false)}${flick('tips', 'bulb', 'Daily tip', 'One on your Today screen', prefs.tips !== false)}${lined('allTips', 'list', `Read all ${goalLetter() ? 'tips for your goal' : 'tips'}`)}</div></section>
+    <section class="stack"><h2>Reminders</h2><form class="card stack" data-f="email"><label>Email for check-ins and coach replies<input name="email" type="email" maxlength="120" value="${esc(profile.email)}" placeholder="Optional"></label><p class="small mute">Check your spam folder for the first email and mark it Not spam.</p><div><button class="btn">Save email</button></div></form>${bellRow() ? `<div class="list">${put(bellRow(), 'bell')}</div>` : ''}</section>
+    <section class="stack"><h2>Help and account</h2><div class="list">${lined('help', 'help', 'How to use this app')}${lined('install', 'phone', 'Add to your home screen')}${settings.pin === false ? '' : lined('changePin', 'key', 'Change your PIN')}${lined('signOut', 'out', 'Sign out on this device')}</div></section></div>`;
+};
+
+/* ---------- Taps ---------- */
+Object.assign(ACTIONS, {
+  setupHide() { try { localStorage.setItem(HIDKEY, '1'); } catch (e) {} render(); },
+  foodAdd() { S.day = today(); modal('Log food', `<div class="stack">${foodTools()}<button class="btn wide" data-a="toMacros">Pick from your meals</button></div>`); },
+  toMacros() { closeModal(); ACTIONS.tab(null, 'macros'); }, mealType() { S.shot = ''; mealForm(); },
+  dropShot() { const f = $('#dlg form[data-f=meal]'), v = f ? Object.fromEntries(new FormData(f)) : {}; S.shot = ''; mealForm(v); },
+  dayStep(b, v) { const d = addDay(S.day, +v); if (d > today()) return; S.day = d; render(); }, qt(b, v) { S.qt = v; render(); },
+  revShow() { const r = (app.reviews || []).find(r => !r.seen); if (!r) return; modal('Your food, looked at', `<div class="stack"><div class="row revnote">${revLine(r)}<div class="grow"><b>${esc(cap(coachName()))}</b><p class="small mute">${esc(nutDay(r.date))}</p></div></div>${r.note ? `<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.note)}</p>` : ''}<div class="row"><button class="btn main grow" data-a="revOk">Got it</button><button class="btn grow" data-a="revReply">Reply</button></div></div>`); },
+  async revOk(b) { await ACTIONS.revSeen(b); closeModal(); },
+  revReply: (was => async b => { await was(b); if ($('#dlg').open) closeModal(); })(ACTIONS.revReply),
+  measure() { measureForm(); }, showM(b, v) { S.measure = v; render(); }, tellCoach() { closeModal(); ACTIONS.chat(); const t = $('.composer textarea'); if (t) t.focus(); }
+});
+LOOKING.push('foodAdd', 'toMacros', 'mealType', 'dayStep', 'qt', 'revShow', 'showM', 'foodSearch', 'pickDays');
+/* A date sits under its own button, so a tap anywhere on it opens the calendar on a computer too. */
+document.addEventListener('click', e => { if (e.target.matches('.daybtn input') && e.target.showPicker) try { e.target.showPicker(); } catch (x) {} });
+
+/* ---------- How the screens feel ---------- */
+/** The top bar turns to glass once the page is scrolled. */
+{ let on = false; addEventListener('scroll', () => { const now = scrollY > 6; if (now !== on) document.body.classList.toggle('moved', on = now); }, { passive: true }); }
+/** Rows of tabs that do not fit fade at the edge until the end is reached. */
+function markSubs() { document.querySelectorAll('#app .sub').forEach(s => { const f = () => { s.classList.toggle('more', s.scrollWidth > s.clientWidth + 4); s.classList.toggle('end', s.scrollLeft + s.clientWidth > s.scrollWidth - 8); }; f(); s.onscroll = f; }); }
+addEventListener('resize', () => markSubs());
+/** On a phone a pop-up can be pulled down to close it, from its top or whenever it is not scrolled. A tap beside it closes it too. */
+{
+  const d = $('#dlg'); let y0 = 0, x0 = 0, t0 = 0, dy = 0, live = false;
+  const phone = () => innerWidth <= 640, typed = () => [...d.querySelectorAll('input:not([type=hidden]):not([type=radio]):not([type=checkbox]):not([type=file]), textarea')].some(e => e.value !== e.defaultValue);
+  const shut = () => { if (typed()) { toast('Not saved yet. Tap the X to close anyway.'); return false; } closeModal(); return true; };
+  d.addEventListener('touchstart', e => { live = phone() && e.touches.length === 1 && d.scrollTop <= 0 && !e.target.closest('input[type=range], textarea, .chart, .weekpick, .sub, .scroll'); y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = e.timeStamp; dy = 0; }, { passive: true });
+  d.addEventListener('touchmove', e => {
+    if (!live) return; const y = e.touches[0].clientY - y0, x = Math.abs(e.touches[0].clientX - x0);
+    if (!dy && (y < 6 || x > y)) { if (y < -4 || x > 10) live = false; return; }
+    dy = Math.max(1, y); d.classList.add('held'); d.style.transform = `translateY(${dy}px)`; if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  const end = e => {
+    if (!live || !dy) { live = false; return; } live = false; const go = dy > 130 || (dy > 40 && dy / Math.max(1, e.timeStamp - t0) > .6), from = dy; dy = 0;
+    const back = () => { d.classList.remove('held'); d.style.transform = ''; if (!calm()) d.animate([{ transform: `translateY(${from}px)` }, { transform: 'none' }], { duration: 260, easing: EASE }); };
+    if (!go || e.type === 'touchcancel') return back(); if (typed()) { back(); shut(); return; }
+    if (calm()) { d.classList.remove('held'); d.style.transform = ''; closeModal(); return; }
+    d.animate([{ transform: `translateY(${from}px)` }, { transform: 'translateY(100%)' }], { duration: 190, easing: 'ease-in' }).onfinish = () => { closeModal(); d.style.transform = ''; d.classList.remove('held'); };
+  };
+  d.addEventListener('touchend', end); d.addEventListener('touchcancel', end);
+  let down = false; d.addEventListener('pointerdown', e => { const r = d.getBoundingClientRect(); down = e.target === d && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right); });
+  d.addEventListener('click', e => { if (down && e.target === d) shut(); down = false; });
+}
+
+/* ---------- Help pages, in step with where the buttons are now ---------- */
+{
+  const fix = (get, list) => () => list.reduce((s, [a, b]) => s.replace(a, b), get());
+  HELP.client = fix(HELP.client, [
+    ['<p>Eat it again lists what you log most. One tap adds it to the day you are looking at.</p><p>Search foods finds', '<p>Tap <b>Log food</b> on the Today screen, or open the Macros tab. Under Add with one tap you find your meal plan, what you ate recently and your recipes. The arrows at the top go to another day.</p><p><b>Search</b> finds'],
+    ['Scan a barcode takes a photo', '<b>Barcode</b> takes a photo'],
+    ['<p>Or add what you eat with its protein, carbs and fat.', '<p><b>Type it</b> is for adding the protein, carbs and fat yourself.'],
+    ['On the Macros page, tap <b>Make a recipe</b>.', 'On the Macros page, tap <b>Recipes</b>, then <b>Make a recipe</b>.'],
+    ['Open the Progress tab and choose Body. Once a week, enter', 'Tap <b>Weigh in</b> on the Today screen, or open the Progress tab, choose Body and tap Add. Once a week, enter'],
+    ['Tap <b>Rest today</b>,', 'Tap <b>Rest today instead</b>,'],
+    ['Tap <b>Add an activity</b> on the Today screen or the Workouts tab.', 'Tap <b>Activity</b> on the Today screen, or <b>Add an activity</b> on the Workouts tab.']
+  ]);
+  HELP.admin = fix(HELP.admin, [
+    ['On their page, tap See their app.', 'On their page, tap the eye at the top.'],
+    ['choose Edit and set them to Archived', 'tap the pencil at the top of their page and set them to Archived'],
+    ['To turn suggestions off for someone, choose Edit on their page.', 'To turn suggestions off for someone, tap the pencil at the top of their page.'],
+    ['Add client makes their page', 'The Client button makes their page']
+  ]);
+}
 call('init').then(r => { take(r); render(true); readBell(); }).catch(e => { if (!S.gate) $('#app').innerHTML = `<p class="card empty" style="margin-top:60px">${esc(e.message)}</p>`; });
 </script>
 </body>
