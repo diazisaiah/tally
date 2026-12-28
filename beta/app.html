@@ -638,7 +638,7 @@ dialog .optset { grid-template-columns: minmax(0, 1fr); } dialog h2 { min-width:
 body { overflow-x: clip; } #app > .top { position: sticky; top: var(--st); z-index: 4; min-height: 60px; margin: 0 -18px 6px; padding: 4px 18px; border-bottom: 1px solid transparent; transition: background .2s, border-color .2s; } body.peeking #app > .top { top: calc(var(--st) + 60px); }
 body.moved #app > .top { background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); border-color: var(--line); } :root .top .icon { background: none; box-shadow: none; } .top > .row { gap: 0; margin-right: -8px; flex: none; } .top > .icon:first-child { margin-left: -10px; } .top > h1 { flex: 1; }
 .whom { display: grid; gap: 1px; } :root .top .whom h1 { font-size: 19px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .whom p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .top .dot::after { border-color: var(--bg); }
-.top.work { flex-wrap: wrap; } .top.work .meter { flex: 0 0 100%; height: 4px; margin-bottom: 4px; } :root .ex, .super { scroll-margin-top: calc(var(--st) + 84px) !important; }
+#app > .top.work { flex-wrap: wrap; padding-top: 10px; } .top.work .meter { flex: 0 0 100%; height: 4px; margin-bottom: 4px; } :root .ex, .super { scroll-margin-top: calc(var(--st) + 84px) !important; }
 /* The page fades out behind the tabs, so nothing collides with them. */
 body:has(nav.tabs)::after { content: ""; position: fixed; inset: auto 0 0; height: calc(104px + var(--sb)); background: linear-gradient(transparent, var(--bg) 78%); pointer-events: none; z-index: 4; } body:has(dialog[open])::after { z-index: 0; }
 :root nav.tabs button { font-size: 11.5px; } :root nav.tabs svg.i { width: 23px; height: 23px; }
@@ -692,7 +692,7 @@ body:has(nav.tabs)::after { content: ""; position: fixed; inset: auto 0 0; heigh
 /* On a computer the coach's tabs stand at the side. */
 @media (min-width: 1000px) {
   .admin #app { max-width: 1230px; padding-left: 132px; padding-right: 32px; padding-bottom: 60px; } .admin #app > .top { margin: 0 -32px 8px; padding: 6px 32px; } body.admin:has(nav.ctabs)::after { display: none; } .admin #toast { bottom: 28px; }
-  :root nav.ctabs { left: max(18px, calc(50% - 597px)); top: calc(18px + var(--st)); bottom: auto; transform: none; width: 92px; flex-direction: column; gap: 6px; } nav.ctabs .pill { display: none; } :root nav.ctabs button { flex: none; height: 64px; font-size: 12.5px; } :root nav.ctabs button[aria-current=true] { background: var(--soft); } nav.ctabs .nd { top: 10px; }
+  :root nav.tabs.ctabs { left: max(18px, calc(50% - 597px)); top: calc(18px + var(--st)); bottom: auto; transform: none; width: 92px; flex-direction: column; gap: 6px; } :root[data-look=original] nav.tabs.ctabs button[aria-current=true] { background: var(--accent); } :root[data-look=paper] nav.tabs.ctabs { padding: 6px; border-width: 1px; background: var(--bg); } nav.ctabs .pill { display: none; } :root nav.ctabs button { flex: none; height: 64px; font-size: 12.5px; } :root nav.ctabs button[aria-current=true] { background: var(--soft); } nav.ctabs .nd { top: 10px; }
   .admin .composer { bottom: 18px; } .do2 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } .do2 .full { grid-column: auto; } .nums button { padding: 16px 18px; }
 }
 :root .list .icon { background: none; color: var(--mute); margin: 0 -10px 0 -6px; } :root .list .icon svg.i { width: 19px; height: 19px; }
@@ -702,6 +702,7 @@ body:has(nav.tabs)::after { content: ""; position: fixed; inset: auto 0 0; heigh
 @media (max-width: 640px) { :root #pkfoot { margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; } }
 :root body:has(.composer) #toast { margin-bottom: 72px; } .top.work #status { margin-right: 8px; }
 body.peeking #app > .top { top: calc(var(--st) + 55px); }
+#dlg .tiles > div { padding: 13px 6px; } #dlg .tiles b { font-size: clamp(18px, 5.6vw, 25px); }
 </style>
 </head>
 <body>
@@ -3967,7 +3968,7 @@ const PAGES = {
         ${d.items.map((x, j) => `<div class="wmove"><div class="row">${x.exercise ? pickPic(x.exercise) : ''}${`<input class="grow" name="exercise" maxlength="120" list="wmoves" autocomplete="off" placeholder="Exercise ${j + 1}" aria-label="Exercise ${j + 1}" value="${esc(x.exercise)}">`}<button type="button" class="icon" data-a="wDrop" data-v="${i}-${j}" aria-label="Remove exercise ${j + 1}">${icon('x')}</button></div><div class="wnums">${inp('sets', 'Sets', x.sets, 'type="number" min="1" max="20" inputmode="numeric"')}${inp('reps', 'Reps', x.reps, 'maxlength="40"')}${inp('rest', 'Rest', x.rest, 'maxlength="40"')}<button type="button" class="icon up" data-a="wUp" data-v="${i}-${j}" aria-label="Move exercise ${j + 1} up" ${j ? '' : 'disabled'}>${icon('back')}</button></div></div>`).join('')}
         <div class="row wrap"><button type="button" class="btn slim ${d.items.length ? '' : 'main'}" data-a="wPick" data-v="${i}">Choose exercises</button><button type="button" class="btn slim" data-a="wAdd" data-v="${i}">Type one in</button></div></section>`).join('')}
       <datalist id="wmoves">${allNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-      <div class="stack">${!solo && w.days.length < 7 ? '<button type="button" class="btn wide" data-a="wDay">Add another workout</button>' : ''}<button class="btn main wide">Look it over</button><p class="small mute">Notes, supersets${solo ? '' : ' and single-week changes'} come next. What you type stays on this device until you save it or give it to a client.</p>${wroteAny() ? '<button type="button" class="btn slim" data-a="wClear">Start over</button>' : ''}</div></form>`;
+      <div class="stack">${!solo && w.days.length < 7 ? '<button type="button" class="btn wide" data-a="wDay">Add another workout</button>' : ''}<button class="btn main wide">Look it over</button><p class="small mute">${solo ? 'Notes and supersets' : 'Notes, supersets and single-week changes'} come next. What you type stays on this device until you save it or give it to a client.</p>${wroteAny() ? '<button type="button" class="btn slim" data-a="wClear">Start over</button>' : ''}</div></form>`;
   }
 };
 const sessionPanelAsk = () => sessionPanel().split('<section class="stack"><div class="sec"><h2>Sessions today')[0];
@@ -4310,7 +4311,7 @@ addEventListener('click', e => {
   const r = col.getBoundingClientRect(), m = Math.floor(((e.clientY - r.top) / HOUR * 60 + $('#cal').dataset.from * 60) / 30) * 30; sessForm(null, null, { date: col.dataset.day, time: tOf(Math.min(1410, Math.max(0, m))) });
 }, true);
 function dragOn() {
-  const d = drag; if (!d || d.on) return; d.on = true; const r = d.el.getBoundingClientRect(); d.grab = d.y - r.top; d.ghost = d.el.cloneNode(true); d.ghost.classList.add('ghost'); d.ghost.removeAttribute('data-a'); d.el.classList.add('lifted'); document.body.classList.add('dragging');
+  const d = drag; if (!d || d.on) return; d.on = true; const r = d.el.getBoundingClientRect(); d.grab = d.y0 - r.top; d.ghost = d.el.cloneNode(true); d.ghost.classList.add('ghost'); d.ghost.removeAttribute('data-a'); d.el.classList.add('lifted'); document.body.classList.add('dragging');
   $('#nav').insertAdjacentHTML('beforeend', `<div class="dropzone" id="dropzone">${icon('x')}Drop here to cancel</div>`); if (navigator.vibrate) navigator.vibrate(12);
   d.roll = setInterval(() => { const s = d.y < 90 ? -9 : d.y > innerHeight - 150 && d.y < innerHeight - 80 ? 9 : 0; if (s) { scrollBy(0, s); dragTo(); } }, 16); dragTo();
 }
@@ -4326,7 +4327,7 @@ function dragEnd(ok) {
 }
 addEventListener('pointerdown', e => { const el = e.button === 0 && e.target.closest && e.target.closest('.ev[data-drag]'); if (!el || peek) return; drag = { el, id: el.dataset.v, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mouse: e.pointerType === 'mouse' }; if (!drag.mouse) drag.hold = setTimeout(dragOn, 330); });
 addEventListener('pointermove', e => { const d = drag; if (!d || d.done) return; d.x = e.clientX; d.y = e.clientY; if (!d.on) { if (Math.hypot(d.x - d.x0, d.y - d.y0) > 7) { if (d.mouse) dragOn(); else { clearTimeout(d.hold); drag = null; } } return; } dragTo(); });
-addEventListener('pointerup', () => { if (drag && !drag.done) dragEnd(true); }); addEventListener('pointercancel', () => { if (drag && !drag.done) dragEnd(false); });
+addEventListener('pointerup', e => { const d = drag; if (!d || d.done) return; if (d.on) { d.x = e.clientX; d.y = e.clientY; dragTo(); } dragEnd(true); }); addEventListener('pointercancel', () => { if (drag && !drag.done) dragEnd(false); });
 addEventListener('touchmove', e => { if (drag && drag.on) e.preventDefault(); }, { passive: false }); addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.ev')) e.preventDefault(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && drag && drag.on) dragEnd(false); });
 
