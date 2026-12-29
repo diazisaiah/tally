@@ -580,6 +580,12 @@ dialog .optset { grid-template-columns: minmax(0, 1fr); } dialog h2 { min-width:
 
 .has { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .has li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; } .has svg { width: 20px; height: 20px; margin-top: 2px; color: var(--i1); }
 .wmove { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); } .wmove input { min-width: 0; } .wmove .row { flex-wrap: nowrap; } .wnums { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; gap: 8px; } .wnums label { min-width: 0; } .wday { flex-wrap: nowrap; align-items: end; } .wday label { min-width: 0; }
+/* A workout of their own */
+.solo .sets { grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 40px; margin-top: 12px; gap: 7px 8px; } .solo .sets input { height: 48px; min-height: 0; font-size: 21px; } .solo .sets > b.num { font-size: 16px; color: var(--mute); text-align: center; }
+.solo .sets .icon { width: 40px; height: 40px; background: none; border-color: transparent; color: var(--mute); } .solo .sets .icon:disabled { visibility: hidden; } .solo .sets.mins { grid-template-columns: auto minmax(0, 140px); justify-content: start; gap: 12px; }
+.solo .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; } .solo .tools select { width: auto; margin-left: auto; min-height: 40px; height: 40px; padding-top: 0; padding-bottom: 0; font-size: 15px; } .solo > .row { gap: 10px; flex-wrap: nowrap; } .solo > .row > .grow { min-width: 0; gap: 12px; flex-wrap: nowrap; }
+.solo .nopic { width: 64px; height: 64px; flex: none; display: grid; place-items: center; background: var(--well); color: var(--mute); border-radius: 12px; }
+.ownsets { display: grid; gap: 8px; margin-top: 6px; } .ownsets p { display: grid; gap: 1px; } .ownsets p > span { color: var(--mute); font-size: .92em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
 /* The coach's tabs and their pages (pages/desk.js) */
 .admin #app { padding-bottom: calc(118px + var(--sb)); } .admin #toast { bottom: calc(92px + var(--sb)); } nav.ctabs button { position: relative; font-size: clamp(10.5px, 3vw, 11.5px); }
@@ -1851,15 +1857,17 @@ const max1 = s => s.w * (1 + Math.min(s.r, 12) / 30);
 const bestOf = sets => sets.reduce((m, s) => !m || max1(s) > max1(m) || (max1(s) === max1(m) && (s.w > m.w || (s.w === m.w && s.r > m.r))) ? s : m, null);
 const isBest = (s, old) => old.length > 0 && !old.some(o => o.w >= s.w && o.r >= s.r) && (old.every(o => s.w > o.w) || old.every(o => max1(s) >= max1(o)));
 const setText = s => s.w ? `${fmt(s.w)} ${settings.units} × ${fmt(s.r)}` : plural(s.r, 'rep');
-/** Every exercise in finished workouts, with each time it was done, oldest first. */
-function lifts(rows) {
+/** Workouts of their own, shaped like finished program workouts. */
+const ownGroups = list => (list || []).filter(a => a.items).map(a => ({ own: a.id, week: 0, day: a.activity, done: a.date, items: a.items.map(x => ({ ...x, reps: '' })) }));
+/** Every exercise in finished workouts and in workouts of their own, with each time it was done, oldest first. */
+function lifts(rows, own) {
   const by = new Map();
-  groups(rows).map((g, i) => [g, i]).filter(p => p[0].done).sort((a, b) => a[0].done < b[0].done ? -1 : a[0].done > b[0].done ? 1 : a[1] - b[1]).forEach(([g]) => {
+  [...groups(rows), ...ownGroups(own)].map((g, i) => [g, i]).filter(p => p[0].done).sort((a, b) => a[0].done < b[0].done ? -1 : a[0].done > b[0].done ? 1 : a[1] - b[1]).forEach(([g]) => {
     const now = new Map();
     g.items.forEach(x => { const s = realSets(x.log); if (!s.length) return; const k = x.exercise.toLowerCase(), o = now.get(k) || { name: x.exercise, sets: [], off: false }; o.sets.push(...s); o.off = o.off || noBest(x); now.set(k, o); });
     now.forEach((o, k) => {
       const l = by.get(k) || { name: o.name, off: false, all: [], times: [] };
-      l.times.push({ date: g.done, week: g.week, day: g.day, sets: o.sets, was: bestOf(l.all), best: o.off ? null : bestOf(o.sets.filter(s => isBest(s, l.all))) });
+      l.times.push({ date: g.done, week: g.week, day: g.day, own: g.own, sets: o.sets, was: bestOf(l.all), best: o.off ? null : bestOf(o.sets.filter(s => isBest(s, l.all))) });
       if (!o.off) l.all = l.all.concat(o.sets); else l.off = l.off || !l.all.length;
       l.name = o.name; by.set(k, l);
     });
@@ -1869,7 +1877,7 @@ function lifts(rows) {
 /** The sets done before this one, for the same exercise: other workouts first, then earlier lines of this workout. */
 function setsBefore(gs, g, x) {
   const k = x.exercise.toLowerCase(), same = y => y.exercise.toLowerCase() === k && !noBest(y), at = gs.findIndex(o => o.key === g.key);
-  const other = gs.filter((o, i) => i !== at && (!g.done || (o.done && (o.done < g.done || (o.done === g.done && i < at))))).flatMap(o => o.items.filter(same)).flatMap(y => realSets(y.log));
+  const other = gs.filter((o, i) => i !== at && (!g.done || (o.done && (o.done < g.done || (o.done === g.done && i < at))))).concat(ownGroups(acts()).filter(o => !g.done || o.done < g.done)).flatMap(o => o.items.filter(same)).flatMap(y => realSets(y.log));
   return other.length ? other.concat(g.items.filter(y => y !== x && same(y) && g.items.indexOf(y) < g.items.indexOf(x)).flatMap(y => realSets(y.log))) : [];
 }
 const bestNow = x => { if (noBest(x) || !x.old || !x.old.length) return null; return bestOf((x.draft || parseLog(x.log)).filter(s => s && s.r !== '' && s.r > 0).map(s => ({ w: +s.w || 0, r: +s.r })).filter(s => isBest(s, x.old))); };
@@ -1886,16 +1894,16 @@ function spark(l) {
   return `<svg class="spark" viewBox="0 0 62 26" aria-hidden="true"><polyline points="${xy.map(p => p.map(n => n.toFixed(1)).join()).join(' ')}"/><circle cx="${e[0]}" cy="${e[1].toFixed(1)}" r="3"/></svg>`;
 }
 /** The strength half of Progress, for the client and for the coach. */
-function strengthView(rows, mine) {
-  const all = lifts(rows).sort((a, b) => a.times[a.times.length - 1].date < b.times[b.times.length - 1].date ? 1 : -1);
+function strengthView(rows, mine, own) {
+  const all = lifts(rows, own).sort((a, b) => a.times[a.times.length - 1].date < b.times[b.times.length - 1].date ? 1 : -1);
   if (!all.length) return `<p class="card empty">${mine ? 'Finish a workout and your lifts show up here.' : 'Nothing yet. Lifts show up here after their first workout.'}</p>`;
   const fresh = all.flatMap(l => l.times.filter(t => t.best && daysAgo(t.date) < 14).map(t => ({ l, t }))).sort((a, b) => a.t.date < b.t.date ? 1 : -1), seenOnce = new Set(), top = fresh.filter(o => !seenOnce.has(o.l) && seenOnce.add(o.l));
   const pic = n => { const d = demoFor(n); return d ? `<span class="art thumb">${art(d, 1)}</span>` : `<span class="thumb nopic">${icon('train')}</span>`; };
   return `<section class="stack"><div class="sec"><h2>New bests</h2><span class="small mute">Last 2 weeks</span></div>${top.length ? `<div class="list">${top.slice(0, 5).map(o => `<button class="bestrow" data-a="lift" data-v="${esc(o.l.name)}">${icon('cup')}<span class="grow"><b>${esc(o.l.name)}</b><br><span class="small mute">${esc(setText(o.t.best))}, up from ${esc(setText(o.t.was))}</span></span><span class="small mute">${nice(o.t.date)}</span></button>`).join('')}</div>` : `<p class="mute">${mine ? 'None in the last 2 weeks.' : 'None in the last 2 weeks.'}</p>`}</section>
     <section class="stack"><h2>Every exercise</h2><div class="list">${all.map(l => { const b = l.off ? null : bestOf(l.all); return `<button data-a="lift" data-v="${esc(l.name)}">${pic(l.name)}<span class="grow"><b>${esc(l.name)}</b><br><span class="small mute">${b ? 'Best ' + esc(setText(b)) + ', ' : ''}done ${l.times.length === 1 ? 'once' : l.times.length + ' times'}</span></span>${spark(l)}</button>`; }).join('')}</div></section>`;
 }
-function liftPop(name, rows) {
-  const l = lifts(rows).find(l => l.name.toLowerCase() === name.toLowerCase()); if (!l) return toast('Nothing finished yet for this exercise.');
+function liftPop(name, rows, own) {
+  const l = lifts(rows, own).find(l => l.name.toLowerCase() === name.toLowerCase()); if (!l) return toast('Nothing finished yet for this exercise.');
   const { k, pts } = liftPoints(l), b = l.off ? null : bestOf(l.all), bAt = b && l.times.find(t => t.sets.some(s => s.w === b.w && s.r === b.r));
   modal(esc(l.name), `<div class="stack">${b ? `<div><span class="num" style="font-size:34px">${esc(setText(b))}</span><p class="small mute">Best set, ${nice(bAt.date)}</p></div>` : ''}
     ${!l.off && pts.length > 1 ? `<div><b>${k === 'est' ? 'Estimated one-rep max' : 'Most reps in a set'}</b>${chart(pts, k)}${k === 'est' ? '<p class="small mute">An estimate from your weight and reps. Don’t go test it.</p>' : ''}</div>` : !l.off ? '<p class="mute">Do it once more to start the chart.</p>'.replace('you do it', client ? 'you do it' : 'it’s done') : ''}
@@ -2157,11 +2165,14 @@ const due = d => !d ? '' : daysAgo(d) > 0 ? `<span class="tag warn">Overdue</spa
 const ACTS = ['Walk', 'Run', 'Bike ride', 'Swim', 'Hike', 'Pilates', 'Yoga', 'Fitness class', 'Soccer', 'Basketball', 'Dance', 'Yard work'];
 const acts = () => data.activities || [];
 const actCount = n => n + (n === 1 ? ' activity' : ' activities');
-const actLine = (a, when) => [a.minutes + ' min', a.effort && a.effort.toLowerCase(), when && nice(a.date)].filter(Boolean).join(', ');
+/** The sets of a workout of their own, as people write them: "135×8, 135×8", "45 sec" or "20 min". */
+const ownSets = log => String(log).split(',').map(t => { const m = t.trim().match(/^([\d.]+)x([\d.]+)(s?)$/); if (!m) return t.trim(); const r = fmt(+m[2]) + (m[3] ? ' sec' : ''); return +m[1] ? `${fmt(+m[1])}×${r}` : r; }).join(', ');
+const ownList = a => a.items ? `<div class="ownsets">${a.items.map(x => `<p><b>${esc(x.exercise)}</b><span>${esc(ownSets(x.log))}</span></p>`).join('')}</div>` : '';
+const actLine = (a, when) => [a.items && plural(a.items.length, 'exercise'), a.minutes && a.minutes + ' min', a.effort && a.effort.toLowerCase(), when && nice(a.date)].filter(Boolean).join(', ');
 /** One line under the week: anything of their own since Monday. */
 function weekLine(from) {
   const mine = acts().filter(a => a.date >= from && a.date <= today());
-  return mine.length ? `<p class="small mute" style="margin-top:-12px;text-align:center">${weekNow() ? 'Plus' : 'This week:'} ${actCount(mine.length)} of your own (${mine.reduce((t, a) => t + a.minutes, 0)} min)</p>` : '';
+  return mine.length ? `<p class="small mute" style="margin-top:-12px;text-align:center">${weekNow() ? 'Plus' : 'This week:'} ${actCount(mine.length)} of your own${mine.some(a => a.minutes) ? ` (${mine.reduce((t, a) => t + a.minutes, 0)} min)` : ''}</p>` : '';
 }
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const monday = () => addDay(today(), -((asDate(today()).getDay() + 6) % 7));
@@ -2215,10 +2226,10 @@ const RKEY = PKEY.replace('-p-', '-r-');
 function recapOf(w) {
   const gs = groups(data.workouts), inn = d => !!d && d >= w.from && d <= w.to, units = settings.units, done = gs.filter(g => inn(g.done)).sort((a, b) => a.done < b.done ? -1 : 1), pl = plan();
   const at = done[done.length - 1] || (w.last ? gs.filter(g => g.done && g.done < w.from).pop() : null) || pl.next, part = weekPlan_(gs, profile.sched, profile.since, w.to > today() ? today() : w.to), per = part && part.fresh ? part.per : at ? gs.filter(g => g.week === at.week).length : 0;
-  const bests = lifts(data.workouts).flatMap(l => l.times.filter(t => t.best && inn(t.date)).map(t => ({ name: l.name, best: t.best, was: t.was })));
+  const bests = lifts(data.workouts, acts()).flatMap(l => l.times.filter(t => t.best && inn(t.date)).map(t => ({ name: l.name, best: t.best, was: t.was })));
   const weights = data.body.filter(b => b.weight > 0).sort((a, b) => a.date < b.date ? -1 : 1), now = weights.filter(b => inn(b.date)), z = now[now.length - 1], before = weights.filter(b => b.date < w.from && b.date >= addDay(w.from, -28)).pop() || (now.length > 1 ? now[0] : null);
   const meals = data.meals.filter(m => inn(m.date)), days = [...new Set(meals.map(m => m.date))], real = days.filter(d => macroSum(d).calories > 0), mine = acts().filter(a => inn(a.date)), items = done.flatMap(g => g.items);
-  const o = { w, did: done.length, per, bests, food: days.length, acts: mine.length, mins: mine.reduce((t, a) => t + a.minutes, 0), lifted: items.filter(x => !noBest(x)).reduce((t, x) => t + volume(x.log), 0), units,
+  const o = { w, did: done.length, per, bests, food: days.length, acts: mine.length, mins: mine.reduce((t, a) => t + a.minutes, 0), lifted: items.filter(x => !noBest(x)).reduce((t, x) => t + volume(x.log), 0) + mine.reduce((t, a) => t + (a.volume || 0), 0), units,
     weight: profile.quiet || !z ? null : { at: z.weight, move: before ? Math.round((z.weight - before.weight) * 10) / 10 : null, since: before && before.date }, quiet: !!profile.quiet };
   o.any = !!(o.did || o.acts || o.food || z); o.was = gs.some(g => g.done && g.done < w.from);
   // One thing to work on, the most useful first.
@@ -2491,9 +2502,9 @@ function latest(live) {
   const out = [];
   live.forEach(c => {
     const s = c.summary || {}, l = s.last, add = (date, text) => { if (date && daysAgo(date) >= 0 && daysAgo(date) < 14) out.push({ c, date, text }); };
-    if (l) { const n = (s.bests || []).filter(b => b[0] === l.date).length; add(l.date, `Finished ${l.day}${n ? ` with ${n === 1 ? 'a new best' : n + ' new bests'}` : ''}`); }
+    if (l) { const n = (s.bests || []).filter(b => b[0] === l.date && !b[4]).length; add(l.date, `Finished ${l.day}${n ? ` with ${n === 1 ? 'a new best' : n + ' new bests'}` : ''}`); }
     const w = s.weights || [], z = w[w.length - 1], a = w[w.length - 2]; if (z) add(z[0], `Weighed in at ${fmt(z[1])} ${settings.units}${a && a[1] !== z[1] ? `, ${z[1] > a[1] ? 'up' : 'down'} ${fmt(Math.abs(z[1] - a[1]))}` : ''}`);
-    const own = s.acts || []; if (own.length) add(own[own.length - 1], 'Added an activity of their own');
+    const own = s.acts || [], z1 = own[own.length - 1], w1 = s.own; if (w1) add(w1[0], `Did their own workout: ${w1[1]}`); if (z1 && !(w1 && w1[0] === z1)) add(z1, 'Added an activity of their own');
   });
   return out.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 6);
 }
@@ -2798,7 +2809,7 @@ const ADMIN = {
       <div class="row wrap"><button class="btn main" data-a="invite">Copy invite</button><button class="btn" data-a="newLink">Make a new link</button>${c.hasPin ? '<button class="btn" data-a="resetPin">Reset PIN</button>' : ''}</div></section>
       <section class="stack"><h2>To-dos</h2><form class="row wrap" data-f="todo"><input name="task" class="grow" style="min-width:200px" maxlength="200" placeholder="Send a squat video" aria-label="To-do" required><input name="due" type="date" style="width:160px" aria-label="Due date"><button class="btn main">Add</button></form>
       ${d.todos.length ? `<div class="list">${[...d.todos].sort((a, b) => !!a.done - !!b.done).map(t => `<div class="${t.done ? 'on' : ''}"><span class="tick">${icon('check')}</span><span class="grow label">${esc(t.task)}</span>${t.done ? `<span class="small mute">Done ${nice(t.done)}</span>` : due(t.due)}<button class="icon" data-a="deleteTodo" data-v="${t.id}" aria-label="Delete to-do">${icon('x')}</button></div>`).join('')}</div>` : '<p class="mute">Anything extra you want them to do.</p>'}</section>
-      <section class="stack"><h2>Activities on their own</h2>${own.length ? `<div class="list">${own.map(a => `<div><span class="grow"><b>${esc(a.activity)}</b> <span class="small mute">${esc(actLine(a, true))}</span>${a.note ? '<br>' + esc(a.note) : ''}</span></div>`).join('')}</div>` : '<p class="mute">Nothing yet. Walks, classes and games they add show up here.</p>'}</section>
+      <section class="stack"><h2>On their own</h2>${own.length ? `<div class="list">${own.map((a, i) => `<div><span class="grow"><b>${esc(a.activity)}</b> <span class="small mute">${esc(actLine(a, true))}</span>${a.note ? '<br>' + esc(a.note) : ''}${a.items && i ? `<details class="fold"><summary>Show the sets</summary>${ownList(a)}</details>` : ownList(a)}</span></div>`).join('')}</div>` : '<p class="mute">Nothing yet. Workouts, walks and classes they add show up here.</p>'}</section>
       <section class="stack"><h2>Notes from ${esc(c.name.split(' ')[0])}</h2>${notes.length ? `<div class="list">${notes.map(x => `<div><span class="grow"><b>${esc(x.exercise)}</b> <span class="small mute">Week ${x.week}, ${esc(x.day)}</span><br>${esc(x.clientNote)}</span></div>`).join('')}</div>` : '<p class="mute">No notes yet.</p>'}</section>`;
   },
   program(c, d) {
@@ -2816,7 +2827,7 @@ const ADMIN = {
       ${d.meals.some(m => m.photo) ? `<section class="stack"><h2>Meal photos</h2><div class="shots">${d.meals.filter(m => m.photo).slice(-24).reverse().map(m => `<div>${shot(m, `${m.meal || 'Food'}, ${nice(m.date)}`)}<b class="small">${esc(m.meal || 'Food')}</b><br><span class="small mute">${nice(m.date)}${m.calories ? `, ${fmt(m.calories)} cal` : ''}</span></div>`).join('')}</div></section>` : ''}`;
   },
   messages(c) { return `<div class="chat">${thread(detail.messages || [], 'coach', c.name.split(' ')[0]) || `<section class="card empty">${icon('chat')}<b>No messages yet</b><p>Say hello. What you and the app send shows up here too.</p></section>`}${composer('reply', 'Message ' + c.name.split(' ')[0])}</div>`; },
-  body(c, d) { return strengthView(d.workouts, false) + `<section class="stack"><h2>Body</h2>${bodyProgress(d.body)}</section>`; }
+  body(c, d) { return strengthView(d.workouts, false, d.activities) + `<section class="stack"><h2>Body</h2>${bodyProgress(d.body)}</section>`; }
 };
 
 /* ---------- Pop-ups ---------- */
@@ -3059,7 +3070,7 @@ function build(list, dx = 0, dy = 16, grow = 1, wait = 0) {
   jobs.forEach(([el, delay, x, y, s, duration]) => el.animate([{ opacity: 0, transform: `translate(${x}px, ${y}px) scale(${s})` }, { opacity: 1, transform: 'none' }], { duration, delay, easing: EASE, fill: 'backwards' }));
 }
 /** Where we are, so a screen comes in from the side it sits on, and a deeper one comes forward. */
-const place = () => S.gate ? [0, 0] : client ? [S.tab === 'recipe' || S.tab === 'meals' ? 2 : Math.max(0, ['home', 'train', 'macros', 'body', 'you'].indexOf(S.tab)), S.open || VIEWS[S.tab] && /^(chat|recipe|meals|sessions)$/.test(S.tab) ? 1 : 0] : coachPlace();
+const place = () => S.gate ? [0, 0] : client ? [S.tab === 'solo' ? 1 : S.tab === 'recipe' || S.tab === 'meals' ? 2 : Math.max(0, ['home', 'train', 'macros', 'body', 'you'].indexOf(S.tab)), S.open || VIEWS[S.tab] && /^(chat|recipe|meals|sessions|solo)$/.test(S.tab) ? 1 : 0] : coachPlace();
 let lastPlace = null;
 /** After a screen is drawn: it builds itself, rings draw themselves and headline numbers count up. Only on a
  *  change of screen (true) or of the tab inside a client's page ('sub'), never when something is saved. */
@@ -3122,7 +3133,7 @@ function draw(top) {
   $('#app').innerHTML = admin ? (S.view === 'plan' && S.saved ? planScreen() : S.view === 'write' ? PAGES.write() : S.client ? adminClient() : adminHome()) : VIEWS[S.tab]();
   const reviewing = admin && !!S.client && S.view !== 'plan' && S.sub === 'review' && draftReady(); document.body.classList.toggle('reviewing', reviewing);
   if (!S.open) S.folds = null;
-  const tabs = [['home', 'Today', 'home'], ['train', 'Workouts', 'train'], ['macros', 'Macros', 'food'], ['body', 'Progress', 'body'], ['you', 'Settings', 'gear']], at = tabs.findIndex(t => t[0] === ({ recipe: 'macros', meals: 'macros' }[S.tab] || S.tab));
+  const tabs = [['home', 'Today', 'home'], ['train', 'Workouts', 'train'], ['macros', 'Macros', 'food'], ['body', 'Progress', 'body'], ['you', 'Settings', 'gear']], at = tabs.findIndex(t => t[0] === ({ recipe: 'macros', meals: 'macros', solo: 'train' }[S.tab] || S.tab));
   if (admin) coachNav(reviewing); else if (!$('#nav').querySelector('[data-a=tab]')) $('#nav').innerHTML = `<nav class="tabs"><i class="pill"></i>${tabs.map(t => `<button data-a="tab" data-v="${t[0]}" aria-current="${S.tab === t[0]}">${icon(t[2])}${t[1]}</button>`).join('')}</nav>`;
   if (!admin) { $('#nav').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-current', i === at)); const p = $('#nav').querySelector('.pill'); p.style.opacity = at < 0 ? 0 : 1; if (at >= 0) p.style.transform = `translateX(calc(${at} * (100% + 4px)))`; }
   if (S.tab === 'recipe' && client) recMath();
@@ -3228,7 +3239,7 @@ const ACTIONS = {
   recapDone(b, v) { closeModal(); if ($('#app [data-a=recapHide]')) ACTIONS.recapHide(b, v); },
   peek(b) { peekAt(b, S.client); },
   peekEnd() { const y = peek ? peek.y : 0; unpeek(); render(); scrollTo(0, y); },
-  lift(b, v) { liftPop(v, client ? data.workouts : detail.data.workouts); },
+  lift(b, v) { const d = client ? data : detail.data; liftPop(v, d.workouts, d.activities); },
   prog(b, v) { S.prog = v; render('sub'); },
   measure() { S.prog = 'body'; ACTIONS.tab(null, 'body'); },
   again(b, v) { const m = (S.again || [])[+v]; if (m) send(b, 'addMeal', { meal: m.meal, protein: m.protein, carbs: m.carbs, fat: m.fat, calories: m.calories, date: S.day, photo: '' }, `${m.meal} added`); },
@@ -3295,7 +3306,7 @@ const ACTIONS = {
   addLead(b, v) { const l = leads.find(l => l.id === v); if (l) clientForm(null, l); },
   dropLead(b, v) { const l = leads.find(l => l.id === v); if (l) ask('Dismiss this referral?', `${esc(l.name)} (${esc(l.contact)}) comes off your dashboard. It stays in your records.`, 'Dismiss', y => send(y, 'dismissReferral', { id: v }, 'Dismissed')); },
   installDone() { try { localStorage.setItem('tally2-home', '1'); } catch (e) {} if ($('#dlg').open) $('#dlg').close(); render(); },
-  activity() { modal('Add an activity', `<form class="stack" data-f="activity"><p class="mute">Anything you did outside your program. Your coach sees it too.</p>
+  activity() { modal('Add an activity', `<form class="stack" data-f="activity"><button type="button" class="btn wide" data-a="soloNew">${icon('train')}Log a workout with sets and reps</button><p class="mute">Or add a walk, a class or a game. Your coach sees it too.</p>
       <div class="chips2" role="group" aria-label="What did you do?">${ACTS.map(a => `<label class="chip"><input type="radio" name="kind" value="${a}"><span>${a}</span></label>`).join('')}</div>
       <label>Or type it<input name="other" maxlength="60" placeholder="Soccer with friends"></label>
       <div class="fields"><label>Minutes<input name="minutes" inputmode="numeric" maxlength="4" required placeholder="30"></label><label>How hard was it?<select name="effort"><option value="">Skip</option><option>Easy</option><option>Moderate</option><option>Hard</option></select></label></div>
@@ -4299,16 +4310,16 @@ function libFind(area, q) {
   const w = String(q || '').toLowerCase().split(/\s+/).filter(Boolean), hit = x => w.every(k => x.name.toLowerCase().includes(k)), own = ownMoves().map(m => ({ name: m.name, area: m.area, own: m })), names = new Set(own.map(x => nameKey(x.name)));
   const list = [...own, ...LIB.filter(x => !names.has(nameKey(x.name)))].filter(x => (area === 'Yours' ? x.own : !area || x.area === area) && hit(x)); return w.length && area !== 'Yours' ? [...list, ...EXTRA_LIB().filter(hit).slice(0, 25)] : list;
 }
-const libChips = (area, a) => `<div class="sub">${['', 'Yours', ...AREAS].map(x => `<button type="button" data-a="${a}" data-v="${x}" aria-current="${(area || '') === x}">${x || 'All'}</button>`).join('')}</div>`;
+const libChips = (area, a) => `<div class="sub">${['', ...(client ? [] : ['Yours']), ...AREAS].map(x => `<button type="button" data-a="${a}" data-v="${x}" aria-current="${(area || '') === x}">${x || 'All'}</button>`).join('')}</div>`;
 const libTag = x => x.own ? `<span class="tag ${x.own.status === 'ok' || !x.own.clip ? '' : 'warn'}">${!x.own.clip || x.own.status === 'ok' ? 'Yours' : x.own.status === 'waiting' ? 'Video being checked' : 'Video taken down'}</span>` : '';
 const libRows = () => { const l = libFind(S.libArea, S.libQ); return l.length ? `<div class="list lib">${l.map(x => `<button data-a="libOpen" data-v="${esc(x.name)}">${pickPic(x.name)}<span class="grow"><b>${esc(x.name)}</b>${x.area ? `<br><span class="small mute">${esc(x.area)}</span>` : ''}</span>${libTag(x)}</button>`).join('')}</div>` : `<p class="card empty">${S.libArea === 'Yours' && !S.libQ ? 'Nothing here yet.' : 'No exercise matches that.'}</p>`; };
 PAGES.library = () => header(backTo('ctab', 'programs'), refresh) + `<div class="stack"><div class="row between wrap"><h1>Exercises</h1><button class="btn main" data-a="moveNew">Make your own</button></div><input type="search" id="libq" placeholder="Find an exercise" aria-label="Find an exercise" autocomplete="off" value="${esc(S.libQ || '')}">${libChips(S.libArea, 'libArea')}<div id="librows">${libRows()}</div></div>`;
 
 /* Choosing exercises, one or several. PK keeps the choice while another pop-up is open. */
 let PK = null;
-const pkRows = () => { const l = libFind(PK.area, PK.q).slice(0, 80), q = (PK.q || '').trim(), same = q && l.some(x => x.name.toLowerCase() === q.toLowerCase()); return `<div class="list lib">${l.map(x => { const on = PK.got.includes(x.name); return `<button type="button" role="${PK.many ? 'checkbox' : 'button'}" ${PK.many ? `aria-checked="${on}"` : ''} data-a="pkTap" data-v="${esc(x.name)}">${pickPic(x.name)}<span class="grow"><b>${esc(x.name)}</b>${x.area ? `<br><span class="small mute">${esc(x.area)}</span>` : ''}</span>${PK.many ? `<span class="box">${icon('check')}</span>` : ''}</button>`; }).join('')}</div>${q && !same ? `<button type="button" class="btn wide" data-a="pkTap" data-v="${esc(q.slice(0, 80))}">Use "${esc(q.slice(0, 40))}" as typed</button>` : ''}${l.length ? '' : '<p class="small mute">Not in the library. Make it your own and add a video if you like.</p>'}`; };
+const pkRows = () => { const l = libFind(PK.area, PK.q).slice(0, 80), q = (PK.q || '').trim(), same = q && l.some(x => x.name.toLowerCase() === q.toLowerCase()); return `<div class="list lib">${l.map(x => { const on = PK.got.includes(x.name); return `<button type="button" role="${PK.many ? 'checkbox' : 'button'}" ${PK.many ? `aria-checked="${on}"` : ''} data-a="pkTap" data-v="${esc(x.name)}">${pickPic(x.name)}<span class="grow"><b>${esc(x.name)}</b>${x.area ? `<br><span class="small mute">${esc(x.area)}</span>` : ''}</span>${PK.many ? `<span class="box">${icon('check')}</span>` : ''}</button>`; }).join('')}</div>${q && !same ? `<button type="button" class="btn wide" data-a="pkTap" data-v="${esc(q.slice(0, 80))}">Use "${esc(q.slice(0, 40))}" as typed</button>` : ''}${l.length || client ? '' : '<p class="small mute">Not in the library. Make it your own and add a video if you like.</p>'}`; };
 const pkFoot = () => PK.many ? `<button type="button" class="btn main wide" data-a="pkDone" ${PK.got.length ? '' : 'disabled'}>${PK.got.length ? `Add ${plural(PK.got.length, 'exercise')}` : 'Tap the ones you want'}</button>` : '';
-function openPick(o) { PK = { area: '', q: '', got: [], ...o }; modal(PK.many ? 'Add exercises' : 'Choose an exercise', `<div class="stack pk"><input type="search" id="pkq" placeholder="Search" aria-label="Search exercises" autocomplete="off" value="${esc(PK.q)}"><div id="pkchips">${libChips(PK.area, 'pkArea')}</div><div id="pkrows" class="stack">${pkRows()}</div><button type="button" class="btn slim" data-a="moveNew" data-v="pick">Make your own exercise</button><div id="pkfoot">${pkFoot()}</div></div>`); }
+function openPick(o) { PK = { area: '', q: '', got: [], ...o }; modal(PK.many ? 'Add exercises' : 'Choose an exercise', `<div class="stack pk"><input type="search" id="pkq" placeholder="${client ? 'Search or type your own' : 'Search'}" aria-label="Search exercises" autocomplete="off" value="${esc(PK.q)}"><div id="pkchips">${libChips(PK.area, 'pkArea')}</div><div id="pkrows" class="stack">${pkRows()}</div>${client ? '' : '<button type="button" class="btn slim" data-a="moveNew" data-v="pick">Make your own exercise</button>'}<div id="pkfoot">${pkFoot()}</div></div>`); }
 addEventListener('input', e => { const t = e.target; if (t.id === 'libq') { S.libQ = t.value; $('#librows').innerHTML = libRows(); } if (t.id === 'pkq') { PK.q = t.value; $('#pkrows').innerHTML = pkRows(); } });
 
 /* ---------- Making an exercise, with a video ---------- */
@@ -4634,11 +4645,11 @@ VIEWS.train = () => {
   const gs = groups(data.workouts);
   if (S.open) { const g = gs.find(g => g.key === S.open); if (g) return workout(gs, g); S.open = null; }
   const weeks = [...new Set(gs.map(g => g.week))], pl = plan(), n = pl.next, skip = new Set(pl.skipped.map(g => g.key)), done = gs.filter(g => g.done).length;
-  const mine = [...acts()].reverse(), act1 = a => `<div>${icon('move')}<span class="grow"><b>${esc(a.activity)}</b><br><span class="small mute">${esc(actLine(a, true))}</span>${a.note ? `<br><span class="small">${esc(a.note)}</span>` : ''}</span><button class="icon" data-a="deleteActivity" data-v="${esc(a.id)}" aria-label="Remove ${esc(a.activity)}, ${nice(a.date)}">${icon('x')}</button></div>`;
+  const half = S.solo && !S.solo.old && S.solo.items.length ? S.solo : oldSolo(), mine = [...acts()].reverse(), act1 = a => a.items ? row('soloShow', 'train', a.activity, actLine(a, true), a.id) : `<div>${icon('move')}<span class="grow"><b>${esc(a.activity)}</b><br><span class="small mute">${esc(actLine(a, true))}</span>${a.note ? `<br><span class="small">${esc(a.note)}</span>` : ''}</span><button class="icon" data-a="deleteActivity" data-v="${esc(a.id)}" aria-label="Remove ${esc(a.activity)}, ${nice(a.date)}">${icon('x')}</button></div>`;
   const one = g => { const x = g.items.find(x => demoFor(x.exercise)) || g.items[0]; return `<button data-a="openWorkout" data-v="${esc(g.key)}" class="wrow ${g.done ? 'did' : ''}"><span class="wpic">${picOf(x.exercise)}${g.done ? `<i>${icon('check')}</i>` : ''}</span><span class="grow"><b>${esc(g.day)}</b> ${n && n.key === g.key ? `<span class="tag go">${begun(g) ? 'Started' : 'Next'}</span>` : skip.has(g.key) ? '<span class="tag warn">Skipped</span>' : ''}<br><span class="small mute">${g.done ? `Finished ${nice(g.done)}, ${fmt(g.items.reduce((s, x) => s + volume(x.log), 0))} ${settings.units} lifted` : `${plural(g.items.length, 'exercise')}, about ${minsOf(g)} min`}</span></span>${icon('go')}</button>`; };
   return header('<h1>Workouts</h1>', refresh) + `<div class="stack big">${gs.length ? `<section class="card row progcard">${ring(66, 7, done, gs.length, `<b class="num" style="font-size:16px">${Math.round(pct(done, gs.length))}%</b>`)}<div class="grow"><p class="eyebrow">Your program</p><h2>${n ? `Week ${n.week} of ${Math.max(...weeks)}` : 'All finished'}</h2><p class="small mute">${done} of ${plural(gs.length, 'workout')} done</p></div></section>
     <div class="weeks">${weeks.map(w => { const l = gs.filter(g => g.week === w), k = l.filter(g => g.done).length; return `<details ${!n || n.week === w || pl.skipped.some(g => g.week === w) ? 'open' : ''}><summary><span class="grow">Week ${w}</span><span class="small mute">${k === l.length ? 'Done' : k ? `${k} of ${l.length} done` : plural(l.length, 'workout')}</span></summary><div class="list">${l.map(one).join('')}</div></details>`; }).join('')}</div>` : `<section class="card empty">${icon('train')}<b>No workouts yet</b><p>Your coach is working on your program. It’ll show up here.</p></section>`}
-    <section class="stack"><div class="sec"><h2>Your activities</h2>${mine.length ? '<button class="textbtn" data-a="activity">Add one</button>' : ''}</div>${mine.length ? `<div class="list">${mine.slice(0, 3).map(act1).join('')}</div>${mine.length > 3 ? `<details class="fold"><summary>Earlier (${mine.length - 3})</summary><div class="list">${mine.slice(3, 60).map(act1).join('')}</div></details>` : ''}` : `<div class="list">${row('activity', 'move', 'Add an activity', 'A walk, a class, a game. It counts.')}</div>`}</section></div>`;
+    <section class="stack"><div class="sec"><h2>On your own</h2></div><div class="list">${row('soloNew', 'train', half ? 'Keep logging ' + (half.name || 'your workout') : 'Log your own workout', half ? plural(half.items.length, 'exercise') + ' so far' : 'Exercises, sets and weight')}${row('activity', 'move', 'Add an activity', 'A walk, a class, a game')}</div>${mine.length ? `<h3>What you’ve done</h3><div class="list">${mine.slice(0, 3).map(act1).join('')}</div>${mine.length > 3 ? `<details class="fold"><summary>Earlier (${mine.length - 3})</summary><div class="list">${mine.slice(3, 60).map(act1).join('')}</div></details>` : ''}` : ''}</section></div>`;
 };
 /** What a finished workout came to. Shown as soon as it is saved. */
 function wrapUp(g, won, minutes) {
@@ -4697,7 +4708,7 @@ function measureForm() {
 }
 VIEWS.body = () => {
   const strong = S.prog !== 'body', seg = `<div class="sub two">${[['strength', 'Strength'], ['body', 'Body']].map(o => `<button data-a="prog" data-v="${o[0]}" aria-current="${strong === (o[0] === 'strength')}">${o[1]}</button>`).join('')}</div>`;
-  return header('<h1>Progress</h1>', refresh) + `<div class="stack big">${seg}${strong ? `<section class="stack">${recapRow()}${statsRow()}</section>${strengthView(data.workouts, true)}` : bodyProgress(data.body)}</div>`;
+  return header('<h1>Progress</h1>', refresh) + `<div class="stack big">${seg}${strong ? `<section class="stack">${recapRow()}${statsRow()}</section>${strengthView(data.workouts, true, acts())}` : bodyProgress(data.body)}</div>`;
 };
 
 /* ---------- Settings ---------- */
@@ -4759,6 +4770,86 @@ addEventListener('resize', () => markSubs());
   d.addEventListener('click', e => { if (down && e.target === d) shut(); down = false; });
 }
 
+/* ---------- A workout of their own ---------- */
+/* What a client did outside the program, with exercises and sets. It is kept on this phone until it is saved, like a recipe. The id is made
+   here, so saving again after a bad signal never adds it twice. S.solo.old: a saved one opened to fix it. */
+const SOLOKEY = PKEY.replace('-p-', '-w-');
+const soloId = () => 'a' + [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.toString(16).padStart(2, '0')).join('');
+const newSolo = () => ({ id: soloId(), name: '', on: today(), minutes: '', effort: '', note: '', items: [] });
+const oldSolo = () => { if (peek) return null; try { const w = JSON.parse(localStorage.getItem(SOLOKEY)); return w && Array.isArray(w.items) && (w.items.length || w.name) ? w : null; } catch (e) { return null; } };
+function keepSolo() { if (peek || (S.solo && S.solo.old)) return; try { if (S.solo) localStorage.setItem(SOLOKEY, JSON.stringify(S.solo)); else localStorage.removeItem(SOLOKEY); } catch (e) {} }
+function dropSolo() { const old = S.solo && S.solo.old; S.solo = null; if (!old) keepSolo(); }
+/** How an exercise is counted until the client says otherwise. */
+const soloUnit = n => areaOf(n) === 'Cardio' || /treadmill|\bbike\b|elliptical|stair ?(climb|master|mill)|jump rope|\browing machine|\brower\b|\bjog|\brun(ning)?\b/i.test(n) ? 'min' : /plank|\bholds?\b|wall sit|dead hang|\bcarry\b|farmer/i.test(n) ? 'sec' : 'reps';
+const soloItem = n => ({ exercise: n, unit: soloUnit(n), sets: [{ w: '', r: '' }] });
+/** A saved log back into boxes to type in. */
+function soloBoxes(x) {
+  const t = x.log.split(',').map(s => s.trim()), unit = / min$/.test(t[0]) ? 'min' : /s$/.test(t[0]) ? 'sec' : 'reps';
+  return { exercise: x.exercise, unit, sets: t.map(s => { const m = s.match(/^([\d.]+)x([\d.]+)/); return m ? { w: +m[1] || '', r: +m[2] } : { w: '', r: parseFloat(s) || '' }; }) };
+}
+const soloLast = () => { const m = new Map(); lifts(data.workouts, acts().filter(a => a.id !== S.solo.id)).forEach(l => { const t = l.times[l.times.length - 1]; m.set(l.name.toLowerCase(), t.sets.map(s => s.w ? `${fmt(s.w)}×${fmt(s.r)}` : fmt(s.r)).join(', ')); }); return m; };
+const COUNT = [['reps', 'Reps'], ['sec', 'Seconds'], ['min', 'Minutes']];
+function soloCard(x, i, last) {
+  const e = esc(x.exercise), box = (s, n, k, say) => `<input data-oi="${i}" data-os="${n}" data-ok="${k}" inputmode="decimal" maxlength="6" value="${esc(s[k])}" aria-label="${e}, ${say}" placeholder="${k === 'w' ? '0' : ''}">`;
+  return `<section class="card solo" data-solo="${i}"><div class="row"><span class="grow row">${demoButton(x.exercise, 'thumb') || `<span class="thumb nopic">${icon('train')}</span>`}<span class="grow"><b>${e}</b>${last.get(x.exercise.toLowerCase()) ? `<br><span class="small mute">Last time ${esc(last.get(x.exercise.toLowerCase()))}</span>` : ''}</span></span><button class="icon" data-a="soloDrop" data-v="${i}" aria-label="Remove ${e}">${icon('x')}</button></div>
+    ${x.unit === 'min' ? `<div class="sets mins"><span class="h">Minutes</span>${box(x.sets[0], 0, 'r', 'minutes')}</div>` : `<div class="sets"><span></span><span class="h">Weight (${settings.units})</span><span class="h">${x.unit === 'sec' ? 'Seconds' : 'Reps'}</span><span></span>${x.sets.map((s, n) => `<b class="num">${n + 1}</b>${box(s, n, 'w', `set ${n + 1} weight`)}${box(s, n, 'r', `set ${n + 1} ${x.unit === 'sec' ? 'seconds' : 'reps'}`)}<button class="icon" data-a="soloCut" data-v="${i}|${n}" aria-label="Remove set ${n + 1}" ${x.sets.length > 1 ? '' : 'disabled'}>${icon('x')}</button>`).join('')}</div>`}
+    <div class="tools">${x.unit === 'min' ? '' : `<button class="btn slim" data-a="soloSet" data-v="${i}">Add set</button><button class="btn slim" data-a="soloRest">${icon('clock')}Rest</button>`}<select data-ou="${i}" aria-label="Count ${e} in">${COUNT.map(c => `<option value="${c[0]}" ${c[0] === x.unit ? 'selected' : ''}>${c[1]}</option>`).join('')}</select></div></section>`;
+}
+/** The last few they did, one for each name. */
+const soloPast = () => { const seen = new Set(); return [...acts()].reverse().filter(a => a.items && !seen.has(a.activity.toLowerCase()) && seen.add(a.activity.toLowerCase())).slice(0, 6); };
+VIEWS.solo = () => {
+  if (!S.solo) S.solo = oldSolo() || newSolo();
+  const w = S.solo, past = w.items.length || w.old ? [] : soloPast(), last = soloLast();
+  return header(`<button class="icon" data-a="soloBack" aria-label="Back to Workouts">${icon('back')}</button>`, w.items.length && !w.old ? '<button class="btn slim" data-a="soloClear">Start over</button>' : '') + `<div class="stack big"><div><h1>${w.old ? 'Fix your workout' : 'Your own workout'}</h1>${w.items.length ? '' : '<p class="mute">Add what you did, then fill in your sets.</p>'}</div>
+    <div class="fields"><label>Name<input data-of="name" maxlength="60" value="${esc(w.name)}" placeholder="Push day" autocomplete="off"></label><label>Day<input data-of="on" type="date" max="${today()}" value="${esc(w.on)}"></label></div>
+    ${w.items.length ? `<div class="stack">${w.items.map((x, i) => soloCard(x, i, last)).join('')}</div>` : ''}
+    <button class="btn ${w.items.length ? '' : 'main'} wide" data-a="soloAdd">${icon('plus')}Add exercises</button>
+    ${past.length ? `<section class="stack"><h2>Do one again</h2><div class="list">${past.map(a => row('soloAgain', 'train', a.activity, actLine(a, true), a.id)).join('')}</div></section>` : ''}
+    ${w.items.length ? `<section class="card fields"><label>Minutes (optional)<input data-of="minutes" inputmode="numeric" maxlength="4" value="${esc(w.minutes)}" placeholder="45"></label><label>How hard was it?<select data-of="effort"><option value="">Skip</option>${['Easy', 'Moderate', 'Hard'].map(o => `<option ${o === w.effort ? 'selected' : ''}>${o}</option>`).join('')}</select></label><label class="full">Note to your coach (optional)<input data-of="note" maxlength="300" value="${esc(w.note)}"></label></section>
+    <button class="btn main wide" data-a="soloSave">${w.old ? 'Save changes' : 'Save workout'}</button>` : ''}</div>`;
+};
+/** One they saved: what they did, and doing it again, fixing it or taking it off. */
+function soloShow(a, done) {
+  const best = new Map(lifts(data.workouts, acts()).flatMap(l => l.times.filter(t => t.own === a.id && t.best).map(t => [l.name.toLowerCase(), t]))), sets = a.items.reduce((n, x) => n + x.log.split(',').length, 0);
+  const stats = [[sets, nWord(sets, 'set')], ...(a.volume ? [[a.volume, settings.units + ' lifted']] : []), ...(a.minutes ? [[a.minutes, nWord(a.minutes, 'minute')]] : [])];
+  modal(esc(a.activity) + (done ? ' is saved' : ''), `<div class="stack"><p class="mute">${cap(nice(a.date))}${a.effort ? ', ' + a.effort.toLowerCase() : ''}${done ? '. Your coach can see it.' : ''}</p>${tiles(stats)}
+    <div class="ownsets">${a.items.map(x => `<p><b>${esc(x.exercise)}${best.has(x.exercise.toLowerCase()) ? ' <span class="tag go">New best</span>' : ''}</b><span>${esc(ownSets(x.log))}</span></p>`).join('')}</div>${a.note ? `<p class="small">${esc(a.note)}</p>` : ''}
+    ${done ? '<button class="btn main wide" data-a="close">Done</button>' : `<button class="btn main wide" data-a="soloAgain" data-v="${esc(a.id)}">Do it again</button><div class="row"><button class="btn grow" data-a="soloEdit" data-v="${esc(a.id)}">Edit</button><button class="btn grow" data-a="deleteActivity" data-v="${esc(a.id)}">Remove</button></div>`}</div>`);
+}
+const soloOpen = () => { if ($('#dlg').open) closeModal(); S.tab = 'solo'; S.open = null; render(true); };
+Object.assign(ACTIONS, {
+  soloNew() { if (!S.solo || S.solo.old) S.solo = null; soloOpen(); },
+  soloShow(b, v) { const a = acts().find(a => a.id === v); if (a) soloShow(a); },
+  soloEdit(b, v) { const a = acts().find(a => a.id === v); if (!a) return; S.solo = { id: a.id, old: true, name: a.activity, on: a.date, minutes: a.minutes || '', effort: a.effort, note: a.note, items: a.items.map(soloBoxes) }; soloOpen(); },
+  /** Starts from last time's numbers. One that is half typed in is asked about first. */
+  soloAgain(b, v) {
+    const a = acts().find(a => a.id === v), half = S.solo && !S.solo.old ? S.solo : oldSolo(); if (!a) return;
+    const go = () => { S.solo = { ...newSolo(), name: a.activity, items: a.items.map(soloBoxes) }; keepSolo(); soloOpen(); toast('Last time’s numbers are filled in. Change what’s different.'); return true; };
+    if (half && half.items.length) return ask('Start this one?', 'You have a workout you haven’t saved. This replaces it.', 'Replace it', go); go();
+  },
+  soloBack() { if (S.solo && S.solo.old) S.solo = null; S.tab = 'train'; render(true); },
+  soloClear() { ask('Start over?', 'This workout hasn’t been saved.', 'Start over', () => { dropSolo(); closeModal(); render(true); return true; }); },
+  soloAdd() { openPick({ many: true, done: l => { const w = S.solo; if (w.items.length + l.length > 30) return toast('That’s more than 30 exercises.'); w.items.push(...l.map(soloItem)); keepSolo(); render(); const c = document.querySelectorAll('[data-solo]')[w.items.length - l.length]; if (c) c.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }); } }); },
+  soloDrop(b, v) { const x = S.solo.items[+v], go = () => { S.solo.items.splice(+v, 1); keepSolo(); render(); return true; }; if (x.sets.some(s => s.r !== '')) ask(`Remove ${esc(x.exercise)}?`, 'The sets you typed go with it.', 'Remove', () => { closeModal(); return go(); }); else go(); },
+  /** The next set starts out like the last one. */
+  soloSet(b, v) { const x = S.solo.items[+v]; if (x.sets.length >= 20) return toast('That’s the most sets you can add here.'); x.sets.push({ ...x.sets[x.sets.length - 1] }); keepSolo(); render(); },
+  soloCut(b, v) { const [i, n] = v.split('|').map(Number); S.solo.items[i].sets.splice(n, 1); keepSolo(); render(); },
+  soloRest: () => startRest(90, 'Rest'),
+  soloSave: async b => {
+    const w = S.solo, at = w.items.findIndex(x => (x.unit === 'min' ? x.sets.slice(0, 1) : x.sets).every(s => !(number(s.r) > 0)) || (x.unit !== 'min' && x.sets.some(s => number(s.w) > 0 && !(number(s.r) > 0))));
+    if (at >= 0) { const c = document.querySelector(`[data-solo="${at}"]`); if (c) c.scrollIntoView({ block: 'center' }); return toast(`Fill in the ${{ reps: 'reps', sec: 'seconds', min: 'minutes' }[w.items[at].unit]} for ${w.items[at].exercise}, or remove it.`); }
+    const min = number(w.minutes); if (min !== '' && !(min >= 1 && min <= 1000)) return toast('Enter minutes from 1 to 1000, or leave it blank.');
+    const r = await busy(b, () => call('saveOwn', { id: w.id, name: w.name, on: w.on || today(), minutes: min, effort: w.effort, note: w.note, items: w.items.map(x => ({ exercise: x.exercise, unit: x.unit, sets: (x.unit === 'min' ? x.sets.slice(0, 1) : x.sets).map(s => ({ w: x.unit === 'min' ? 0 : number(s.w) || 0, r: number(s.r) || 0 })) })) }));
+    if (!r) return; dropSolo(); take(r); S.tab = 'train'; render(true); const a = acts().find(a => a.id === w.id); if (a) soloShow(a, true);
+  }
+});
+LOOKING.push('soloNew', 'soloBack', 'soloShow');
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset, w = S.solo; if (!w || !client) return;
+  if (d.ok) w.items[+d.oi].sets[+d.os][d.ok] = t.value.trim(); else if (d.of) w[d.of] = t.value; else return;
+  keepSolo();
+});
+document.addEventListener('change', e => { const t = e.target; if (!S.solo || t.dataset.ou === undefined) return; S.solo.items[+t.dataset.ou].unit = t.value; keepSolo(); render(); });
 /* ---------- Help ---------- */
 /* One page for both versions. SHEETS holds what is only right in the version that runs on Google, and is empty in the other. Keep each answer to a few short lines. */
 {
@@ -4771,7 +4862,7 @@ addEventListener('resize', () => markSubs());
     t('Machine taken, or something hurts?', 'Tap <b>Swap</b> under the exercise and pick another one. Your coach sees it.'),
     t('Not sure about your form?', 'Tap <b>Form help</b> under the exercise. You can send your coach a short video from there too.'),
     t('Your week', 'Get your workouts in by Sunday. Which days is up to you.', 'Can’t train today? Tap <b>Rest today instead</b> and it moves to your next free day. If you forget, it moves by itself. Anything left on Sunday is up first on Monday.'),
-    t('Walks, classes, games', 'Tap <b>Activity</b> on Today and add it. It doesn’t replace a program workout or add calories.'),
+    t('Working out on your own', 'On Workouts, tap <b>Log your own workout</b>. Pick your exercises or type them in, then add your sets. New bests count here too.', 'For a walk, a class or a game, tap <b>Activity</b> on Today.', 'Your coach sees both. They don’t replace a program workout or add calories.'),
     t('Food', 'Tap <b>Log food</b> on Today. Search for it, scan the barcode or type it in. If you don’t know the numbers, just add a photo.', 'Check packaged foods against the label. They come from a free public list and some are wrong.', 'When your coach looks at your day, you’ll see a grade or a note on Today.'),
     t('Recipes', 'On Macros, tap <b>Recipes</b>, then <b>Make a recipe</b>. Type what goes in, one per line, and how many servings it makes. Next time you just pick how many you had.', app.ai ? 'You can also send a photo, a screenshot or a PDF, up to 15 a day. AI reads it, so check the amounts.' : ''),
     t('Weigh-ins and measurements', 'Tap <b>Weigh in</b> on Today. Fill in what you measured and skip the rest.'),
@@ -4793,7 +4884,7 @@ addEventListener('resize', () => markSubs());
       t('Your own exercises', `Programs, Exercise library, <b>Make your own</b>. Add form cues${SHEETS ? '' : ' and a short video'} and your clients see them in their workout.`, 'Most exercises get a picture by themselves. To pick another, tap Edit, then Demo picture.'),
       t('When a client swaps something', 'You get a message with the reason, and an email right away if it hurts. You can put it back on their Program tab.'),
       t('Weight suggestions', 'Clients see whether to go up, stay or go lighter, based on what they logged. It never tells someone with a health condition to go heavier. If your note gives a weight, it stays quiet.', 'Turn it off for someone with the pencil.'),
-      t('Their week', 'Three workouts by Sunday is a full week, whatever days they land on. Missed ones move to the next free day, then to Monday.', 'Walks and classes they add show on their Overview tab. Those don’t count as program workouts.'),
+      t('Their week', 'Three workouts by Sunday is a full week, whatever days they land on. Missed ones move to the next free day, then to Monday.', 'Workouts, walks and classes they do on their own show on their Overview tab, with the sets they logged. Those don’t count as program workouts.'),
       t('Are they really logging?', 'You get a flag when less than half the sets were logged, or a whole workout was typed in within 5 minutes. The Program tab shows both for every workout.'),
       b ? t('Macros and check-ins', 'Their answers set their first macros. They check in every two weeks. If something should change, their card says Macros need you and you set the new goal.')
         : t('Automatic macros', 'Their answers set their first macros. Every two weeks they check in, and the numbers move a little if they logged enough and hit their goal.', 'Each change has an Undo on their Macros tab. If a health answer needs you, nothing changes and their card says Macros need you.'),
