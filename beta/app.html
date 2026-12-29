@@ -4787,7 +4787,12 @@ function soloBoxes(x) {
   const t = x.log.split(',').map(s => s.trim()), unit = / min$/.test(t[0]) ? 'min' : /s$/.test(t[0]) ? 'sec' : 'reps';
   return { exercise: x.exercise, unit, sets: t.map(s => { const m = s.match(/^([\d.]+)x([\d.]+)/); return m ? { w: +m[1] || '', r: +m[2] } : { w: '', r: parseFloat(s) || '' }; }) };
 }
-const soloLast = () => { const m = new Map(); lifts(data.workouts, acts().filter(a => a.id !== S.solo.id)).forEach(l => { const t = l.times[l.times.length - 1]; m.set(l.name.toLowerCase(), t.sets.map(s => s.w ? `${fmt(s.w)}×${fmt(s.r)}` : fmt(s.r)).join(', ')); }); return m; };
+/** What they did last time for each exercise. Seconds and minutes only show up in workouts of their own. */
+const soloLast = () => {
+  const m = new Map(), on = {}, put = (n, d, t) => { const k = n.toLowerCase(); if (!(on[k] > d)) { on[k] = d; m.set(k, t); } };
+  lifts(data.workouts).forEach(l => { const t = l.times[l.times.length - 1]; put(l.name, t.date, t.sets.map(s => s.w ? `${fmt(s.w)}×${fmt(s.r)}` : fmt(s.r)).join(', ')); });
+  acts().filter(a => a.items && a.id !== S.solo.id).forEach(a => a.items.forEach(x => put(x.exercise, a.date, ownSets(x.log)))); return m;
+};
 const COUNT = [['reps', 'Reps'], ['sec', 'Seconds'], ['min', 'Minutes']];
 function soloCard(x, i, last) {
   const e = esc(x.exercise), box = (s, n, k, say) => `<input data-oi="${i}" data-os="${n}" data-ok="${k}" inputmode="decimal" maxlength="6" value="${esc(s[k])}" aria-label="${e}, ${say}" placeholder="${k === 'w' ? '0' : ''}">`;
